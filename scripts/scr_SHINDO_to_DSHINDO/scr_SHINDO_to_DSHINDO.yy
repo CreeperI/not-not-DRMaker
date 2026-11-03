@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_SHINDO_to_DSHINDO",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_SHINDO_to_DSHINDO",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

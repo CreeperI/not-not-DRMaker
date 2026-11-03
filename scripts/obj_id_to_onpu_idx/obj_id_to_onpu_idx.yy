@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"obj_id_to_onpu_idx",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"obj_id_to_onpu_idx",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

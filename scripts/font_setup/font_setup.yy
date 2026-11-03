@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"font_setup",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"font_setup",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

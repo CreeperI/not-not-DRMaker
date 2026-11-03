@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"bpm_narabi",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"bpm_narabi",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

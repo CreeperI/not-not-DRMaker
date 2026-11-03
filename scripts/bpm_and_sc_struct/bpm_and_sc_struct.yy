@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"bpm_and_sc_struct",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"bpm_and_sc_struct",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

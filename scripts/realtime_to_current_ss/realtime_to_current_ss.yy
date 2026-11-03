@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"realtime_to_current_ss",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"realtime_to_current_ss",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

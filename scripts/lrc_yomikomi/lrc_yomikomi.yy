@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"lrc_yomikomi",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"lrc_yomikomi",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

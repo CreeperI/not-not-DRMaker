@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"create_lazer_point",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"create_lazer_point",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

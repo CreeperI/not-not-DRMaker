@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"beat_to_realtime",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"beat_to_realtime",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

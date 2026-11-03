@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"oyaa",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"oyaa",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

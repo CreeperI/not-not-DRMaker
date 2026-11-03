@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"kakidashi_org",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"kakidashi_org",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

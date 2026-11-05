@@ -10,8 +10,8 @@
   "name":"selecter",
   "overriddenProperties":[],
   "parent":{
-    "name":"Objects",
-    "path":"folders/Objects.yy",
+    "name":"ObjectCore",
+    "path":"folders/ObjectCore.yy",
   },
   "parentObjectId":null,
   "persistent":false,

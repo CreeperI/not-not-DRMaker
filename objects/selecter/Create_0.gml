@@ -31,5 +31,5 @@ bgm=0;
 select2=-1;
 select3=-1;
 
-troom_caption="not not DR-MAKER ver.idk";
+troom_caption="not not DR-MAKER ver.1.1";
 window_set_caption(troom_caption)

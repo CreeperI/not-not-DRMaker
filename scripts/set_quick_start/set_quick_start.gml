@@ -1,10 +1,8 @@
-/// @description //////////////////////////////////
 function set_quick_start(argument0) {
-	// set_quick_start( projectname ); //
-	/////////////////////////////////////
+
 	var qs;
 
-	ini_open("quickstart.ini");
+	ini_open(global.QUICK_START_PATH);
 
 	for(var i=8;i>=0;i-=1)
 	{

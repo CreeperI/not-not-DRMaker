@@ -4,61 +4,70 @@ global.P_NSC_ARR=nsc_parser("1:0;0.9:0.31;0.8:0.59;0.7:0.81;0.6:0.95;0.5:1;0.4:0
 function onpu_copy(argument0, argument1, argument2) {
 	//onpu_copy(from start,from end,to);
 
-	var cid,fs,fe,to,mi,cnt,n,n_ichi,n_oya,n_ms;
-	cid=current_id;
-
+	var fs,fe,to,cnt,src,n,c;
 	fs=argument0;
 	fe=argument1;
 	to=argument2;
 
-	mi=30000;
+	//先收集区间内的有效音符：两遍处理——先建副本，再把副本的父音符改到副本自己头上
+	src=[];
+	for(var i=0;i<array_length(note_list);i+=1)
+	{
+	    n=note_list[i];
+	    if(is_struct(n) && n.nid>=0 && n.ichi>=fs && n.ichi<fe)
+	    {
+	        array_push(src,n);
+	    }
+	}
+
 	cnt=0;
-	for(var i=0;i<cid;i+=1)
+	var by_old={};
+	for(var i=0;i<array_length(src);i+=1)
 	{
-	    n=note_list[i];
-	    if(is_struct(n) && n.ichi>=fs && n.ichi<fe)
-	    {
-	        mi=min(mi,i);
-	    }
+	    n=src[i];
+	    var n_ichi,n_ms;
+	    n_ichi=n.ichi+to-fs;
+	    n_ms=(current_ss_to_realtime(n_ichi)-OFFSET)*1000;
+	    
+	    //最后一个参数是 up_arr（nsc_parser 的派生F缓存）：复制音符时一并带上，
+	    //否则复制出来的音符会丢掉 NSC 预览
+	    c=new note(
+	            next_nid,
+	            n.kind,
+	            n_ichi,
+	            n.pos,
+	            n.width,
+	            n.up,
+	            0,
+	            n_ms,
+	            scr_SHINDO_to_DSHINDO(n_ms+OFFSET*1000),
+	            n.dndir,
+	            0,
+	            nsc_parser(n.up)
+	        );
+	    array_push(note_list,c);
+	    note_bin_add(note_bins,c);
+	    by_old[$ string(n.nid)]=c;
+	    next_nid+=1;
+	    cnt+=1;
 	}
-	for(var i=0;i<cid;i+=1)
+
+	//父音符也在复制区间里 → 指到对应的副本，否则沿用原来的父音符
+	for(var i=0;i<array_length(src);i+=1)
 	{
-	    n=note_list[i];
-	    if(is_struct(n) && n.ichi>=fs && n.ichi<fe)
-	    {
-	        if(n.nid!=-1)
-	        {
-	            current_id=cid+n.nid-mi;
-            
-	            n_ichi=n.ichi+to-fs;
-	            n_oya=cid+n.oya-mi;
-	            n_ms=(current_ss_to_realtime(n_ichi)-OFFSET)*1000;
-	            
-	            //最后一个参数是 up_arr（nsc_parser 的派生缓存）：复制音符时一并带上，
-	            //否则复制出来的音符会丢掉 NSC 预览
-	            note_list[current_id]=new note(
-                    cid+n.nid-mi,
-                    n.kind,
-                    n_ichi,
-                    n.pos,
-                    n.width,
-                    n.up,
-                    n_oya,
-                    n_ms,
-                    scr_SHINDO_to_DSHINDO(n_ms+OFFSET*1000),
-                    n.dndir,
-                    0,
-                    nsc_parser(n.up)
-                );
-	            current_oya=cid+n.nid;
-	            current_id=cid+n.nid+1-mi;
-	            cnt+=1;
-	            }
-	    }
+	    n=src[i];
+	    c=by_old[$ string(n.nid)];
+	    if(!is_struct(c)) continue;
+	    var _p=undefined;
+	    if(is_struct(n.oya_ref)) _p=by_old[$ string(n.oya_ref.nid)];
+	    if(!is_struct(_p)) _p=n.oya_ref;
+	    c.oya_ref=_p;
+	    c.oya=is_struct(_p) ? _p.nid : 0;
 	}
+
 	if(cnt>0)
 	{
-	    show_message("Complite to copy "+string(cnt)+" notes.");
+	    show_message("Complete to copy "+string(cnt)+" notes.");
 	}
 	else
 	{
@@ -76,10 +85,10 @@ function onpu_delete(argument0, argument1) {
 	fs=argument0;
 	fe=argument1;
 	cnt=0;
-	for(var i=0;i<current_id;i+=1)
+	for(var i=0;i<array_length(note_list);i+=1)
 	{
 	    n=note_list[i];
-	    if(is_struct(n) && n.ichi>=fs && n.ichi<fe)
+	    if(is_struct(n) && n.nid>=0 && n.ichi>=fs && n.ichi<fe)
 	    {
 	        cnt+=1;
 	    }
@@ -88,14 +97,15 @@ function onpu_delete(argument0, argument1) {
 	{
 	    if(show_question("It will delete "+string(cnt)+" notes, are you sure?"))
 	    {
-	        for(var i=0;i<current_id;i+=1)
+	        for(var i=0;i<array_length(note_list);i+=1)
 	        {
 	            n=note_list[i];
-	            if(is_struct(n) && n.ichi>=fs && n.ichi<fe)
+	            if(is_struct(n) && n.nid>=0 && n.ichi>=fs && n.ichi<fe)
 	            {
-	                n.nid=-1;
+	                note_kill(n);
 	            }
 	        }
+	        note_bins_build(note_bins,note_list);
 	    }
 	}
 	else
@@ -107,27 +117,12 @@ function onpu_delete(argument0, argument1) {
 
 }
 
-/// @description 交换两个音符槽位（按 ms 排序用）
-function onpu_koukan(argument0, argument1) {
-
-	var _tmp;
-	_tmp=note_list[argument0];
-	note_list[argument0]=note_list[argument1];
-	note_list[argument1]=_tmp;
-	with(onpu)
-	{
-	    if(addr==argument0) addr=argument1;
-	    else if(addr==argument1) addr=argument0;
-	}
-
-}
-
 function onpu_last() {
 	var big;
 	big=0;
 	for(i=0;i<onpu_cnt;i+=1)
 	{
-	    if(note_list[i].ichi>big)
+	    if(is_struct(note_list[i]) && note_list[i].ichi>big)
 	    {
 	        big=note_list[i].ichi;
 	    }
@@ -139,7 +134,7 @@ function onpu_mirror(argument0, argument1) {
 	//onpu_mirror(from start,from end);
 
 	var fs,fe,to,cnt,n;
-	cid=current_id;
+	cid=array_length(note_list);
 
 	fs=argument0;
 	fe=argument1;
@@ -193,7 +188,7 @@ function onpu_move(argument0, argument1, argument2) {
 	//onpu_move(from start,from end,to);
 
 	var fs,fe,to,cnt,n;
-	cid=current_id;
+	cid=array_length(note_list);
 
 	fs=argument0;
 	fe=argument1;
@@ -210,7 +205,7 @@ function onpu_move(argument0, argument1, argument2) {
 	    }
 	}
 	//recalculate ms and dms for moved notes
-	for(var i=0;i<current_id;i+=1)
+	for(var i=0;i<cid;i+=1)
 	{
 	    n=note_list[i];
 	    if(is_struct(n) && n.ichi>=fs && n.ichi<fe)
@@ -222,6 +217,7 @@ function onpu_move(argument0, argument1, argument2) {
 	        }
 	    }
 	}
+	note_bins_build(note_bins,note_list);
 
 	//Change BPM
 	var _nb;
@@ -256,39 +252,11 @@ function onpu_move(argument0, argument1, argument2) {
 	}
 }
 
-/// @description //////////////////////
-function onpu_narabi(argument0) {
-	// onpu_narabi( cnt ); //
-	/////////////////////////
-	var cnt;
-	cnt=argument0;
-	while(1)
-	{
-	    if(cnt>0)
-	    {
-	        if(note_list[cnt].ms<note_list[cnt-1].ms)
-	        {
-	            onpu_koukan(cnt-1,cnt);
-	            cnt-=1;
-	        }
-	        else
-	        {
-	            break;
-	        }
-	    }
-	    else
-	    {
-	        break;
-	    }
-	}
-
-}
-
 function onpu_x(argument0, argument1, argument2) {
 	//onpu_x(from start,from end,x);
 
 	var fs,fe,to,cnt,n;
-	cid=current_id;
+	cid=array_length(note_list);
 
 	fs=argument0;
 	fe=argument1;
@@ -306,7 +274,7 @@ function onpu_x(argument0, argument1, argument2) {
 	    }
 	}
 	//recalculate ms and dms for stretched notes
-	for(var i=0;i<current_id;i+=1)
+	for(var i=0;i<cid;i+=1)
 	{
 	    n=note_list[i];
 	    if(is_struct(n) && n.ichi>=fs && n.ichi<fe)
@@ -318,6 +286,7 @@ function onpu_x(argument0, argument1, argument2) {
 	        }
 	    }
 	}
+	note_bins_build(note_bins,note_list);
 
 	//Change BPM
 	var _nb;
@@ -364,6 +333,9 @@ function center(ntype){
     return array_contains(global.CENTER_KIND,ntype)
 }
 
+/// @description 四边形还看得见时音符本体可能已经在视窗上方很远，建档扫描往上多留这么多像素。
+#macro ONPU_SCAN_REACH_UP 2400
+
 /// @description 重算 maker 上缓存的 onpu 建档 / 回收区间。
 
 function onpu_update_view_range() {
@@ -371,11 +343,13 @@ function onpu_update_view_range() {
     {
         maker.onpu_vmin = maker.current_sss - 1050/(600*maker.viewy);
         maker.onpu_vmax = maker.current_sss + 1150/(600*maker.viewy);
+        maker.onpu_scan_vmax = maker.current_sss + (1150+ONPU_SCAN_REACH_UP)/(600*maker.viewy);
     }
     else
     {
         maker.onpu_vmin = maker.DSHINDO - 1050/(0.6*maker.viewy);
         maker.onpu_vmax = maker.DSHINDO + 1150/(0.6*maker.viewy);
+        maker.onpu_scan_vmax = maker.DSHINDO + (1150+ONPU_SCAN_REACH_UP)/(0.6*maker.viewy);
     }
 }
 
@@ -398,6 +372,12 @@ function onpu_nsc_alive(_n, _cur_ms, _y) {
     return ((_n.ms - _cur_ms) > -1*NSC_ALIVE_BEHIND_MS) && onpu_y_in_band(_y);
 }
 
+
+#macro DNDIR_D_FULL 750
+#macro DNDIR_LR_SLOPE 0.3
+#macro DNDIR_H_LIFT 0.2
+#macro DNDIR_H_STRETCH 0.002
+
 /// @description 常驻 onpu 实例的每帧刷新：位置、横向缩放、越界回收。
 ///              必须在实例作用域里调用（maker/End Step 的 with(onpu) 循环，或刚建档后的 with(npu)）。
 /// @param _cur_ms note_cur_ms_calc() 的结果，由调用方在 maker 作用域算好传进来（NSC 音符要用）
@@ -410,32 +390,33 @@ function onpu_refresh_self(_cur_ms) {
     x = noteStruct.pos*25
     image_yscale=1;
     image_xscale = noteStruct.width*0.25;
-    y = note_screen_y(noteStruct);
-    if (maker.SCMODE && !center(noteStruct.kind)){ 
+    var _y;
+    _y = note_screen_y(noteStruct);
+    y = _y;
+    if (maker.SCMODE && !center(noteStruct.kind)){
+            //判定线在 750，往上的像素数就是游戏里的 z。过线之后为负（游戏里 z<0 会反向摆回来），截到 0
+            var _d;
+            _d = clamp(DNDIR_D_FULL - _y, 0, DNDIR_D_FULL);
             if (noteStruct.dndir == "L")
-                x-=200*(750-y)/750;
+                x -= DNDIR_LR_SLOPE*_d;
             else if (noteStruct.dndir == "R")
-                x+=200*(750-y)/750;
+                x += DNDIR_LR_SLOPE*_d;
             else if (noteStruct.dndir == "H"){
-                var ow=sprite_width;
-                var oh=sprite_height;
-                image_xscale+=clamp(0.7*(750-y)/750,0,999);
-                image_yscale+=clamp(0.7*(750-y)/750,0,999);
-                var nw=sprite_width;
-                var nh=sprite_height;
-                x-=(nw-ow)/2;
-                y-=(nh-oh)/2;
+                //尾判端在游戏里不抬（y 固定贴轨道面），只有条身抬起来
+                if (!center(noteStruct.kind)) y -= DNDIR_H_LIFT*_d;
+                image_yscale += DNDIR_H_STRETCH*_d;
             }
         }
-    if(note_has_nsc(noteStruct))
+    if(nsc_usable(noteStruct))
     {
-        if(!onpu_nsc_alive(noteStruct, _cur_ms, y)) instance_destroy();
+        if(!onpu_nsc_alive(noteStruct, _cur_ms, _y) && !note_quad_in_band(noteStruct)) instance_destroy();
     }
     else
     {
         var chk;
         chk = (maker.SCMODE) ? noteStruct.dms : noteStruct.ichi;
-        if(chk < maker.onpu_vmin || chk > maker.onpu_vmax) instance_destroy();
+        //本体离场但四边形还跨在可视带上时不能回收：center 间距大时音符会先于它那条四边形出场
+        if((chk < maker.onpu_vmin || chk > maker.onpu_vmax) && !note_quad_in_band(noteStruct)) instance_destroy();
     }
 }
 

@@ -155,10 +155,10 @@ while(!file_text_eof(fp))
         //obj_result / obj_flick / obj_light 已随判定子系统一并移除
         //注：原代码这一行用 addr（文件中的 ID）给 obj_dndir 当下标，其余字段用 onpu_cnt，
         //    属于笔误（滚动方向会写到别的音符上）；这里统一用 onpu_cnt
-        note_list[onpu_cnt]=new note(addr,n_kind,n_ichi,n_pos,n_width,n_up,n_oya,n_ms,0,n_dndir,(n_kind!=6));
-        if(note_list[onpu_cnt].kind!=0)
+        var narabi_note=new note(addr,n_kind,n_ichi,n_pos,n_width,n_up,n_oya,n_ms,0,n_dndir,(n_kind!=6));
+        if(narabi_note.kind!=0)
         {
-            onpu_narabi(onpu_cnt);
+            array_push(note_list,narabi_note);
             DIFTEST+=1;
             
             onpu_cnt+=1;
@@ -170,7 +170,10 @@ while(!file_text_eof(fp))
 file_text_close(fp);
 
 
-obj_oya_narabi();
+//整表按 ms 排一次（原来是每插入一个就冒泡一遍，n 大时是 O(n^2)），再把 oya 解析成引用。
+//引用不受排序影响，所以不再需要"把 oya 从 ID 改写成下标"那一步。
+array_sort(note_list,function(a,b){ return a.ms-b.ms; });
+note_link_parents(note_list);
 
 ONPU_CNT=onpu_cnt;
 onpu_last_ss=onpu_last();
@@ -179,8 +182,7 @@ for(var i=0;i<onpu_last_ss;i+=1)
     onpu_ss[i]=current_ss_to_realtime( i )*1000;
 }
 
-current_id=onpu_cnt;
-kakidashi_org();
+kakidashi_org(global.SONG_PATH+global.projectname+"."+string(global.HARD)+".txt");
 show_message("Successed!!");
 game_restart();
 

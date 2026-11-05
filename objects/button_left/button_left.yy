@@ -8,8 +8,8 @@
   "name":"button_left",
   "overriddenProperties":[],
   "parent":{
-    "name":"Objects",
-    "path":"folders/Objects.yy",
+    "name":"ObjectsButton",
+    "path":"folders/ObjectsButton.yy",
   },
   "parentObjectId":null,
   "persistent":false,

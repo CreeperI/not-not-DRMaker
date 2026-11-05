@@ -1,11 +1,22 @@
 //本房间负责初始化的全局变量（GMS2 用 global. 前缀，不需要 globalvar 声明）：
 //READHARD / HARD / HARDSAVE / LRC / LRCFLAG / FONT / FONT_M / FONT_L / CHUNITHM / DRBREAD
-show_debug_message(working_directory)
-global.SANDBOX=false
-var path_prefix="./"
-if (global.SANDBOX) path_prefix=working_directory;
+keyboard_virtual_hide()
+var path_prefix=program_directory
+//if (1) { path_prefix = "D:/rg/not not DRMaker v1.1/"}
+global.AUTOSAVE_PATH=path_prefix+"AUTOSAVE/";
 global.SONG_PATH=path_prefix+"SONGS/";
 global.BACKUP_PATH=path_prefix+"BACKUP/";
+global.QUICK_START_PATH=path_prefix+"quick_start.ini";
+if (!directory_exists(global.BACKUP_PATH)){
+    directory_create(global.BACKUP_PATH)
+}
+if (!directory_exists(global.SONG_PATH)){
+    directory_create(global.SONG_PATH)
+}
+if (!directory_exists(global.AUTOSAVE_PATH)){
+    directory_create(global.AUTOSAVE_PATH)
+}
+
 
 global.READHARD=0;
 global.HARD=0;
@@ -22,7 +33,7 @@ global.FONT   = fnt_ori;
 global.FONT_M = fnt_ori;  //原代码里 FONT 与 FONT_M 参数完全相同，共用一个字体即可
 global.FONT_L = fnt_ori;
 
-ini_open("quickstart.ini");
+ini_open(global.QUICK_START_PATH);
 global.HARDSAVE=ini_read_real("HARDSAVE","HARDSAVE",0);
 ini_close();
 

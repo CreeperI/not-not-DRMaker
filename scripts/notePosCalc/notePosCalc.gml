@@ -45,16 +45,22 @@ function nsc_cur_dist(_n){
     return _n.dms - maker.DSHINDO;
 }
 
+/// @description 音符的 NSC 节点。"P" 滚动方向固定用 global.P_NSC_ARR。
+/// @param _n 音符结构体
+function nsc_nodes(_n){
+    return (_n.dndir=="P")?global.P_NSC_ARR:_n.up_arr;
+}
+
 /// @description NSC 位置插值；超出定义范围返回 -9999（哨兵，表示"不显示"）。
 /// @param _n    音符结构体
 /// @param dist  当前剩余距离（nsc_cur_dist(_n) 的结果）
 function notePosYFromNSC(_n,dist){
     var nsc;
-    nsc=(_n.dndir=="P")?global.P_NSC_ARR:_n.up_arr;
+    nsc=nsc_nodes(_n);
     if (is_real(nsc))
         return 750-dist*0.6*maker.viewy*nsc
     
-    var size_nsc,_d0,_d1,_v0,_v1;
+    var size_nsc,_d0,_d1,_y0,_y1;
     size_nsc=array_length(nsc)
     //还没进 NSC 范围（比最远那个节点还远）→ 不显示
     _d0=nsc_dist_of(_n,nsc[0].time);
@@ -73,9 +79,11 @@ function notePosYFromNSC(_n,dist){
         if (dist >= _d1){
             if(_d0-_d1<=0) continue;                  
             var prog=abs(_d0-dist)/(_d0-_d1);         
-            _v0=nsc[i].vtime;
-            _v1=nsc[i+1].vtime;
-            return 750-nsc_dist_of(_n,_v0+(_v1-_v0)*prog)*0.6*maker.viewy;
+            //两个节点的显示距离各自换成屏幕 y，再按毫秒进度直线插值。
+            //原来的写法是先把 prog 混成"拍"再换成毫秒，窗口跨 BPM 段时速度会被放大/缩小 BPM 倍
+            _y0=750-nsc_dist_of(_n,nsc[i].vtime)*0.6*maker.viewy;
+            _y1=750-nsc_dist_of(_n,nsc[i+1].vtime)*0.6*maker.viewy;
+            return lerp(_y0,_y1,prog);
         }
     }
     return -9999;   //保险：正常情况下上面已经覆盖全部分支
@@ -96,10 +104,41 @@ function note_has_nsc(_n) {
     return (_n.up_arr != 1 && _n.up_arr != 0);
 }
 
+/// @description NSC 窗口短到只剩几帧（极高 BPM 段）时预览没有意义，退回普通位置，
+///              避免音符只在判定前一帧闪一下
+#macro NSC_MIN_WINDOW_MS 50
+
+/// @description 该音符的 NSC 预览是否可用：走 NSC，且窗口长度够（"P" 的固定曲线直接可用）
+/// @param _n 音符结构体
+function nsc_usable(_n) {
+    if(!note_has_nsc(_n)) return false;
+    var _nsc=nsc_nodes(_n);
+    if(is_real(_nsc)) return true;
+    return nsc_dist_of(_n,_nsc[0].time) >= NSC_MIN_WINDOW_MS;
+}
+
 /// @description 音符当前的屏幕 y
 /// @param _n 音符结构体
 function note_screen_y(_n) {
-    if(note_has_nsc(_n))
+    if(nsc_usable(_n))
         return notePosYFromNSC(_n, nsc_cur_dist(_n));
+    return note_screen_y_plain(_n);
+}
+
+/// @description 音符在"不带 NSC"的普通轴上的屏幕 y。条身（四边形）两端都用它：
+///              NSC 只改条头的位置，四边形不该被它拉长/压扁
+/// @param _n 音符结构体
+function note_screen_y_plain(_n) {
     return (maker.SCMODE) ? NotePosY_SC(_n.dms-maker.DSHINDO) : NotePosY(_n.ichi-maker.current_sss);
+}
+
+/// @description 音符与父音符之间那条四边形是否值得画（判据见 quad_visible）。
+///              两端与条身用同一套位置函数（note_screen_y_plain）；只有长条音符才有四边形，
+///              父音符无效（kind<1）时也没有。
+/// @param _n 音符结构体
+function note_quad_in_band(_n) {
+    if(!tail(_n.kind)) return false;
+    var _p=_n.oya_ref;
+    if(!is_struct(_p) || _p.kind<1) return false;
+    return quad_visible(note_screen_y_plain(_n), note_screen_y_plain(_p));
 }

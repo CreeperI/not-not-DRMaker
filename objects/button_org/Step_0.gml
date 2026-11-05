@@ -12,7 +12,7 @@ if(mouse_x>x&&mouse_x<x+128&&mouse_y>y&&mouse_y<y+64)
     {
         if(show_question("This is a very dangerous option . I will save the data at BACKUP folder and do it . Are you sure ?"))
         {
-            with(maker){kakidashi_auto();kakidashi();}
+            with(maker){ kakidashi(BACKUP_SAVE); kakidashi(SONGS_SAVE); }
             show_message("Saved!");
             room_goto(room2);
         }

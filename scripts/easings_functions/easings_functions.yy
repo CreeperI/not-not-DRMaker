@@ -1,9 +1,9 @@
 {
   "$GMScript":"v1",
-  "%Name":"kakidashi_auto",
+  "%Name":"easings_functions",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"kakidashi_auto",
+  "name":"easings_functions",
   "parent":{
     "name":"Scripts",
     "path":"folders/Scripts.yy",

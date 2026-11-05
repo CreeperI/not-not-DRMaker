@@ -27,6 +27,8 @@ function yomikomi() {
 	//因此这两行谁先谁后都成立。
 	var last_bpm_idx=-1;
 	var last_sc_idx=-1;
+	//音符 ID -> 音符结构体。只在读谱期间用：判重复 ID、读完后一次性解析 oya
+	var by_nid={};
 	while(!file_text_eof(fp))
 	{
 	    var t=file_text_read_string(fp);
@@ -124,7 +126,7 @@ function yomikomi() {
 				
 				if(addr>=0)
 				{
-					current_id=max(addr,current_id);
+					next_nid=max(addr+1,next_nid);
 					n_kind =real(string_copy(t,zahyo1[1]+1,zahyo2[1]-zahyo1[1]-1));
 					n_ichi =real(string_copy(t,zahyo1[2]+1,zahyo2[2]-zahyo1[2]-1));
 					n_pos  =real(string_copy(t,zahyo1[3]+1,zahyo2[3]-zahyo1[3]-1));
@@ -144,7 +146,24 @@ function yomikomi() {
 					}
 				
 					//本行音符入库（ms/dms 由下面的循环统一预计算）
-					note_list[addr]=new note(addr,n_kind,n_ichi,n_pos,n_width,n_up,n_oya,0,0,n_dndir);
+					//ID 重复时按"后写覆盖"处理，与原"按 ID 存槽位"的行为一致
+					var dup=by_nid[$ string(addr)];
+					if(is_struct(dup))
+					{
+						dup.kind=n_kind;
+						dup.ichi=n_ichi;
+						dup.pos=n_pos;
+						dup.width=n_width;
+						dup.up=n_up;
+						dup.oya=n_oya;
+						dup.dndir=n_dndir;
+					}
+					else
+					{
+						var newn=new note(addr,n_kind,n_ichi,n_pos,n_width,n_up,n_oya,0,0,n_dndir);
+						array_push(note_list,newn);
+						by_nid[$ string(addr)]=newn;
+					}
 				
 					//实例不再在这里手建：maker/Begin Step 的常驻实例同步会为可视区间内的音符建档
 				}
@@ -158,6 +177,11 @@ function yomikomi() {
 
 	file_text_close(fp);
 
+	//文件里的 oya 是 ID，读完一次性解析成引用（也把悬空 oya 变成 undefined）
+	note_link_parents(note_list);
+	//每帧建档只扫视窗，需要小节桶
+	note_bins_build(note_bins,note_list);
+
 	if(file_exists(global.SONG_PATH+global.projectname+".txt") && global.LRCFLAG)
 	{
 	    global.LRC=true;
@@ -169,13 +193,13 @@ function yomikomi() {
 	//nagaoshi back test
 	var c, nn, pn;
 	c=0;
-	for(var i=0;i<current_id;i+=1)
+	for(var i=0;i<array_length(note_list);i+=1)
 	{
 	    nn=note_list[i];
 	    if(!is_struct(nn)) continue;
 	    if(nn.kind==4 || nn.kind==6 || nn.kind==7)
 	    {
-	        pn=note_opt(note_list,nn.oya);
+	        pn=nn.oya_ref;
 	        if(is_struct(pn) && pn.ichi>nn.ichi)
 	        {
 	            c+=1;
@@ -189,16 +213,13 @@ function yomikomi() {
 	}
 	beat_to_realtime();
 	scr_get_scr();
-	for(var i=0;i<current_id;i+=1)
+	note_refresh_cache(note_list);
+	for(var i=0;i<array_length(note_list);i+=1)
 	{
 	    nn=note_list[i];
 	    if(is_struct(nn) && nn.nid>=0 && nn.kind>=1)
 	    {
-	        nn.ms=(current_ss_to_realtime(nn.ichi)-OFFSET)*1000;
-	        nn.dms=scr_SHINDO_to_DSHINDO(nn.ms+OFFSET*1000);
             nn.up_arr=nsc_parser(nn.up)
 	    }
 	}
-
-	current_id+=1;
 }

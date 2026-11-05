@@ -9,8 +9,8 @@
   "name":"drb_switch",
   "overriddenProperties":[],
   "parent":{
-    "name":"Objects",
-    "path":"folders/Objects.yy",
+    "name":"objects supplementary",
+    "path":"folders/objects supplementary.yy",
   },
   "parentObjectId":null,
   "persistent":false,

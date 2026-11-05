@@ -18,5 +18,5 @@ idx=0;
 //按时间排序、把 ID 压紧成连续下标，再写回文件后 game_restart()。
 //它不承担编辑职责，也不是和 maker 并存的第二份权威数据 —— 只是要重跑一遍
 //同样的数组结构才能做整理，所以这里也建一份。
-note_list = array_create(NOTE_SLOTS);
+note_list = [];
 

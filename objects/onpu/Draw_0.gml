@@ -7,36 +7,31 @@ flag=outview1(y);
 
 if(!flag)
 {
-    draw_sprite_ext(mainspr,kind,x,y,image_xscale,1,0,c_white,1);
+    draw_sprite_ext(mainspr,kind,x,y,image_xscale,image_yscale,0,c_white,1);
     
     draw_set_color(c_white);
     var _dndir="";
-    var _nsc="";
     if (dndir != ""){
         _dndir=","+dndir;
     }
+    draw_text_shadow(x,y,string(noteStruct.nid)+_dndir);
+    
     if (nsc != "1" && nsc != "0"){
-        _nsc=string_copy(nsc,0,15);
+        var _nsc=string_copy(nsc,0,15);
         if (string_length(nsc)>15)
             _nsc+="...";
-    }
-    draw_text_shadow(x,y,string(addr)+_dndir);
-    
-    if (_nsc != "") 
         draw_text_shadow(x,y+12,"NSC: "+_nsc);
-}
-
-if(y>720&&y<780)
-{
-    if(maker.play)
-    {
-        draw_sprite_ext(sprite15,global.CHUNITHM,x,y,image_xscale,1,0,c_white,play_alpha(y-750));
     }
 }
 
-//父音符：oya 可能指向已删除或从未写入的槽位
+if(maker.play && hitLightAlp>0) {
+    draw_sprite_ext(sprite15,global.CHUNITHM,x,y,image_xscale*hitLightSize,hitLightSize,0,c_white,hitLightAlp);
+}
+
+
+//父音符：oya_ref 在载入与建音符时解析好；指向已删除的音符时退回空音符
 var pn;
-pn=note_opt(maker.note_list,noteStruct.oya);
+pn=noteStruct.oya_ref;
 if(!is_struct(pn)) pn=note_blank();
 
 //Tail Miss
@@ -50,4 +45,28 @@ if(pn.ichi>noteStruct.ichi && tail(kind))
 {
     draw_sprite_ext(mainspr,kind,x,y,image_xscale,1,0,c_aqua,1);
     draw_sprite_ext(sprite46,1,x+image_xscale*100,y,1,1,0,c_white,current_time mod 500 <250);
+}
+
+if (!maker.edit_mode) exit;
+if (mouse_in_self()){
+	var _hw;
+	_hw=drag_edge_w();
+	draw_thick_rect(x,y-0.5*sprite_height,
+					x+sprite_width,y+0.5*sprite_height,
+					false,
+					2,
+					c_white
+	);
+	draw_thick_rect(x,y-0.5*sprite_height,
+					x+_hw,y+0.5*sprite_height,
+					false,
+					2,
+					c_white
+	);
+	draw_thick_rect(x+sprite_width-_hw,y-0.5*sprite_height,
+					x+sprite_width,y+0.5*sprite_height,
+					false,
+					2,
+					c_white
+	);
 }

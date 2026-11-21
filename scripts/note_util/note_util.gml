@@ -77,11 +77,7 @@ function onpu_copy(argument0, argument1, argument2) {
 }
 
 function onpu_delete(argument0, argument1) {
-	//onpu_delete(fs,fe);
-
 	var fs,fe,cnt,n;
-
-
 	fs=argument0;
 	fe=argument1;
 	cnt=0;
@@ -394,7 +390,6 @@ function onpu_refresh_self(_cur_ms) {
     _y = note_screen_y(noteStruct);
     y = _y;
     if (maker.SCMODE && !center(noteStruct.kind)){
-            //判定线在 750，往上的像素数就是游戏里的 z。过线之后为负（游戏里 z<0 会反向摆回来），截到 0
             var _d;
             _d = clamp(DNDIR_D_FULL - _y, 0, DNDIR_D_FULL);
             if (noteStruct.dndir == "L")
@@ -402,7 +397,6 @@ function onpu_refresh_self(_cur_ms) {
             else if (noteStruct.dndir == "R")
                 x += DNDIR_LR_SLOPE*_d;
             else if (noteStruct.dndir == "H"){
-                //尾判端在游戏里不抬（y 固定贴轨道面），只有条身抬起来
                 if (!center(noteStruct.kind)) y -= DNDIR_H_LIFT*_d;
                 image_yscale += DNDIR_H_STRETCH*_d;
             }
@@ -415,7 +409,6 @@ function onpu_refresh_self(_cur_ms) {
     {
         var chk;
         chk = (maker.SCMODE) ? noteStruct.dms : noteStruct.ichi;
-        //本体离场但四边形还跨在可视带上时不能回收：center 间距大时音符会先于它那条四边形出场
         if((chk < maker.onpu_vmin || chk > maker.onpu_vmax) && !note_quad_in_band(noteStruct)) instance_destroy();
     }
 }

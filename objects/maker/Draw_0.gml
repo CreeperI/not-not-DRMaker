@@ -1,3 +1,18 @@
+if (!view_updated){
+	view_updated=true;
+	var M=[];
+	array_copy(M,0,defaultvmat,0,16)
+	for (var i=0;i<4;i++){
+		var mx=round(random_range(0,1));
+		var my=round(random_range(0,1));
+		M[mx+4*my]+=random_range(0.1,-0.1);
+	}
+	camera_set_view_mat(view_camera[0],M);
+	show_debug_message(M)
+	show_debug_message(defaultvmat)
+	show_debug_message("")
+}
+
 var ichi_exact_display;
 
 __background_set( e__BG.Alpha, 0, cos(degtorad(current_time mod 7200 / 20))*0.25+0.4 );

@@ -9,7 +9,9 @@ createTween = function(instance,attribute,start_val,end_val,duration,easing,dela
     t.dur=duration;
     t.stime=timePassed+delay;
     t.ease=easing
+	t.stopped=false
     array_push(tweens,t);
+	return t;
 }
 tweenUpdate= function(tween,idx){
     if (timePassed < tween.stime) exit;
@@ -27,5 +29,14 @@ tweenUpdate= function(tween,idx){
 }
 tweenCheck = function(tween,idx){
     if (!is_struct(tween.inst) && !instance_exists(tween.inst)) return false;
-    return (timePassed-tween.stime) <= tween.dur;
+    return (timePassed-tween.stime) <= tween.dur || !tween.stopped;
+}
+stopTween = function(tween){
+	if (tween == undefined)
+	tween.stopped=true
+}
+
+tweenStopped = function(tween){
+    if (!is_struct(tween.inst) && !instance_exists(tween.inst)) return true;
+    return ((timePassed-tween.stime) > tween.dur) || tween.stopped;
 }

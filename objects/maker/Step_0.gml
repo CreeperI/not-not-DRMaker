@@ -1,4 +1,6 @@
-
+if (cur_xport!=dis_xport){
+	view_xport[0]=dis_xport
+}
 if(bpm_dirty)
 {
     beat_to_realtime();

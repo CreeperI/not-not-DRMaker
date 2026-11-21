@@ -2,7 +2,7 @@
 //READHARD / HARD / HARDSAVE / LRC / LRCFLAG / FONT / FONT_M / FONT_L / CHUNITHM / DRBREAD
 keyboard_virtual_hide()
 var path_prefix=program_directory
-//if (1) { path_prefix = "D:/rg/not not DRMaker v1.1/"}
+if (1) { path_prefix = "D:/rg/not not DRMaker v1.1/"}
 global.AUTOSAVE_PATH=path_prefix+"AUTOSAVE/";
 global.SONG_PATH=path_prefix+"SONGS/";
 global.BACKUP_PATH=path_prefix+"BACKUP/";

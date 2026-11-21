@@ -10,7 +10,8 @@ if(mouse_x>x&&mouse_x<x+40&&mouse_y>y&&mouse_y<y+40)
     }
     if(mouse_check_button_released(mb_any))
     {
-        __view_set( e__VW.XView, 0, -400 );
+		maker.cur_xport+=400;		
+		maker.update_view()
     }
 }
 else

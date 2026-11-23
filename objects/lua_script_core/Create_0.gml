@@ -190,214 +190,20 @@ api_set = function(_name, _value) {
 	return true;
 };
 
-lua_runtime = @'
-local _dbg = debug
+lua_runtime_path = "lua_runtime.lua";
 
-__api = {}
-__scripts = {}
-__pending = nil
-__left = 0
-__budget = 2000000
-
-local function _s(v)
-	if v == nil then return "" end
-	if type(v) == "boolean" then
-		if v then return "true" else return "false" end
-	end
-	return tostring(v)
-end
-
-local function _kv(text)
-	local res = {}
-	for line in string.gmatch(text or "", "[^\r\n]+") do
-		local k, v = string.match(line, "^([^=]+)=(.*)$")
-		if k ~= nil then
-			local n = tonumber(v)
-			if n ~= nil then v = n end
-			res[k] = v
-		end
-	end
-	return res
-end
-
-local function _saved(text)
-	local res, cur = {}, nil
-	for line in string.gmatch(text or "", "[^\r\n]+") do
-		local sec = string.match(line, "^%[([^%]]+)%]$")
-		if sec ~= nil then
-			cur = {}
-			res[sec] = cur
-		else
-			local k, v = string.match(line, "^([^=]+)=(.*)$")
-			if k ~= nil and cur ~= nil then cur[k] = v end
-		end
-	end
-	return res
-end
-
-local function _clamp(v, lo, hi)
-	if type(v) == "number" then
-		if lo ~= nil and v < lo then v = lo end
-		if hi ~= nil and v > hi then v = hi end
-	end
-	return v
-end
-
-local function _resolve(schema, raw)
-	local cfg = {}
-	raw = raw or {}
-	for key, def in pairs(schema or {}) do
-		local t = def.type or "any"
-		local want = raw[key]
-		local v
-		if want == nil then
-			v = def.default
-		elseif t == "int" then
-			v = math.floor(tonumber(want) or def.default or 0)
-		elseif t == "number" then
-			v = tonumber(want) or def.default or 0
-		elseif t == "bool" then
-			v = (want == "true" or want == "1" or want == 1 or want == true)
-		elseif t == "enum" then
-			local vals = def.values or {}
-			v = nil
-			for i = 1, #vals do
-				if _s(vals[i]) == _s(want) then v = vals[i] end
-			end
-			if v == nil then v = def.default end
-		else
-			v = tostring(want)
-		end
-		if t == "int" or t == "number" then
-			v = _clamp(v, def.min, def.max)
-		end
-		cfg[key] = v
-	end
-	return cfg
-end
-
-local function _watch()
-	__left = __left - 1000
-	if __left < 0 then
-		error("script exceeded the instruction budget (infinite loop?)", 0)
-	end
-end
-
-local function _guarded(fn, ...)
-	__left = __budget
-	_dbg.sethook(_watch, "", 1000)
-	local ok, res = pcall(fn, ...)
-	_dbg.sethook()
-	return ok, res
-end
-
-local function _env_index(_, key)
-	if key == "api" then return __api end
-	return __api[key]
-end
-
-function __register(def)
-	local p = __pending
-	if p == nil then error("api.register can only be called while the script is loading", 2) end
-	if type(def) ~= "table" then error("api.register expects a table", 2) end
-	if type(def.run) ~= "function" then error("api.register is missing the run function", 2) end
-	local aid = def.id
-	if type(aid) ~= "string" or aid == "" then error("api.register is missing id", 2) end
-	if p.bucket[aid] ~= nil then error("api.register duplicate action id: " .. aid, 2) end
-
-	local params = def.params or {}
-	local keys = {}
-	for key, d in pairs(params) do
-		if type(d) ~= "table" then error("api.register param definition must be a table: " .. _s(key), 2) end
-		local t = d.type or "any"
-		if t ~= "int" and t ~= "number" and t ~= "bool" and t ~= "string" and t ~= "enum" and t ~= "any" then
-			error("api.register unknown param type: " .. _s(t), 2)
-		end
-		if t == "enum" and (type(d.values) ~= "table" or #d.values == 0) then
-			error("api.register enum param needs a values array: " .. _s(key), 2)
-		end
-		keys[#keys + 1] = key
-	end
-	table.sort(keys)
-
-	local cfg = _resolve(params, p.saved[aid])
-	p.bucket[aid] = {
-		id = aid,
-		label = def.label or aid,
-		desc = def.desc or "",
-		run = def.run,
-		cfg = cfg,
+lua_read_runtime = function() {
+	var _src = "";
+	if (!file_exists(lua_runtime_path)) return _src;
+	var _file = file_text_open_read(lua_runtime_path);
+	if (_file < 0) return _src;
+	while (!file_text_eof(_file)) {
+		_src += file_text_read_string(_file);
+		_src += "\n";
 	}
-
-	__gml_action(p.script, aid, def.label or aid, def.desc or "")
-	for i = 1, #keys do
-		local key = keys[i]
-		local d = params[key]
-		__gml_param(p.script, aid, key, d.type or "any", _s(d.default), _s(d.min), _s(d.max), d.label or key, table.concat(d.values or {}, ","))
-	end
-	return cfg
-end
-
-function __load(script_id, src, saved_text)
-	local p = { script = script_id, bucket = {}, saved = _saved(saved_text) }
-	__pending = p
-	local env = setmetatable({}, { __index = _env_index })
-	local chunk, err = load(src, "@" .. script_id .. ".lua", "t", env)
-	if chunk == nil then
-		__pending = nil
-		return "syntax error: " .. tostring(err)
-	end
-	local ok, e = _guarded(chunk)
-	__pending = nil
-	if not ok then
-		return "runtime error: " .. tostring(e)
-	end
-	local count = 0
-	for _ in pairs(p.bucket) do count = count + 1 end
-	if count == 0 then
-		return "the script did not register any action"
-	end
-	__scripts[script_id] = p.bucket
-	return ""
-end
-
-function __run(script_id, action_id, ctx_text)
-	local bucket = __scripts[script_id]
-	if bucket == nil then return "0\nscript is not loaded: " .. _s(script_id) end
-	local act = bucket[action_id]
-	if act == nil then return "0\naction not found: " .. _s(action_id) end
-	local ctx = _kv(ctx_text)
-	ctx.script = script_id
-	ctx.action = action_id
-	ctx.params = act.cfg
-	local ok, res = _guarded(act.run, ctx, act.cfg)
-	if not ok then return "0\n" .. tostring(res) end
-	return "1\n" .. _s(res)
-end
-
-function __unload(script_id)
-	__scripts[script_id] = nil
-end
-
-function __api_set(name, value)
-	__api[name] = value
-end
-
-function __api_fill_base()
-	local libs = { "string", "math", "table", "utf8" }
-	for i = 1, #libs do __api[libs[i]] = _G[libs[i]] end
-	local base = { "assert", "error", "ipairs", "pairs", "next", "select", "tonumber", "tostring",
-		"type", "pcall", "xpcall", "rawequal", "rawlen", "rawget", "rawset",
-		"setmetatable", "getmetatable" }
-	for i = 1, #base do
-		if _G[base[i]] ~= nil then __api[base[i]] = _G[base[i]] end
-	end
-	__api.unpack = table.unpack or unpack
-	return 1
-end
-
-__api.register = __register
-';
+	file_text_close(_file);
+	return _src;
+};
 
 lua_install = function() {
 	lua_ready = false;
@@ -405,10 +211,15 @@ lua_install = function() {
 	lua_state = _state;
 	_state.set("__gml_action", lua_emit_action);
 	_state.set("__gml_param", lua_emit_param);
+	var _runtime_source = lua_read_runtime();
+	if (_runtime_source == "") {
+		lua_push_log("lua runtime file missing: " + lua_runtime_path, true);
+		return false;
+	}
 	var _old_handler = global.g_lua_error_handler;
 	var _error = "";
 	global.g_lua_error_handler = function(_state_arg, _text) { _error = string(_text); };
-	_state.addCode(lua_runtime);
+	_state.addCode(_runtime_source);
 	global.g_lua_error_handler = _old_handler;
 	if (_error != "") {
 		lua_push_log("lua runtime install failed: " + _error, true);

@@ -26,6 +26,7 @@
   "IncludedFiles":[
     {"$GMIncludedFile":"","%Name":"README.md","CopyToMask":-1,"filePath":"datafiles","name":"README.md","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
     {"$GMIncludedFile":"","%Name":"Update.md","CopyToMask":-1,"filePath":"datafiles","name":"Update.md","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
+      {"$GMIncludedFile":"","%Name":"lua_runtime.lua","CopyToMask":-1,"filePath":"datafiles","name":"lua_runtime.lua","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
   ],
   "isEcma":false,
   "LibraryEmitters":[],
@@ -67,8 +68,8 @@
     {"id":{"name":"maker_controller","path":"objects/maker_controller/maker_controller.yy",},},
     {"id":{"name":"maker","path":"objects/maker/maker.yy",},},
     {"id":{"name":"obj_narabi","path":"objects/obj_narabi/obj_narabi.yy",},},
-    {"id":{"name":"obj_ui_modal","path":"objects/obj_ui_modal/obj_ui_modal.yy",},},
     {"id":{"name":"obj_script_window","path":"objects/obj_script_window/obj_script_window.yy",},},
+    {"id":{"name":"obj_ui_modal","path":"objects/obj_ui_modal/obj_ui_modal.yy",},},
     {"id":{"name":"onpu","path":"objects/onpu/onpu.yy",},},
     {"id":{"name":"selecter","path":"objects/selecter/selecter.yy",},},
     {"id":{"name":"title_button1","path":"objects/title_button1/title_button1.yy",},},

@@ -11,6 +11,7 @@ lua_log = [];
 lua_log_error = false;
 lua_saved = {};
 lua_meta = {};
+lua_api = {};
 global.lua_scripts = self;
 
 lua_push_log = function(_text, _is_error = false) {
@@ -174,19 +175,24 @@ lua_api_print = function() {
 	lua_push_log(_text, false);
 };
 
+lua_api_fields = function() {
+	return {
+		version: lua_api_version,
+		log: lua_api_log,
+		warn: lua_api_warn,
+		print: lua_api_print,
+	};
+};
+
 lua_api_build = function() {
 	if (!is_struct(lua_state)) return false;
-	if (lua_state.call("__api_fill_base") != 1) return false;
-	lua_state.call("__api_set", "version", lua_api_version);
-	lua_state.call("__api_set", "log", lua_api_log);
-	lua_state.call("__api_set", "warn", lua_api_warn);
-	lua_state.call("__api_set", "print", lua_api_print);
-	return true;
+	lua_api = lua_api_fields();
+	return lua_state.call("__api_mount", lua_api) == 1;
 };
 
 api_set = function(_name, _value) {
 	if (!lua_ready) return false;
-	lua_state.call("__api_set", _name, _value);
+	lua_api[$ _name] = _value;
 	return true;
 };
 

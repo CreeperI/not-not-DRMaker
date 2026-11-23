@@ -1,6 +1,7 @@
 persistent = true;
-if (variable_global_exists("lua_scripts") && instance_exists(global.lua_scripts)) {
-	instance_destroy();
+
+if (!variable_global_exists("g_apollo_trouble") || global.g_apollo_trouble) {
+	show_debug_message("[lua] apollo not initialized, core skipped");
 	exit;
 }
 
@@ -445,6 +446,8 @@ api.register{
 	return true;
 };
 
-if (!lua_install()) {
+if (lua_install()) {
+	show_debug_message("[lua] core ready");
+} else {
 	show_debug_message("[lua] init failed, scripting unavailable");
 }

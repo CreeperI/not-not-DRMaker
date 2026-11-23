@@ -237,10 +237,15 @@ run_script = function() {
 		output_add("nothing to run", false);
 		return;
 	}
-	var _core = global.lua_scripts;
-	if (!instance_exists(_core)) {
-		output_add("lua_script_core is not available", false);
-		return;
+	var _core = variable_global_exists("lua_scripts") ? global.lua_scripts : noone;
+	if (!instance_exists(_core) || !variable_instance_exists(_core, "compile")) {
+		show_debug_message("[lua] core missing or not initialized (id " + string(_core) + "), recreating");
+		_core = instance_create_depth(0, 0, 0, lua_script_core);
+		global.lua_scripts = _core;
+		if (!variable_instance_exists(_core, "compile")) {
+			output_add("core init failed, see console", false);
+			return;
+		}
 	}
 	var _name = "scratch";
 	var _compiled = _core.compile(_name, _code);

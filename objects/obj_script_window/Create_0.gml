@@ -237,39 +237,30 @@ run_script = function() {
 		output_add("nothing to run", false);
 		return;
 	}
-	var _core = instance_find(lua_script_core, 0);
-	if (_core == noone) {
-		output_add("lua_script_core is not in this room", false);
+	var _core = global.lua_scripts;
+	if (!instance_exists(_core)) {
+		output_add("lua_script_core is not available", false);
 		return;
 	}
-	var _state = _core.lua_state;
-	if (!is_struct(_state)) {
-		output_add("lua state is not available (Apollo init failed?)", false);
-		return;
-	}
-	global.script_win_lua_error = "";
-	var _old_handler = lua_error_handler;
-	lua_error_handler = function(_s, _text) {
-		global.script_win_lua_error = _text;
-		show_debug_message("Lua error: " + _text);
-	};
-	var _res = undefined;
-	try {
-		_res = _state.addCode(_code);
-	} catch (_e) {
-		global.script_win_lua_error = _e.message;
-	}
-	lua_error_handler = _old_handler;
-	if (global.script_win_lua_error != "") {
-		var _err = string_split(global.script_win_lua_error, "\n");
+	var _name = "scratch";
+	var _compiled = _core.compile(_name, _code);
+	if (!_compiled.ok) {
+		var _err = string_split(_compiled.error, "\n");
 		for (var _i = 0; _i < min(output_max, array_length(_err)); _i += 1) output_add(_err[_i], false);
 		return;
 	}
-	var _txt = "ok";
-	try {
-		_txt = "ok -> " + string(_res);
-	} catch (_e2) {
-		_txt = "ok";
+	var _actions = _core.actions(_name);
+	if (array_length(_actions) == 0) {
+		output_add("no actions registered", false);
+		return;
 	}
-	output_add(_txt, true);
+	for (var _j = 0; _j < array_length(_actions); _j += 1) {
+		var _action = _actions[_j];
+		var _result = _core.run(_name, _action.id, {});
+		if (_result.ok) {
+			output_add("[" + _action.id + "] " + _result.result, true);
+		} else {
+			output_add("[" + _action.id + "] " + _result.error, false);
+		}
+	}
 }

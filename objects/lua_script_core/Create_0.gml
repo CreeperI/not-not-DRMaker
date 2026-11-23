@@ -81,10 +81,10 @@ lua_ctx_text = function(_ctx) {
 };
 
 lua_compile = function(_script, _source) {
-	if (!lua_ready) return { ok: false, err: "Lua 运行时未就绪" };
+	if (!lua_ready) return { ok: false, err: "lua runtime is not ready" };
 	lua_meta[$ _script] = {};
 	var _error = lua_state.call("__load", _script, _source, lua_saved_text(_script));
-	if (!is_string(_error)) _error = "编译时未收到结果";
+	if (!is_string(_error)) _error = "compile returned nothing";
 	if (_error != "") {
 		lua_push_log("[" + _script + "] " + _error, true);
 		return { ok: false, err: _error };
@@ -93,9 +93,9 @@ lua_compile = function(_script, _source) {
 };
 
 lua_run = function(_script, _action, _ctx = undefined) {
-	if (!lua_ready) return { ok: false, result: undefined, err: "Lua 运行时未就绪" };
+	if (!lua_ready) return { ok: false, result: undefined, err: "lua runtime is not ready" };
 	var _raw = lua_state.call("__run", _script, _action, lua_ctx_text(_ctx));
-	if (!is_string(_raw)) _raw = "0\n运行时未返回结果";
+	if (!is_string(_raw)) _raw = "0\nrun returned nothing";
 	var _split = string_pos("\n", _raw);
 	if (_split <= 0) return { ok: false, result: undefined, err: _raw };
 	var _ok = string_copy(_raw, 1, _split - 1) == "1";
@@ -243,7 +243,7 @@ end
 local function _watch()
 	__left = __left - 1000
 	if __left < 0 then
-		error("脚本执行超出指令预算，可能存在死循环", 0)
+		error("script exceeded the instruction budget (infinite loop?)", 0)
 	end
 end
 
@@ -262,23 +262,23 @@ end
 
 function __register(def)
 	local p = __pending
-	if p == nil then error("api.register 只能在脚本加载时调用", 2) end
-	if type(def) ~= "table" then error("api.register 需要 table 参数", 2) end
-	if type(def.run) ~= "function" then error("api.register 缺少 run 函数", 2) end
+	if p == nil then error("api.register can only be called while the script is loading", 2) end
+	if type(def) ~= "table" then error("api.register expects a table", 2) end
+	if type(def.run) ~= "function" then error("api.register is missing the run function", 2) end
 	local aid = def.id
-	if type(aid) ~= "string" or aid == "" then error("api.register 缺少 id", 2) end
-	if p.bucket[aid] ~= nil then error("api.register 动作 id 重复：" .. aid, 2) end
+	if type(aid) ~= "string" or aid == "" then error("api.register is missing id", 2) end
+	if p.bucket[aid] ~= nil then error("api.register duplicate action id: " .. aid, 2) end
 
 	local params = def.params or {}
 	local keys = {}
 	for key, d in pairs(params) do
-		if type(d) ~= "table" then error("api.register 参数定义必须是 table：" .. _s(key), 2) end
+		if type(d) ~= "table" then error("api.register param definition must be a table: " .. _s(key), 2) end
 		local t = d.type or "any"
 		if t ~= "int" and t ~= "number" and t ~= "bool" and t ~= "string" and t ~= "enum" and t ~= "any" then
-			error("api.register 未知参数类型：" .. _s(t), 2)
+			error("api.register unknown param type: " .. _s(t), 2)
 		end
 		if t == "enum" and (type(d.values) ~= "table" or #d.values == 0) then
-			error("api.register enum 参数需要 values 数组：" .. _s(key), 2)
+			error("api.register enum param needs a values array: " .. _s(key), 2)
 		end
 		keys[#keys + 1] = key
 	end
@@ -309,17 +309,17 @@ function __load(script_id, src, saved_text)
 	local chunk, err = load(src, "@" .. script_id .. ".lua", "t", env)
 	if chunk == nil then
 		__pending = nil
-		return "语法错误：" .. tostring(err)
+		return "syntax error: " .. tostring(err)
 	end
 	local ok, e = _guarded(chunk)
 	__pending = nil
 	if not ok then
-		return "运行错误：" .. tostring(e)
+		return "runtime error: " .. tostring(e)
 	end
 	local count = 0
 	for _ in pairs(p.bucket) do count = count + 1 end
 	if count == 0 then
-		return "脚本没有注册任何动作"
+		return "the script did not register any action"
 	end
 	__scripts[script_id] = p.bucket
 	return ""
@@ -327,9 +327,9 @@ end
 
 function __run(script_id, action_id, ctx_text)
 	local bucket = __scripts[script_id]
-	if bucket == nil then return "0\n脚本未加载：" .. _s(script_id) end
+	if bucket == nil then return "0\nscript is not loaded: " .. _s(script_id) end
 	local act = bucket[action_id]
-	if act == nil then return "0\n动作不存在：" .. _s(action_id) end
+	if act == nil then return "0\naction not found: " .. _s(action_id) end
 	local ctx = _kv(ctx_text)
 	ctx.script = script_id
 	ctx.action = action_id
@@ -381,7 +381,7 @@ lua_install = function() {
 	_state.addCode(lua_runtime);
 	global.g_lua_error_handler = _old_handler;
 	if (_error != "") {
-		lua_push_log("Lua 运行时安装失败：" + _error, true);
+		lua_push_log("lua runtime install failed: " + _error, true);
 		return false;
 	}
 	lua_ready = true;
@@ -392,10 +392,10 @@ lua_selftest = function() {
 	var _source = @'
 api.register{
 	id = "demo",
-	label = "演示动作",
+	label = "Demo action",
 	params = {
-		times = { type = "int", default = 2, min = 1, max = 5, label = "重复次数" },
-		tag = { type = "string", default = "hi", label = "前缀" },
+		times = { type = "int", default = 2, min = 1, max = 5, label = "repeat count" },
+		tag = { type = "string", default = "hi", label = "prefix" },
 	},
 	run = function(ctx, cfg)
 		local parts = {}
@@ -407,44 +407,44 @@ api.register{
 
 api.register{
 	id = "noop",
-	label = "空动作",
+	label = "No-op",
 	run = function(ctx) return "nothing" end,
 }
 ';
 	var _out = lua_compile("demo", _source);
 	if (!_out.ok) {
-		lua_push_log("selftest 编译失败：" + _out.err, true);
+		lua_push_log("selftest: compile failed: " + _out.err, true);
 		return false;
 	}
 	var _actions = lua_actions("demo");
-	lua_push_log("selftest 动作数=" + string(array_length(_actions)));
+	lua_push_log("selftest: actions=" + string(array_length(_actions)));
 	for (var _i = 0; _i < array_length(_actions); _i++) {
-		lua_push_log("selftest 动作 " + _actions[_i].aid + " / " + _actions[_i].label);
+		lua_push_log("selftest: action " + _actions[_i].aid + " / " + _actions[_i].label);
 	}
 	var _params = lua_params("demo", "demo");
 	for (var _j = 0; _j < array_length(_params); _j++) {
 		var _param = _params[_j];
-		lua_push_log("selftest 参数 " + _param.key + " type=" + _param.kind + " default=" + _param.def + " label=" + _param.label);
+		lua_push_log("selftest: param " + _param.key + " kind=" + _param.kind + " default=" + _param.def + " label=" + _param.label);
 	}
 	lua_set_param("demo", "demo", "times", 3);
 	lua_set_param("demo", "demo", "tag", "x");
 	if (!lua_compile("demo", _source).ok) {
-		lua_push_log("selftest 带存档值重编译失败", true);
+		lua_push_log("selftest: recompile with saved values failed", true);
 		return false;
 	}
 	var _run = lua_run("demo", "demo", { cursor: 12.5, lane: 3 });
 	if (!_run.ok) {
-		lua_push_log("selftest 运行失败：" + _run.err, true);
+		lua_push_log("selftest: run failed: " + _run.err, true);
 		return false;
 	}
-	lua_push_log("selftest 返回值=" + _run.result);
+	lua_push_log("selftest: result=" + _run.result);
 	var _missing = lua_run("demo", "missing", {});
-	lua_push_log("selftest 缺失动作：" + _missing.err);
+	lua_push_log("selftest: missing action: " + _missing.err);
 	lua_unload("demo");
-	lua_push_log("selftest 完成");
+	lua_push_log("selftest: done");
 	return true;
 };
 
 if (!lua_install()) {
-	show_debug_message("[lua] 初始化失败，脚本功能不可用");
+	show_debug_message("[lua] init failed, scripting unavailable");
 }

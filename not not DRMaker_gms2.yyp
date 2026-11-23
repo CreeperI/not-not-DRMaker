@@ -70,6 +70,7 @@
     {"id":{"name":"maker_controller","path":"objects/maker_controller/maker_controller.yy",},},
     {"id":{"name":"maker","path":"objects/maker/maker.yy",},},
     {"id":{"name":"obj_narabi","path":"objects/obj_narabi/obj_narabi.yy",},},
+    {"id":{"name":"obj_script_panel","path":"objects/obj_script_panel/obj_script_panel.yy",},},
     {"id":{"name":"obj_script_window","path":"objects/obj_script_window/obj_script_window.yy",},},
     {"id":{"name":"obj_ui_modal","path":"objects/obj_ui_modal/obj_ui_modal.yy",},},
     {"id":{"name":"onpu","path":"objects/onpu/onpu.yy",},},

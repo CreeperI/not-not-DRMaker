@@ -12,6 +12,11 @@ if (ui_key_press(vk_f1))
     script_window_open();
 }
 
+if (ui_key_press(vk_f2))
+{
+    script_panel_open();
+}
+
 with(maker)
 {
 	if (keyboard_check(vk_control)){

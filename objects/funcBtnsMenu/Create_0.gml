@@ -110,7 +110,7 @@ with (maker)
     }
 	btn_click_script=function()
 	{
-		script_window_open();
+		script_panel_open();
 	}
 	//x, y, 宽, 文本, hover 高亮的输入格, 点击回调
 	var _btns=[

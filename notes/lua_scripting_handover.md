@@ -81,17 +81,27 @@ if (!instance_exists(_core) || !variable_instance_exists(_core, "compile")) {
 ## 4. 执行一个本地文件脚本
 
 ```gml
-/// 读一个 UTF-8 文本文件（按行拼）
+/// 按字节读一个 UTF-8 文本文件（不依赖换行符，见第 8 节第 10 条）
 function lua_read_text(_path) {
 	if (!file_exists(_path)) return "";
-	var _file = file_text_open_read(_path);
-	if (_file < 0) return "";
-	var _src = "";
-	while (!file_text_eof(_file)) {
-		_src += file_text_read_string(_file);
-		_src += "\n";
+	var _bin = file_bin_open(_path, 0);
+	if (_bin < 0) return "";
+	var _size = file_bin_size(_bin);        // 注意：参数是文件 id，不是路径
+	if (_size <= 0) {
+		file_bin_close(_bin);
+		return "";
 	}
-	file_text_close(_file);
+	var _buf = buffer_create(_size+1, buffer_grow, 1);
+	for (var _i = 0; _i < _size; _i++) {
+		var _byte = file_bin_read_byte(_bin);
+		if (_byte < 0) break;
+		buffer_write(_buf, buffer_u8, _byte);
+	}
+	file_bin_close(_bin);
+	buffer_write(_buf, buffer_u8, 0);
+	buffer_seek(_buf, buffer_seek_start, 0);
+	var _src = buffer_read(_buf, buffer_text);
+	buffer_delete(_buf);
 	return _src;
 }
 ```
@@ -298,3 +308,10 @@ end)
 7. **IDE 开着时不要在外部改这些文件**：IDE 保存会用它的旧缓冲覆盖磁盘改动（已经踩过一次，丢了一轮修改）。
 8. `range` 少了 `min`/`max` 或 `step <= 0` 会在 `compile` 时报错（`range param needs numeric min and max` / `needs a positive step`），这是**编译错误**，不是参数面板的问题。
 9. 参数的输出顺序是 **按 `key` 字母序**（不是脚本里写的顺序），UI 若要固定顺序得自己排序或额外给 `order` 字段（目前没有）。
+10. **不要用 `file_text_*` 读脚本/运行时源码**：文件是 LF-only 换行（VS Code、Git、本仓库里的 `.lua` 都是）时，`file_text_read_string` 只返回第一行，之后一直返回 `""`，而 `file_text_eof` **永远不返回 true** → 死循环，表现为游戏卡在 `About to startroom`。用第 4 节的字节读法（`file_bin_*` + buffer + 末尾补 `0` + `buffer_read(buffer_text)`），它对 CRLF/LF/CR 一视同仁，UTF-8 字节也原样保留。
+11. 排查启动卡死时，`show_debug_message` 的输出在 **IDE 的 Output 窗口**，不在 Igor 的编译日志里。
+12. **Lua 回调 GML 是可行的，但必须用 `method(self, ...)` 绑定**：`__gml_action` / `__gml_param` / `lua_apis.log/warn/print` 都是绑定到 core 的方法。Apollo 调用 GML 函数时传的 self 不是 core 实例，不绑定的话函数体里碰 `lua_meta` / `lua_log` 就会失败；绑定后 self 才是 core。验证方法：在回调里临时 `show_debug_message`，并在 `compile()` 里打印 `variable_struct_names_count(lua_meta[script])`（应为动作数）。
+13. **`array_sort` 的返回值是 N/A**（只就地排序）。`var _ids = array_sort(...)` 会得到 `undefined` → `array_length(undefined)` 是 0 → 循环一次都不跑。`actions()` 和 `lua_saved_text()` 里都踩过，表现是"`compile` 成功、但动作表为空、且没有任何错误日志"。正确写法是先取名字、再就地排序。
+14. **别用局部 `var` 在闭包里接收 Apollo 的错误**：`global.g_lua_error_handler = function(...) { _error = ... }` 里的 `_error` 拿不到值（闭包捕获不可靠），失败会被静默吞掉。改成写 `global.` 变量（现在是 `global.lua_install_error`）。
+15. `compile()` 现在额外做了一道保险：`__load` 没报错但 `actions()` 为空时，直接返回 `no action was registered (the lua->gml callback did not arrive)`，免得再出现"没动作也没错误"的哑失败。
+

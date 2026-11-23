@@ -56,13 +56,15 @@ lua_saved_text = function(_script) {
 	var _text = "";
 	var _script_saved = lua_saved[$ _script];
 	if (!is_struct(_script_saved)) return _text;
-	var _actions = array_sort(variable_struct_get_names(_script_saved), true);
+	var _actions = variable_struct_get_names(_script_saved);
+	array_sort(_actions, true);
 	for (var _i = 0; _i < array_length(_actions); _i++) {
 		var _action = _actions[_i];
 		var _values = _script_saved[$ _action];
 		if (!is_struct(_values)) continue;
 		_text += "[" + _action + "]\n";
-		var _keys = array_sort(variable_struct_get_names(_values), true);
+		var _keys = variable_struct_get_names(_values);
+		array_sort(_keys, true);
 		for (var _j = 0; _j < array_length(_keys); _j++) {
 			_text += _keys[_j] + "=" + string(_values[$ _keys[_j]]) + "\n";
 		}
@@ -91,6 +93,11 @@ compile = function(_script, _source) {
 		lua_push_log("[" + _script + "] " + _error, true);
 		return { ok: false, err: _error };
 	}
+	if (array_length(actions(_script)) == 0) {
+		_error = "no action was registered (the lua->gml callback did not arrive)";
+		lua_push_log("[" + _script + "] " + _error, true);
+		return { ok: false, err: _error };
+	}
 	return { ok: true, err: "" };
 };
 
@@ -100,7 +107,7 @@ run = function(_script, _action, _ctx = undefined) {
 	if (!is_string(_raw)) _raw = "0\nrun returned nothing";
 	var _split = string_pos("\n", _raw);
 	if (_split <= 0) return { ok: false, result: undefined, err: _raw };
-	var _ok = string_copy(_raw, 1, _split - 1) == "1";
+	var _ok = string_copy(_raw, 1, _split-1) == "1";
 	var _payload = string_delete(_raw, 1, _split);
 	if (_ok) return { ok: true, result: _payload, err: "" };
 	lua_push_log("[" + _script + "." + _action + "] " + _payload, true);
@@ -111,7 +118,8 @@ actions = function(_script) {
 	var _out = [];
 	var _script_meta = lua_meta[$ _script];
 	if (!is_struct(_script_meta)) return _out;
-	var _ids = array_sort(variable_struct_get_names(_script_meta), true);
+	var _ids = variable_struct_get_names(_script_meta);
+	array_sort(_ids, true);
 	for (var _i = 0; _i < array_length(_ids); _i++) {
 		var _action_meta = _script_meta[$ _ids[_i]];
 		if (!is_struct(_action_meta)) continue;
@@ -171,18 +179,28 @@ api_set = function(_name, _value) {
 	return true;
 };
 
-lua_runtime_path = global.EXTERNAL_TOOLS_PATH+"core\lua_runtime.lua";
+lua_runtime_path = global.EXTERNAL_TOOLS_PATH+"core/lua_runtime.lua";
 
 lua_read_runtime = function() {
-	var _src = "";
-	if (!file_exists(lua_runtime_path)) return _src;
-	var _file = file_text_open_read(lua_runtime_path);
-	if (_file < 0) return _src;
-	while (!file_text_eof(_file)) {
-		_src += file_text_read_string(_file);
-		_src += "\n";
+	if (!file_exists(lua_runtime_path)) return "";
+	var _bin = file_bin_open(lua_runtime_path, 0);
+	if (_bin < 0) return "";
+	var _size = file_bin_size(_bin);
+	if (_size <= 0) {
+		file_bin_close(_bin);
+		return "";
 	}
-	file_text_close(_file);
+	var _buf = buffer_create(_size+1, buffer_grow, 1);
+	for (var _i = 0; _i < _size; _i++) {
+		var _byte = file_bin_read_byte(_bin);
+		if (_byte < 0) break;
+		buffer_write(_buf, buffer_u8, _byte);
+	}
+	file_bin_close(_bin);
+	buffer_write(_buf, buffer_u8, 0);
+	buffer_seek(_buf, buffer_seek_start, 0);
+	var _src = buffer_read(_buf, buffer_text);
+	buffer_delete(_buf);
 	return _src;
 };
 
@@ -190,20 +208,20 @@ lua_install = function() {
 	lua_ready = false;
 	var _state = new LuaState();
 	lua_state = _state;
-	_state.set("__gml_action", lua_emit_action);
-	_state.set("__gml_param", lua_emit_param);
+	_state.set("__gml_action", method(self, lua_emit_action));
+	_state.set("__gml_param", method(self, lua_emit_param));
 	var _runtime_source = lua_read_runtime();
 	if (_runtime_source == "") {
 		lua_push_log("lua runtime file missing: " + lua_runtime_path, true);
 		return false;
 	}
 	var _old_handler = global.g_lua_error_handler;
-	var _error = "";
-	global.g_lua_error_handler = function(_state_arg, _text) { _error = string(_text); };
+	global.lua_install_error = "";
+	global.g_lua_error_handler = function(_state_arg, _text) { global.lua_install_error = string(_text); };
 	_state.addCode(_runtime_source);
 	global.g_lua_error_handler = _old_handler;
-	if (_error != "") {
-		lua_push_log("lua runtime install failed: " + _error, true);
+	if (global.lua_install_error != "") {
+		lua_push_log("lua runtime install failed: " + global.lua_install_error, true);
 		return false;
 	}
 	if (!lua_api_build()) {

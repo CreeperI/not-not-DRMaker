@@ -32,4 +32,5 @@ select2=-1;
 select3=-1;
 
 troom_caption="not not DR-MAKER ver.1.1";
+BG=layer_background_get_id("Compatibility_Background_0_bg_select")
 window_set_caption(troom_caption)

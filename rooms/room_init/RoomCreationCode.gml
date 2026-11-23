@@ -2,8 +2,7 @@
 //READHARD / HARD / HARDSAVE / LRC / LRCFLAG / FONT / FONT_M / FONT_L / CHUNITHM / DRBREAD
 var _init = lua_init();
 if (!_init) {
-    show_debug_message("Apollo init failed: " + lua_init_error);
-    exit;
+    show_debug_message("Apollo init failed: " + string(lua_init_error));
 }
 keyboard_virtual_hide()
 var path_prefix=program_directory
@@ -12,6 +11,7 @@ global.AUTOSAVE_PATH=path_prefix+"AUTOSAVE/";
 global.SONG_PATH=path_prefix+"SONGS/";
 global.BACKUP_PATH=path_prefix+"BACKUP/";
 global.QUICK_START_PATH=path_prefix+"quick_start.ini";
+global.EXTERNAL_TOOLS_PATH=path_prefix+"EXTERNAL TOOLS/";
 if (!directory_exists(global.BACKUP_PATH)){
     directory_create(global.BACKUP_PATH)
 }

@@ -63,14 +63,24 @@ core_ready = function() {
 
 read_source = function(_path) {
 	if (!file_exists(_path)) return "";
-	var _file = file_text_open_read(_path);
-	if (_file < 0) return "";
-	var _src = "";
-	while (!file_text_eof(_file)) {
-		_src += file_text_read_string(_file);
-		_src += "\n";
+	var _bin = file_bin_open(_path, 0);
+	if (_bin < 0) return "";
+	var _size = file_bin_size(_bin);
+	if (_size <= 0) {
+		file_bin_close(_bin);
+		return "";
 	}
-	file_text_close(_file);
+	var _buf = buffer_create(_size+1, buffer_grow, 1);
+	for (var _i = 0; _i < _size; _i++) {
+		var _byte = file_bin_read_byte(_bin);
+		if (_byte < 0) break;
+		buffer_write(_buf, buffer_u8, _byte);
+	}
+	file_bin_close(_bin);
+	buffer_write(_buf, buffer_u8, 0);
+	buffer_seek(_buf, buffer_seek_start, 0);
+	var _src = buffer_read(_buf, buffer_text);
+	buffer_delete(_buf);
 	return _src;
 }
 
@@ -271,8 +281,12 @@ do_run = function() {
 		return;
 	}
 	var _s = scripts[cur_script];
-	if (cur_action < 0 || !_s.ok) {
+	if (!_s.ok) {
 		set_status("compile failed: "+_s.err, false);
+		return;
+	}
+	if (cur_action < 0) {
+		set_status("this script has no action to run", false);
 		return;
 	}
 	var _aid = _s.actions[cur_action].aid;

@@ -1,4 +1,4 @@
-__background_set( e__BG.Alpha, 0, cos(degtorad(current_time mod 7200 / 20))*0.25+0.4 );
+layer_background_alpha(BG,cos(degtorad(current_time mod 7200 / 20))*0.25+0.4);
 
 if(list_num>0)
 {

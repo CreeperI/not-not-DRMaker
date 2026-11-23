@@ -1,5 +1,4 @@
 //api_init
-lua_apis={}
 lua_api_version = "1";
 
 lua_api_log = function(_text = "") {
@@ -21,7 +20,7 @@ lua_api_print = function() {
 
 lua_apis={
 	version: lua_api_version,
-	log: lua_api_log,
-	warn: lua_api_warn,
-	print: lua_api_print,
+	log: method(self, lua_api_log),
+	warn: method(self, lua_api_warn),
+	print: method(self, lua_api_print),
 };

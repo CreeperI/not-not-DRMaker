@@ -1,0 +1,266 @@
+# Lua 脚本系统 交接文档
+
+面向做 UI 的人（或另一个会话）：这里只讲**怎么调**，不讲内部实现。
+
+---
+
+## 0. 一句话模型
+
+`lua_script_core` 对象持有全项目唯一的 Lua 虚拟机。一次脚本执行是四步：
+
+```
+读文件源码 → compile（跑顶层，注册动作/参数）→ params() 拿参数 schema → run() 执行指定动作
+```
+
+脚本**不会自己跑**，全部由 GML 主动调用。
+
+## 1. 组件与位置
+
+| 角色 | 位置 |
+|---|---|
+| 核心对象 | `objects/lua_script_core/`：`Create_0.gml`（引擎接口）、`Other_10.gml`（User Event 0，`event_user(0)` 触发，里面是 `lua_apis` API 表定义） |
+| Lua 运行时源码 | `datafiles/EXTERNAL TOOLS/core/lua_runtime.lua`（**外部文件**，启动时读进 Lua，可热改不用重编译） |
+| 运行时读取路径 | `global.EXTERNAL_TOOLS_PATH + "core\lua_runtime.lua"`（`global.EXTERNAL_TOOLS_PATH` 在 `room_init/RoomCreationCode.gml` 里赋值） |
+| 全局句柄 | `global.lua_scripts` = 核心实例（`room_init` 里 `instance_create_depth` 创建，persistent） |
+| 现有消费者 | `obj_script_window`（脚本输入窗口，已改走 compile/run） |
+
+## 2. 就绪判断
+
+```gml
+var _core = global.lua_scripts;
+var _ready = instance_exists(_core)
+	&& variable_instance_exists(_core, "compile")
+	&& _core.lua_ready;
+```
+
+`lua_ready == false` 时所有方法返回 `{ ok: false, err: "lua runtime is not ready" }`（不会崩）。
+
+启动时输出面板会有且只有一条：
+
+```
+[lua] core ready
+```
+
+失败时是 `[lua] init failed, scripting unavailable` 或 `[lua] runtime file missing: ...`。
+
+如果核心实例丢失（`global.lua_scripts` 无效），可以重建：
+
+```gml
+if (!instance_exists(_core) || !variable_instance_exists(_core, "compile")) {
+	_core = instance_create_depth(0, 0, 0, lua_script_core);
+	global.lua_scripts = _core;
+}
+```
+
+## 3. 公开 API
+
+全部挂在 `global.lua_scripts` 上。
+
+| 方法 | 返回 | 说明 |
+|---|---|---|
+| `compile(script, source)` | `{ ok, err }` | 编译并执行脚本顶层。清空旧动作表；失败时 `err` 带 `文件名.lua:行号` |
+| `run(script, action, ctx)` | `{ ok, result, err }` | 执行某个动作。`result` 是**字符串**（脚本返回值 `tostring` 后） |
+| `actions(script)` | `[{ aid, label, desc }]` | 动作列表，按 `aid` 排序；`desc` 是脚本注册时给的说明 |
+| `params(script, action)` | `[{ key, kind, def, lo, hi, label, values }]` | 参数 schema，见第 5 节 |
+| `get_param(script, action, key)` | 值 或 `undefined` | 当前存档值（没设过就是 `undefined`） |
+| `set_param(script, action, key, value)` | — | 写内存里的存档值，**不立即生效** |
+| `unload(script)` | — | 卸载脚本（动作表 + Lua 侧副本一起清） |
+| `api_set(name, value)` | — | 往 API 表加一条（一般改 `Other_10.gml` 更合适） |
+
+可读的实例状态（UI 用得上）：
+
+| 变量 | 类型 | 说明 |
+|---|---|---|
+| `lua_ready` | bool | 运行时是否就绪 |
+| `lua_log` | array of string | 日志，最多保留 200 条 |
+| `lua_log_error` | bool | 最后一条是否为错误 |
+| `lua_apis` | struct | 暴露给脚本的 API 表（`api.xxx` 的来源） |
+| `lua_saved` | struct | 参数存档：`lua_saved[script][action][key]` |
+| `lua_meta` | struct | 动作/参数元数据（`params()`、`actions()` 的数据源） |
+
+## 4. 执行一个本地文件脚本
+
+```gml
+/// 读一个 UTF-8 文本文件（按行拼）
+function lua_read_text(_path) {
+	if (!file_exists(_path)) return "";
+	var _file = file_text_open_read(_path);
+	if (_file < 0) return "";
+	var _src = "";
+	while (!file_text_eof(_file)) {
+		_src += file_text_read_string(_file);
+		_src += "\n";
+	}
+	file_text_close(_file);
+	return _src;
+}
+```
+
+```gml
+var _core = global.lua_scripts;
+var _id = "beat_filler";                                    // 稳定 id，参数存档按它存
+var _path = global.EXTERNAL_TOOLS_PATH + "scripts/" + _id + ".lua";
+var _src = lua_read_text(_path);
+if (_src == "") {
+	show_debug_message("script not found: " + _path);
+	exit;
+}
+
+var _compiled = _core.compile(_id, _src);
+if (!_compiled.ok) {
+	show_debug_message(_compiled.err);                       // "syntax error: beat_filler.lua:3: ..."
+	exit;
+}
+
+var _actions = _core.actions(_id);                           // 脚本里可能注册了多个动作
+if (array_length(_actions) == 0) { exit; }
+
+var _action = _actions[0].aid;
+var _result = _core.run(_id, _action, { cursor: 12.5, lane: 3 });
+if (_result.ok) show_debug_message("result: " + _result.result);
+else show_debug_message("error: " + _result.err);
+```
+
+`run` 的 `ctx` 规则：
+
+- 只放**标量**（数字 / 字符串 / 布尔）。`struct`、`array`、`method` 会被**静默丢弃**。
+- 数字进 Lua 是 `number`（字符串 `"12.5"` 这种会自动转成数字，仅限纯数字文本）。
+- 脚本里能额外拿到 `ctx.script`、`ctx.action`、`ctx.params`（= 解析后的参数表）。
+
+## 5. 拿 schema（参数面板的数据源）
+
+```gml
+var _schema = _core.params(_id, _action);       // 数组，可能为空
+```
+
+| 字段 | 类型 | 含义 |
+|---|---|---|
+| `key` | string | 参数名（脚本里的键） |
+| `kind` | string | `int` / `number` / `bool` / `string` / `enum` / `any` |
+| `def` | string | 脚本声明的默认值，**字符串**（`"4"`、`"true"`、`"linear"`） |
+| `lo` / `hi` | string | 数值上下界，可能为 `""`（表示没限制） |
+| `label` | string | 显示名，没写时等于 `key` |
+| `values` | string | `enum` 的候选值，逗号分隔（`"linear,sine"`），非 `enum` 为 `""` |
+
+要点：
+
+1. **全是字符串**，UI 侧自己转：`real(_p.def)`、`_p.lo == "" ? undefined : real(_p.lo)`、`_p.kind == "bool" ? _p.def == "true" : ...`。
+2. **必须先 `compile` 才能拿到 schema**。`compile` 开头会清空该脚本的元数据，失败时 `actions()` / `params()` 都是空数组。
+3. 当前生效值用 `get_param(id, action, key)`；返回 `undefined` 表示用户没改过，应回退到 `def`。
+4. 参数值是在 **compile 时**合并成脚本的 `cfg` 的，所以：
+
+   > 用户改完参数 → `set_param(...)` → **必须重新 `compile`** 才生效。
+
+   重新 compile 需要源码，所以 UI 侧要么缓存上次读到的源码字符串，要么重读文件。
+
+   示例：
+
+```gml
+_core.set_param(_id, _action, "density", 8);
+_core.compile(_id, _src);                                  // _src 是之前读到的源码
+var _result = _core.run(_id, _action, ctx);
+```
+
+5. `set_param` 只写内存（`lua_saved`），**落盘还没做**（见第 7 节）。
+
+按 `kind` 生成控件的骨架：
+
+```gml
+var _p = _schema[_i];
+var _value = _core.get_param(_id, _action, _p.key);
+if (_value == undefined) _value = _p.def;
+
+switch (_p.kind) {
+	case "int":
+	case "number": {
+		var _v = real(_value);
+		var _lo = (_p.lo == "") ? undefined : real(_p.lo);
+		var _hi = (_p.hi == "") ? undefined : real(_p.hi);
+		// 滑条 / 输入框，clamp 到 _lo.._hi
+		break;
+	}
+	case "bool": {
+		var _on = (_value == "true" || _value == true);
+		break;
+	}
+	case "enum": {
+		var _options = string_split(_p.values, ",");
+		// 下拉框，选中项 == _value
+		break;
+	}
+	default: {
+		// string / any：文本框
+		break;
+	}
+}
+```
+
+## 6. 脚本侧契约（写测试脚本时用）
+
+```lua
+api.register(id, label, desc, params, run)
+```
+
+- 只有 `id` 和 `run` 必需；`label` / `desc` / `params` 可省（用 `nil` 占位）。
+- 简写（函数放在 label/desc/params 槽位时自动认作 run）：
+  - `api.register("x", run)`
+  - `api.register("x", "label", run)`
+  - `api.register("x", "label", "desc", run)`
+- `params` 表格式：
+
+```lua
+params = {
+	density = { type = "int",    default = 4, min = 1,  max = 12, label = "每拍音符数" },
+	mode    = { type = "enum",   default = "linear", values = { "linear", "sine" } },
+	enabled = { type = "bool",   default = true },
+	tag     = { type = "string", default = "hi" },
+}
+```
+
+- `run(ctx, cfg)`：`ctx` 是调用现场，`cfg` 是解析好的参数（已按 `type` 转换：`int` 是整数、`bool` 是布尔、`enum` 落在候选值里、越界会被 clamp）。
+- 沙箱：脚本里**没有** `os` / `io` / `debug` / `require`；有 `string` / `math` / `table` / `utf8` / `pairs` / `pcall` / `setmetatable` 等。
+- 每次调用有 **200 万条指令**预算，超了报 `script exceeded the instruction budget (infinite loop?)`。
+- 返回值会被 `tostring` 回传给 GML（`run().result`）。
+- 顶层代码在 `compile` 时执行 —— 约定**顶层只做 `api.register`**，不要改数据。
+
+最小验证脚本：
+
+```lua
+api.register("hello", "Hello", "Prints a greeting", {
+	times = { type = "int", default = 2, min = 1, max = 5 },
+}, function(ctx, cfg)
+	local parts = {}
+	for i = 1, cfg.times do parts[i] = "hi" .. i end
+	api.log("script=" .. tostring(ctx.script))
+	return table.concat(parts, ",")
+end)
+```
+
+期望 `run("hello", "hello", {})` → `{ ok: true, result: "hi1,hi2" }`，同时日志里出现 `[lua] script=hello`。
+
+## 7. 还没做的（UI 模块待办）
+
+1. **参数落盘/读盘**。内存里已有 `lua_saved`；内部方法 `lua_saved_text(script)` 能生成可存的文本：
+
+   ```
+   [fill_beat]
+   density=8
+   mode=sine
+   ```
+
+   缺的是反序列化写回 `lua_saved`（把这段文本解析成 `lua_saved[script][action][key]`），以及存到哪个文件。
+2. **参数面板**（第 5 节的骨架）。
+3. **脚本列表 / 目录扫描 / 刷新**（当前没有约定脚本目录，`obj_script_window` 是纯文本输入）。
+4. **错误展示**：`err` 文本（带行号）+ `lua_log` 历史。
+5. **编辑事务**：项目目前**没有 undo/redo 系统**，等有了再把一次 `run` 包成一个事务。
+6. **热重载**：监听源文件变化（`file_size` 变化或缓存源码比对）后重新 `compile`。
+
+## 8. 踩过的坑
+
+1. `ctx` 里的 `struct`/`array`/`method` 会被静默丢弃（只有标量能过去）。
+2. `run().result` 是**字符串**，数字要 `real()`。
+3. `compile` 失败会清空该脚本的动作表 → `actions()` 返回空，UI 要按"编译失败"处理而不是"没有动作"。
+4. 改参数后不重新 `compile` 不生效。
+5. GML 侧结构体成员名不能撞关键字/内置名（`default`、`min`、`max`、`id`、`type`、`error` 都已在实现里避开，新加字段时注意）。
+6. `lua_runtime.lua` 是外部文件，打包后必须落在 `EXTERNAL TOOLS/core/` 下，否则脚本功能整体不可用（日志会明说）。
+7. **IDE 开着时不要在外部改这些文件**：IDE 保存会用它的旧缓冲覆盖磁盘改动（已经踩过一次，丢了一轮修改）。

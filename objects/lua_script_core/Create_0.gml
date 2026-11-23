@@ -155,6 +155,41 @@ unload = function(_script) {
 	if (lua_ready) lua_state.call("__unload", _script);
 };
 
+lua_api_version = "1";
+
+lua_api_log = function(_text = "") {
+	lua_push_log(string(_text), false);
+};
+
+lua_api_warn = function(_text = "") {
+	lua_push_log(string(_text), true);
+};
+
+lua_api_print = function() {
+	var _text = "";
+	for (var _i = 0; _i < argument_count; _i++) {
+		if (_i > 0) _text += " ";
+		_text += string(argument[_i]);
+	}
+	lua_push_log(_text, false);
+};
+
+lua_api_build = function() {
+	if (!is_struct(lua_state)) return false;
+	if (lua_state.call("__api_fill_base") != 1) return false;
+	lua_state.call("__api_set", "version", lua_api_version);
+	lua_state.call("__api_set", "log", lua_api_log);
+	lua_state.call("__api_set", "warn", lua_api_warn);
+	lua_state.call("__api_set", "print", lua_api_print);
+	return true;
+};
+
+api_set = function(_name, _value) {
+	if (!lua_ready) return false;
+	lua_state.call("__api_set", _name, _value);
+	return true;
+};
+
 lua_runtime = @'
 local _dbg = debug
 
@@ -344,18 +379,11 @@ function __unload(script_id)
 	__scripts[script_id] = nil
 end
 
-__api.version = "1"
-__api.register = __register
-__api.log = function(msg) __gml_log(_s(msg)) end
-__api.warn = function(msg) __gml_warn(_s(msg)) end
-__api.print = function(...)
-	local n = select("#", ...)
-	local parts = {}
-	for i = 1, n do parts[i] = _s((select(i, ...))) end
-	__gml_log(table.concat(parts, " "))
+function __api_set(name, value)
+	__api[name] = value
 end
 
-do
+function __api_fill_base()
 	local libs = { "string", "math", "table", "utf8" }
 	for i = 1, #libs do __api[libs[i]] = _G[libs[i]] end
 	local base = { "assert", "error", "ipairs", "pairs", "next", "select", "tonumber", "tostring",
@@ -365,15 +393,16 @@ do
 		if _G[base[i]] ~= nil then __api[base[i]] = _G[base[i]] end
 	end
 	__api.unpack = table.unpack or unpack
+	return 1
 end
+
+__api.register = __register
 ';
 
 lua_install = function() {
 	lua_ready = false;
 	var _state = new LuaState();
 	lua_state = _state;
-	_state.set("__gml_log", lua_push_log);
-	_state.set("__gml_warn", lua_push_warn);
 	_state.set("__gml_action", lua_emit_action);
 	_state.set("__gml_param", lua_emit_param);
 	var _old_handler = global.g_lua_error_handler;
@@ -383,6 +412,10 @@ lua_install = function() {
 	global.g_lua_error_handler = _old_handler;
 	if (_error != "") {
 		lua_push_log("lua runtime install failed: " + _error, true);
+		return false;
+	}
+	if (!lua_api_build()) {
+		lua_push_log("lua api build failed", true);
 		return false;
 	}
 	lua_ready = true;

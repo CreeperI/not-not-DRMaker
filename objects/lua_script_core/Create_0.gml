@@ -42,8 +42,8 @@ lua_emit_param = function(_script, _action, _key, _type, _def, _min, _max, _labe
 		key: string(_key),
 		kind: string(_type),
 		def: string(_def),
-		min: string(_min),
-		max: string(_max),
+		lo: string(_min),
+		hi: string(_max),
 		label: string(_label),
 		values: string(_values),
 	});
@@ -375,11 +375,11 @@ lua_install = function() {
 	_state.set("__gml_warn", lua_push_warn);
 	_state.set("__gml_action", lua_emit_action);
 	_state.set("__gml_param", lua_emit_param);
-	var _old_handler = global.lua_error_handler;
+	var _old_handler = global.g_lua_error_handler;
 	var _error = "";
-	global.lua_error_handler = function(_state_arg, _text) { _error = string(_text); };
+	global.g_lua_error_handler = function(_state_arg, _text) { _error = string(_text); };
 	_state.addCode(lua_runtime);
-	global.lua_error_handler = _old_handler;
+	global.g_lua_error_handler = _old_handler;
 	if (_error != "") {
 		lua_push_log("Lua 运行时安装失败：" + _error, true);
 		return false;

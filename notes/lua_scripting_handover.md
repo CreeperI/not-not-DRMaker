@@ -136,17 +136,28 @@ var _schema = _core.params(_id, _action);       // 数组，可能为空
 | 字段 | 类型 | 含义 |
 |---|---|---|
 | `key` | string | 参数名（脚本里的键） |
-| `kind` | string | `int` / `number` / `bool` / `string` / `enum` / `any` |
+| `kind` | string | `int` / `number` / `range` / `bool` / `string` / `enum` / `any` |
 | `def` | string | 脚本声明的默认值，**字符串**（`"4"`、`"true"`、`"linear"`） |
-| `lo` / `hi` | string | 数值上下界，可能为 `""`（表示没限制） |
+| `lo` / `hi` | string | `range` 的上下界；`int`/`number` 若声明了则仅作数值校验。可能为 `""` |
+| `step` | string | `range` 的步长；没有则为 `""`（实现里默认按 1 处理） |
 | `label` | string | 显示名，没写时等于 `key` |
 | `values` | string | `enum` 的候选值，逗号分隔（`"linear,sine"`），非 `enum` 为 `""` |
+
+### 按 kind 选控件
+
+| kind | 控件 | 说明 |
+|---|---|---|
+| `int` / `number` | **数字输入框** | 不是滑条。`lo`/`hi` 若存在只用来校验范围，不要拿它画滑条 |
+| `range` | **滑条** | 必须声明 `min` 和 `max`；`step` 省略时按 1。取值会被吸附到 `min + n*step` 并 clamp 到 `min..max` |
+| `bool` | 勾选框 | 值统一按 `"true"` / `"false"` 处理 |
+| `enum` | 下拉框 | 选项来自 `values` 的逗号分隔列表 |
+| `string` / `any` | 文本框 | |
 
 要点：
 
 1. **全是字符串**，UI 侧自己转：`real(_p.def)`、`_p.lo == "" ? undefined : real(_p.lo)`、`_p.kind == "bool" ? _p.def == "true" : ...`。
 2. **必须先 `compile` 才能拿到 schema**。`compile` 开头会清空该脚本的元数据，失败时 `actions()` / `params()` 都是空数组。
-3. 当前生效值用 `get_param(id, action, key)`；返回 `undefined` 表示用户没改过，应回退到 `def`。
+3. 当前生效值用 `get_param(id, action, key)`；返回 `undefined` 表示用户没改过，应回退到 `def`。注意它返回的是**原始存档值**，未经 step 吸附/范围裁剪；脚本里 `cfg` 拿到的是处理后的值。`range` 类型的控件最好在 UI 侧先按 `min/step` 吸附再存，避免"面板显示 0.3、脚本收到 0.25"。
 4. 参数值是在 **compile 时**合并成脚本的 `cfg` 的，所以：
 
    > 用户改完参数 → `set_param(...)` → **必须重新 `compile`** 才生效。
@@ -171,12 +182,20 @@ var _value = _core.get_param(_id, _action, _p.key);
 if (_value == undefined) _value = _p.def;
 
 switch (_p.kind) {
-	case "int":
+	case "int": {
+		var _v = real(_value);                              // 输入框，取整
+		break;
+	}
 	case "number": {
+		var _v = real(_value);                              // 输入框，浮点
+		break;
+	}
+	case "range": {
 		var _v = real(_value);
-		var _lo = (_p.lo == "") ? undefined : real(_p.lo);
-		var _hi = (_p.hi == "") ? undefined : real(_p.hi);
-		// 滑条 / 输入框，clamp 到 _lo.._hi
+		var _lo = real(_p.lo);
+		var _hi = real(_p.hi);
+		var _step = (_p.step == "") ? 1 : real(_p.step);
+		// 滑条：_lo.._hi，步长 _step
 		break;
 	}
 	case "bool": {
@@ -210,14 +229,27 @@ api.register(id, label, desc, params, run)
 
 ```lua
 params = {
-	density = { type = "int",    default = 4, min = 1,  max = 12, label = "每拍音符数" },
+	density = { type = "int",    default = 4,        label = "每拍音符数" },      -- 输入框
+	amount  = { type = "range",  default = 0.5, min = 0, max = 1, step = 0.1,
+	            label = "强度" },                                                  -- 滑条
 	mode    = { type = "enum",   default = "linear", values = { "linear", "sine" } },
 	enabled = { type = "bool",   default = true },
 	tag     = { type = "string", default = "hi" },
 }
 ```
 
-- `run(ctx, cfg)`：`ctx` 是调用现场，`cfg` 是解析好的参数（已按 `type` 转换：`int` 是整数、`bool` 是布尔、`enum` 落在候选值里、越界会被 clamp）。
+各类型规则：
+
+| type | 说明 |
+|---|---|
+| `int` | 输入型整数；`min`/`max` 可选，仅作校验 |
+| `number` | 输入型浮点；`min`/`max` 可选，仅作校验 |
+| `range` | 滑条；**必须给 `min` 和 `max`**，`step` 可选（默认 1，必须 > 0）。取值为 `min + n*step`，并且 clamp 到 `min..max` |
+| `bool` | 布尔 |
+| `enum` | 必须给 `values` 数组 |
+| `string` / `any` | 文本 |
+
+- `run(ctx, cfg)`：`ctx` 是调用现场，`cfg` 是解析好的参数（已按 `type` 转换：`int` 是整数、`range`/`number` 是数字且已按 step 吸附并 clamp、`bool` 是布尔、`enum` 落在候选值里）。
 - 沙箱：脚本里**没有** `os` / `io` / `debug` / `require`；有 `string` / `math` / `table` / `utf8` / `pairs` / `pcall` / `setmetatable` 等。
 - 每次调用有 **200 万条指令**预算，超了报 `script exceeded the instruction budget (infinite loop?)`。
 - 返回值会被 `tostring` 回传给 GML（`run().result`）。
@@ -264,3 +296,5 @@ end)
 5. GML 侧结构体成员名不能撞关键字/内置名（`default`、`min`、`max`、`id`、`type`、`error` 都已在实现里避开，新加字段时注意）。
 6. `lua_runtime.lua` 是外部文件，打包后必须落在 `EXTERNAL TOOLS/core/` 下，否则脚本功能整体不可用（日志会明说）。
 7. **IDE 开着时不要在外部改这些文件**：IDE 保存会用它的旧缓冲覆盖磁盘改动（已经踩过一次，丢了一轮修改）。
+8. `range` 少了 `min`/`max` 或 `step <= 0` 会在 `compile` 时报错（`range param needs numeric min and max` / `needs a positive step`），这是**编译错误**，不是参数面板的问题。
+9. 参数的输出顺序是 **按 `key` 字母序**（不是脚本里写的顺序），UI 若要固定顺序得自己排序或额外给 `order` 字段（目前没有）。

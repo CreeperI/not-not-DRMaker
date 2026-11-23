@@ -51,6 +51,13 @@ local function _clamp(v, lo, hi)
 	return v
 end
 
+local function _number_or(value, fallback)
+	local n = tonumber(value)
+	if n == nil then n = tonumber(fallback) end
+	if n == nil then n = 0 end
+	return n
+end
+
 local function _resolve(schema, raw)
 	local cfg = {}
 	raw = raw or {}
@@ -58,26 +65,41 @@ local function _resolve(schema, raw)
 		local t = def.type or "any"
 		local want = raw[key]
 		local v
-		if want == nil then
-			v = def.default
-		elseif t == "int" then
-			v = math.floor(tonumber(want) or def.default or 0)
+		if t == "int" then
+			v = math.floor(_number_or(want, def.default))
+			v = _clamp(v, def.min, def.max)
 		elseif t == "number" then
-			v = tonumber(want) or def.default or 0
+			v = _number_or(want, def.default)
+			v = _clamp(v, def.min, def.max)
+		elseif t == "range" then
+			local base = tonumber(def.min) or 0
+			local step = tonumber(def.step) or 1
+			v = _clamp(_number_or(want, def.default), def.min, def.max)
+			if step > 0 then
+				v = base + math.floor((v - base) / step + 0.5) * step
+			end
+			v = _clamp(v, def.min, def.max)
 		elseif t == "bool" then
-			v = (want == "true" or want == "1" or want == 1 or want == true)
+			if want == nil then
+				v = def.default and true or false
+			else
+				v = (want == "true" or want == "1" or want == 1 or want == true)
+			end
 		elseif t == "enum" then
 			local vals = def.values or {}
 			v = nil
-			for i = 1, #vals do
-				if _s(vals[i]) == _s(want) then v = vals[i] end
+			if want ~= nil then
+				for i = 1, #vals do
+					if _s(vals[i]) == _s(want) then v = vals[i] end
+				end
 			end
 			if v == nil then v = def.default end
 		else
-			v = tostring(want)
-		end
-		if t == "int" or t == "number" then
-			v = _clamp(v, def.min, def.max)
+			if want == nil then
+				v = def.default
+			else
+				v = tostring(want)
+			end
 		end
 		cfg[key] = v
 	end
@@ -139,11 +161,19 @@ function __register(id, label, desc, params, func_run)
 	for key, d in pairs(schema) do
 		if type(d) ~= "table" then error("api.register param definition must be a table: " .. _s(key), 2) end
 		local t = d.type or "any"
-		if t ~= "int" and t ~= "number" and t ~= "bool" and t ~= "string" and t ~= "enum" and t ~= "any" then
+		if t ~= "int" and t ~= "number" and t ~= "range" and t ~= "bool" and t ~= "string" and t ~= "enum" and t ~= "any" then
 			error("api.register unknown param type: " .. _s(t), 2)
 		end
 		if t == "enum" and (type(d.values) ~= "table" or #d.values == 0) then
 			error("api.register enum param needs a values array: " .. _s(key), 2)
+		end
+		if t == "range" then
+			if tonumber(d.min) == nil or tonumber(d.max) == nil then
+				error("api.register range param needs numeric min and max: " .. _s(key), 2)
+			end
+			if d.step ~= nil and (tonumber(d.step) == nil or tonumber(d.step) <= 0) then
+				error("api.register range param needs a positive step: " .. _s(key), 2)
+			end
 		end
 		keys[#keys + 1] = key
 	end
@@ -162,8 +192,8 @@ function __register(id, label, desc, params, func_run)
 	for i = 1, #keys do
 		local key = keys[i]
 		local d = schema[key]
-		__gml_param(p.script, id, key, d.type or "any", _s(d.default), _s(d.min), _s(d.max), d.label or key,
-			table.concat(d.values or {}, ","))
+		__gml_param(p.script, id, key, d.type or "any", _s(d.default), _s(d.min), _s(d.max), _s(d.step),
+			d.label or key, table.concat(d.values or {}, ","))
 	end
 	return cfg
 end

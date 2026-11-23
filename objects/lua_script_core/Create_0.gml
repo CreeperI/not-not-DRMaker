@@ -33,7 +33,7 @@ lua_emit_action = function(_script, _action, _label, _desc) {
 	_script_meta[$ _action] = { label: string(_label), desc: string(_desc), params: [] };
 };
 
-lua_emit_param = function(_script, _action, _key, _type, _def, _min, _max, _label, _values) {
+lua_emit_param = function(_script, _action, _key, _type, _def, _min, _max, _step, _label, _values) {
 	var _script_meta = lua_meta[$ _script];
 	if (!is_struct(_script_meta)) return;
 	var _action_meta = _script_meta[$ _action];
@@ -45,6 +45,7 @@ lua_emit_param = function(_script, _action, _key, _type, _def, _min, _max, _labe
 		def: string(_def),
 		lo: string(_min),
 		hi: string(_max),
+		step: string(_step),
 		label: string(_label),
 		values: string(_values),
 	});
@@ -216,8 +217,9 @@ lua_install = function() {
 lua_selftest = function() {
 	var _source = @'
 api.register("demo", "Demo action", "Logs the context and echoes the configured tag", {
-	times = { type = "int", default = 2, min = 1, max = 5, label = "repeat count" },
+	times = { type = "int", default = 2, label = "repeat count" },
 	tag = { type = "string", default = "hi", label = "prefix" },
+	amount = { type = "range", default = 0.5, min = 0, max = 1, step = 0.25, label = "amount" },
 }, function(ctx, cfg)
 	local parts = {}
 	for i = 1, cfg.times do parts[i] = cfg.tag .. i end

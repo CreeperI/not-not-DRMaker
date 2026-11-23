@@ -1,3 +1,4 @@
+if (ui_blocked()) exit;
 
 var n;
 n=noteStruct;

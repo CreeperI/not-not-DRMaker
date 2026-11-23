@@ -1,5 +1,4 @@
 //maker init
-global.on_other_operate=false;
 show_detail=0;
 
 viewy=1;
@@ -120,7 +119,7 @@ onpu_sync = method(self, function(_n, _cur_ms) {
     }
     if(!_visible) return;
     var _i;
-    _i = instance_create(0, 0, onpu);
+    _i = instance_create_depth(0, 0,-1,onpu);
     with(_i)
     {
         noteStruct = _n;
@@ -270,6 +269,7 @@ ini_write_real("HARDSAVE","HARDSAVE",global.HARD);
 ini_close();
 
 //other
+BG=layer_background_get_id("Compatibility_Background_0_bg_select");
 defaultvmat=[]
 array_copy(defaultvmat,0,camera_get_view_mat(view_camera[0]),0,16)
 cur_xport=0;

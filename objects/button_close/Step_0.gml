@@ -1,6 +1,6 @@
 if(mouse_x>x&&mouse_x<x+64&&mouse_y>y&&mouse_y<y+64)
 {
-    if(mouse_check_button(mb_any))
+    if(ui_hold(mb_any))
     {
         image_index=0;
     }
@@ -8,7 +8,7 @@ if(mouse_x>x&&mouse_x<x+64&&mouse_y>y&&mouse_y<y+64)
     {
         image_index=1;
     }
-    if(mouse_check_button_released(mb_left))
+    if(ui_release(mb_left))
     {
         if(show_question("Are you sure to EXIT ?"))
         {
@@ -20,7 +20,7 @@ else
 {
     image_index=0;
 }
-if(keyboard_check_pressed(vk_escape))
+if(ui_key_press(vk_escape))
 {
     if(show_question("Are you sure to EXIT ?"))
     {

@@ -1,10 +1,15 @@
-if (global.on_other_operate) exit;
+if (ui_blocked()) exit;
 if(keyboard_check_pressed(vk_escape))
 {
     if(show_question("Are you sure to EXIT ?"))
     {
         game_restart();
     }
+}
+
+if (ui_key_press(vk_f1))
+{
+    script_window_open();
 }
 
 with(maker)
@@ -69,7 +74,7 @@ with(maker)
 		}
 	}
 	
-	if (mouse_check_button(mb_middle) and !keyboard_check(vk_shift))
+	if (ui_hold(mb_middle) and !keyboard_check(vk_shift))
 	{
 	    current_ss=round(current_ss)
 	}

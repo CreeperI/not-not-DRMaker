@@ -108,6 +108,10 @@ with (maker)
         show_message("Change "+string(t_s)+" Scroll Direction to: "+@"
         "+str_input);
     }
+	btn_click_script=function()
+	{
+		script_window_open();
+	}
 	//x, y, 宽, 文本, hover 高亮的输入格, 点击回调
 	var _btns=[
 	    [1000,700,50,"copy",   [_row1,_num3], btn_click_copy],
@@ -122,8 +126,9 @@ with (maker)
 	    [1200,750,50,"c_par",  [_row2],       btn_click_par],
 	    [1100,750,50,"c_nsc",  [_num3,_str],  btn_click_nsc],
 	    [1000,750,50,"c_dndir",[_num3,_str],  btn_click_dndir],
+	    [900,650,50,"script",  [],            btn_click_script],
 	];
-	if (current_day && current_month)
+	if (current_day==1 && current_month==4)
 		array_push(_btns,[900,750,50,"???",[],  btn_apr_fool])
 	var _btn_depth=depth-1;
 	var _hl_cb=btn_draw_hl;

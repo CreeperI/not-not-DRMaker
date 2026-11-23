@@ -1,6 +1,6 @@
 if(mouse_x>x&&mouse_x<x+40&&mouse_y>y&&mouse_y<y+40)
 {
-    if(mouse_check_button(mb_any))
+    if(ui_hold(mb_any))
     {
         image_index=0;
     }
@@ -8,7 +8,7 @@ if(mouse_x>x&&mouse_x<x+40&&mouse_y>y&&mouse_y<y+40)
     {
         image_index=1;
     }
-    if(mouse_check_button_released(mb_any))
+    if(ui_release(mb_any))
     {
 		maker.cur_xport+=400;		
 		maker.update_view()

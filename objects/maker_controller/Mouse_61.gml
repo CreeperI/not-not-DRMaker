@@ -1,4 +1,4 @@
-if (global.on_other_operate) exit;
+if (ui_blocked()) exit;
 //MOUSE WHEEL DOWN
 with(maker)
 {

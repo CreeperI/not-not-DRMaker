@@ -17,7 +17,7 @@ with(onpu)
     //Ctrl+左键拖拽中：音符跟着光标走。
     //身份用结构体引用本身（排序换下标也不会认错音符）；drag_apply 是 maker 用
     //method(self,...) 绑定的方法，所以在这里（onpu 作用域）调用也是安全的。
-    if(is_struct(maker.drag_note) && maker.drag_note == noteStruct && mouse_check_button(mb_left))
+    if(is_struct(maker.drag_note) && maker.drag_note == noteStruct && ui_hold(mb_left))
     {
         maker.drag_apply(noteStruct);
     }

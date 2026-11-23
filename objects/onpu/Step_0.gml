@@ -19,7 +19,7 @@ if (!maker.play && finishedHit){
 
 if(!mouse_in_self() || maker.play) exit;
 
-if(mouse_check_button_pressed(mb_left)){
+if(ui_press(mb_left)){
 	if(keyboard_check(vk_control) && is_struct(noteStruct) && !maker.edit_mode)
 	{
 	    maker.drag_note = noteStruct;
@@ -29,7 +29,7 @@ if(mouse_check_button_pressed(mb_left)){
 }
 
 if (!maker.edit_mode) exit;
-if (mouse_check_button_pressed(mb_left)){
+if (ui_press(mb_left)){
 	maker.drag_note = noteStruct;
 	maker.drag_mode = mouse_drag_zone();
 }

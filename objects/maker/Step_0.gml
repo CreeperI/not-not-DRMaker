@@ -28,30 +28,30 @@ else{
 	_cell=floor(mouse_x*256/(16*25));
 	current_pos= _cell * 16 / 256
 }
-if(mouse_check_button_released(mb_left) || (mouse_check_button_pressed(mb_left) && !keyboard_check(vk_control)))
+if(ui_release(mb_left) || (ui_press(mb_left) && !keyboard_check(vk_control)))
 {
     drag_note=undefined;
     drag_origin=undefined;
 }
 
 
-if(mouse_check_button_pressed(mb_left)&&mouse_in(1000,600,1050,620))
+if(ui_press(mb_left)&&mouse_in(1000,600,1050,620))
 {
     f_s=real(get_string("Input from start:",string(f_s)));
 }
-if(mouse_check_button_pressed(mb_left)&&mouse_in(1100,600,1150,620))
+if(ui_press(mb_left)&&mouse_in(1100,600,1150,620))
 {
     f_e=real(get_string("Input from end:",string(f_e)));
 }
-if(mouse_check_button_pressed(mb_left)&&mouse_in(1000,650,1050,670))
+if(ui_press(mb_left)&&mouse_in(1000,650,1050,670))
 {
     t_s=real(get_string("Input to:",string(t_s)));
 }
-if(mouse_check_button_pressed(mb_left)&&mouse_in(1100,650,1150,670))
+if(ui_press(mb_left)&&mouse_in(1100,650,1150,670))
 {
     t_e=real(get_string("Input change:",string(t_e)));
 }
-if(mouse_check_button_pressed(mb_left)&&mouse_in(1100,550,1150,570))
+if(ui_press(mb_left)&&mouse_in(1100,550,1150,570))
 {
     str_input=get_string("Input a String:",str_input);
 }
@@ -97,7 +97,7 @@ if(SOUND)
                             {
                                 if(snd_cnt<4)
                                 {
-                                    sound_play(snd_onpu);
+                                    audio_play_sound(snd_onpu,2,false);
                                 }
                                 snd_cnt+=1;
                                 n.snd=0;
@@ -116,7 +116,7 @@ if(!play && alarm[0]==-1)
     alarm[0]=fps*SAVE_DURATION;
 }
 //add bpm
-if(mouse_check_button_released(mb_left) && mouse_in(1200,60,1250,80))
+if(ui_release(mb_left) && mouse_in(1200,60,1250,80))
 {
     if(show_question("Input miss will freeze soft. Save now?"))
     {
@@ -130,7 +130,7 @@ if(mouse_check_button_released(mb_left) && mouse_in(1200,60,1250,80))
     }
 }
 //reset bpm
-if(mouse_check_button_released(mb_left) && mouse_in(1250,60,1300,80))
+if(ui_release(mb_left) && mouse_in(1250,60,1300,80))
 {
     var bpm_cnt=array_length(bpm_list);
     a=get_integer("Which you want to change ?",string(bpm_cnt-1));
@@ -148,7 +148,7 @@ if(mouse_check_button_released(mb_left) && mouse_in(1250,60,1300,80))
     }
 }
 //delete bpm
-if(mouse_check_button_released(mb_left) && mouse_in(1300,60,1350,80) && array_length(bpm_list)>1)
+if(ui_release(mb_left) && mouse_in(1300,60,1350,80) && array_length(bpm_list)>1)
 {
     var bpm_cnt=array_length(bpm_list);
     a=get_integer("Which BPM will you want to delete ?",bpm_cnt-1);
@@ -165,7 +165,7 @@ if(mouse_check_button_released(mb_left) && mouse_in(1300,60,1350,80) && array_le
     array_delete(bpm_list,bpm_cnt,1);            //长度减一
 }
 //copy sc
-if(mouse_check_button_released(mb_left) && mouse_in(1400,40,1450,60))
+if(ui_release(mb_left) && mouse_in(1400,40,1450,60))
 {
     if(show_question("Input miss will freeze soft. Save now?"))
     {   
@@ -194,7 +194,7 @@ if(mouse_check_button_released(mb_left) && mouse_in(1400,40,1450,60))
 }
 
 //add sc
-if(mouse_check_button_released(mb_left) && mouse_in(1400,60,1450,80))
+if(ui_release(mb_left) && mouse_in(1400,60,1450,80))
 {
     if(show_question("Input miss will freeze soft. Save now?"))
     {
@@ -208,7 +208,7 @@ if(mouse_check_button_released(mb_left) && mouse_in(1400,60,1450,80))
     }
 }
 //reset sc
-if(mouse_check_button_released(mb_left) && mouse_in(1450,60,1500,80))
+if(ui_release(mb_left) && mouse_in(1450,60,1500,80))
 {
     var sc_cnt=array_length(sc_list);
     a=get_integer("Which you want to change ?",string(sc_cnt-1));
@@ -228,7 +228,7 @@ if(mouse_check_button_released(mb_left) && mouse_in(1450,60,1500,80))
     }
 }
 //delete sc
-if(mouse_check_button_released(mb_left) && mouse_in(1500,60,1550,80) && array_length(sc_list)>1)
+if(ui_release(mb_left) && mouse_in(1500,60,1550,80) && array_length(sc_list)>1)
 {
     var sc_cnt=array_length(sc_list);
     a=get_integer("Which SC will you want to delete ?",sc_cnt-1);

@@ -1,0 +1,10 @@
+/// @description 打开脚本输入窗口；已经开着时直接把那个实例返回。
+/// @param _text 可选，预填进编辑区的文本
+function script_window_open(_text = "") {
+	var _win = instance_find(obj_script_window, 0);
+	if (_win != noone) return _win;
+	if (ui_blocked()) return noone;
+	_win = instance_create_depth(0, 0, -9999, obj_script_window);
+	if (is_string(_text) && _text != "") _win.set_text(_text);
+	return _win;
+}

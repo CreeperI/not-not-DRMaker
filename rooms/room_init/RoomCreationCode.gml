@@ -1,5 +1,10 @@
 //本房间负责初始化的全局变量（GMS2 用 global. 前缀，不需要 globalvar 声明）：
 //READHARD / HARD / HARDSAVE / LRC / LRCFLAG / FONT / FONT_M / FONT_L / CHUNITHM / DRBREAD
+var _init = lua_init();
+if (!_init) {
+    show_debug_message("Apollo init failed: " + lua_init_error);
+    exit;
+}
 keyboard_virtual_hide()
 var path_prefix=program_directory
 if (1) { path_prefix = "D:/rg/not not DRMaker v1.1/"}
@@ -24,6 +29,8 @@ global.LRC=0;
 global.LRCFLAG=1;
 global.CHUNITHM=0;
 global.DRBREAD=0;
+global.ui_modal=undefined;
+instance_create_depth(0,0,0,lua_script_core);
 draw_set_font(fnt_ori);
 
 //字体：用 GMS2 原生 font_add 取代已停更的 FoxWriting（fw_*）GM8 DLL 扩展。
@@ -39,7 +46,7 @@ ini_close();
 
 if(file_exists(path_prefix+"background.png"))
 {
-    background_replace(bg_select,path_prefix+"background.png",0,1);
+	sprite_replace(bg_select, path_prefix+"background.png", 1, 0, 1, 0, 0);
 }
 
 room_goto_next();

@@ -256,11 +256,11 @@ run_script = function() {
 	}
 	for (var _j = 0; _j < array_length(_actions); _j += 1) {
 		var _action = _actions[_j];
-		var _result = _core.run(_name, _action.id, {});
+		var _result = _core.run(_name, _action.aid, {});
 		if (_result.ok) {
-			output_add("[" + _action.id + "] " + _result.result, true);
+			output_add("[" + _action.aid + "] " + _result.result, true);
 		} else {
-			output_add("[" + _action.id + "] " + _result.err, false);
+			output_add("[" + _action.aid + "] " + _result.err, false);
 		}
 	}
 }

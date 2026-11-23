@@ -113,7 +113,7 @@ lua_actions = function(_script) {
 	for (var _i = 0; _i < array_length(_ids); _i++) {
 		var _action_meta = _script_meta[$ _ids[_i]];
 		if (!is_struct(_action_meta)) continue;
-		array_push(_out, { id: _ids[_i], label: _action_meta.label, desc: _action_meta.desc });
+		array_push(_out, { aid: _ids[_i], label: _action_meta.label, desc: _action_meta.desc });
 	}
 	return _out;
 };
@@ -419,7 +419,7 @@ api.register{
 	var _actions = lua_actions("demo");
 	lua_push_log("selftest 动作数=" + string(array_length(_actions)));
 	for (var _i = 0; _i < array_length(_actions); _i++) {
-		lua_push_log("selftest 动作 " + _actions[_i].id + " / " + _actions[_i].label);
+		lua_push_log("selftest 动作 " + _actions[_i].aid + " / " + _actions[_i].label);
 	}
 	var _params = lua_params("demo", "demo");
 	for (var _j = 0; _j < array_length(_params); _j++) {

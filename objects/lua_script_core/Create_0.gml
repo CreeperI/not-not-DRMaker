@@ -81,7 +81,7 @@ lua_ctx_text = function(_ctx) {
 	return _text;
 };
 
-lua_compile = function(_script, _source) {
+compile = function(_script, _source) {
 	if (!lua_ready) return { ok: false, err: "lua runtime is not ready" };
 	lua_meta[$ _script] = {};
 	var _error = lua_state.call("__load", _script, _source, lua_saved_text(_script));
@@ -93,7 +93,7 @@ lua_compile = function(_script, _source) {
 	return { ok: true, err: "" };
 };
 
-lua_run = function(_script, _action, _ctx = undefined) {
+run = function(_script, _action, _ctx = undefined) {
 	if (!lua_ready) return { ok: false, result: undefined, err: "lua runtime is not ready" };
 	var _raw = lua_state.call("__run", _script, _action, lua_ctx_text(_ctx));
 	if (!is_string(_raw)) _raw = "0\nrun returned nothing";
@@ -106,7 +106,7 @@ lua_run = function(_script, _action, _ctx = undefined) {
 	return { ok: false, result: undefined, err: _payload };
 };
 
-lua_actions = function(_script) {
+actions = function(_script) {
 	var _out = [];
 	var _script_meta = lua_meta[$ _script];
 	if (!is_struct(_script_meta)) return _out;
@@ -119,7 +119,7 @@ lua_actions = function(_script) {
 	return _out;
 };
 
-lua_params = function(_script, _action) {
+params = function(_script, _action) {
 	var _script_meta = lua_meta[$ _script];
 	if (!is_struct(_script_meta)) return [];
 	var _action_meta = _script_meta[$ _action];
@@ -127,7 +127,7 @@ lua_params = function(_script, _action) {
 	return _action_meta.params;
 };
 
-lua_get_param = function(_script, _action, _key) {
+get_param = function(_script, _action, _key) {
 	var _script_saved = lua_saved[$ _script];
 	if (!is_struct(_script_saved)) return undefined;
 	var _values = _script_saved[$ _action];
@@ -136,7 +136,7 @@ lua_get_param = function(_script, _action, _key) {
 	return _values[$ _key];
 };
 
-lua_set_param = function(_script, _action, _key, _value) {
+set_param = function(_script, _action, _key, _value) {
 	var _script_saved = lua_saved[$ _script];
 	if (!is_struct(_script_saved)) {
 		_script_saved = {};
@@ -150,7 +150,7 @@ lua_set_param = function(_script, _action, _key, _value) {
 	_values[$ _key] = _value;
 };
 
-lua_unload = function(_script) {
+unload = function(_script) {
 	variable_struct_remove(lua_meta, _script);
 	if (lua_ready) lua_state.call("__unload", _script);
 };
@@ -412,36 +412,36 @@ api.register{
 	run = function(ctx) return "nothing" end,
 }
 ';
-	var _out = lua_compile("demo", _source);
+	var _out = compile("demo", _source);
 	if (!_out.ok) {
 		lua_push_log("selftest: compile failed: " + _out.err, true);
 		return false;
 	}
-	var _actions = lua_actions("demo");
+	var _actions = actions("demo");
 	lua_push_log("selftest: actions=" + string(array_length(_actions)));
 	for (var _i = 0; _i < array_length(_actions); _i++) {
 		lua_push_log("selftest: action " + _actions[_i].aid + " / " + _actions[_i].label);
 	}
-	var _params = lua_params("demo", "demo");
+	var _params = params("demo", "demo");
 	for (var _j = 0; _j < array_length(_params); _j++) {
 		var _param = _params[_j];
 		lua_push_log("selftest: param " + _param.key + " kind=" + _param.kind + " default=" + _param.def + " label=" + _param.label);
 	}
-	lua_set_param("demo", "demo", "times", 3);
-	lua_set_param("demo", "demo", "tag", "x");
-	if (!lua_compile("demo", _source).ok) {
+	set_param("demo", "demo", "times", 3);
+	set_param("demo", "demo", "tag", "x");
+	if (!compile("demo", _source).ok) {
 		lua_push_log("selftest: recompile with saved values failed", true);
 		return false;
 	}
-	var _run = lua_run("demo", "demo", { cursor: 12.5, lane: 3 });
+	var _run = run("demo", "demo", { cursor: 12.5, lane: 3 });
 	if (!_run.ok) {
 		lua_push_log("selftest: run failed: " + _run.err, true);
 		return false;
 	}
 	lua_push_log("selftest: result=" + _run.result);
-	var _missing = lua_run("demo", "missing", {});
+	var _missing = run("demo", "missing", {});
 	lua_push_log("selftest: missing action: " + _missing.err);
-	lua_unload("demo");
+	unload("demo");
 	lua_push_log("selftest: done");
 	return true;
 };

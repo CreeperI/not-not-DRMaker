@@ -156,37 +156,11 @@ unload = function(_script) {
 	if (lua_ready) lua_state.call("__unload", _script);
 };
 
-lua_api_version = "1";
-
-lua_api_log = function(_text = "") {
-	lua_push_log(string(_text), false);
-};
-
-lua_api_warn = function(_text = "") {
-	lua_push_log(string(_text), true);
-};
-
-lua_api_print = function() {
-	var _text = "";
-	for (var _i = 0; _i < argument_count; _i++) {
-		if (_i > 0) _text += " ";
-		_text += string(argument[_i]);
-	}
-	lua_push_log(_text, false);
-};
-
-lua_api_fields = function() {
-	return {
-		version: lua_api_version,
-		log: lua_api_log,
-		warn: lua_api_warn,
-		print: lua_api_print,
-	};
-};
+//api init
+event_user(0);
 
 lua_api_build = function() {
 	if (!is_struct(lua_state)) return false;
-	lua_api = lua_api_fields();
 	return lua_state.call("__api_mount", lua_api) == 1;
 };
 
@@ -241,26 +215,17 @@ lua_install = function() {
 
 lua_selftest = function() {
 	var _source = @'
-api.register{
-	id = "demo",
-	label = "Demo action",
-	params = {
-		times = { type = "int", default = 2, min = 1, max = 5, label = "repeat count" },
-		tag = { type = "string", default = "hi", label = "prefix" },
-	},
-	run = function(ctx, cfg)
-		local parts = {}
-		for i = 1, cfg.times do parts[i] = cfg.tag .. i end
-		api.log("cursor=" .. tostring(ctx.cursor) .. " lane=" .. tostring(ctx.lane))
-		return table.concat(parts, ",")
-	end,
-}
+api.register("demo", "Demo action", {
+	times = { type = "int", default = 2, min = 1, max = 5, label = "repeat count" },
+	tag = { type = "string", default = "hi", label = "prefix" },
+}, function(ctx, cfg)
+	local parts = {}
+	for i = 1, cfg.times do parts[i] = cfg.tag .. i end
+	api.log("cursor=" .. tostring(ctx.cursor) .. " lane=" .. tostring(ctx.lane))
+	return table.concat(parts, ",")
+end)
 
-api.register{
-	id = "noop",
-	label = "No-op",
-	run = function(ctx) return "nothing" end,
-}
+api.register("noop", "No-op", function(ctx) return "nothing" end)
 ';
 	var _out = compile("demo", _source);
 	if (!_out.ok) {

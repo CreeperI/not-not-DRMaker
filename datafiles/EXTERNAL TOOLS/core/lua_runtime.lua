@@ -1,4 +1,3 @@
-
 local _dbg = debug
 
 __api = {}
@@ -105,18 +104,34 @@ local function _env_index(_, key)
 	return __api[key]
 end
 
-function __register(def)
+function __register(id, label, params, func_run)
 	local p = __pending
 	if p == nil then error("api.register can only be called while the script is loading", 2) end
-	if type(def) ~= "table" then error("api.register expects a table", 2) end
-	if type(def.run) ~= "function" then error("api.register is missing the run function", 2) end
-	local aid = def.id
-	if type(aid) ~= "string" or aid == "" then error("api.register is missing id", 2) end
-	if p.bucket[aid] ~= nil then error("api.register duplicate action id: " .. aid, 2) end
+	if type(label) == "function" then
+		func_run = label
+		label = nil
+		params = nil
+	elseif type(params) == "function" then
+		func_run = params
+		params = nil
+	end
+	if type(id) ~= "string" or id == "" then
+		error("api.register expects a non-empty id string as the first argument", 2)
+	end
+	if type(func_run) ~= "function" then
+		error("api.register expects the run function as the last argument", 2)
+	end
+	if label ~= nil and type(label) ~= "string" then
+		error("api.register expects label as a string (second argument)", 2)
+	end
+	if params ~= nil and type(params) ~= "table" then
+		error("api.register expects params as a table (third argument)", 2)
+	end
+	if p.bucket[id] ~= nil then error("api.register duplicate action id: " .. id, 2) end
 
-	local params = def.params or {}
+	local schema = params or {}
 	local keys = {}
-	for key, d in pairs(params) do
+	for key, d in pairs(schema) do
 		if type(d) ~= "table" then error("api.register param definition must be a table: " .. _s(key), 2) end
 		local t = d.type or "any"
 		if t ~= "int" and t ~= "number" and t ~= "bool" and t ~= "string" and t ~= "enum" and t ~= "any" then
@@ -129,20 +144,21 @@ function __register(def)
 	end
 	table.sort(keys)
 
-	local cfg = _resolve(params, p.saved[aid])
-	p.bucket[aid] = {
-		id = aid,
-		label = def.label or aid,
-		desc = def.desc or "",
-		run = def.run,
+	local cfg = _resolve(schema, p.saved[id])
+	p.bucket[id] = {
+		id = id,
+		label = label or id,
+		desc = "",
+		run = func_run,
 		cfg = cfg,
 	}
 
-	__gml_action(p.script, aid, def.label or aid, def.desc or "")
+	__gml_action(p.script, id, label or id, "")
 	for i = 1, #keys do
 		local key = keys[i]
-		local d = params[key]
-		__gml_param(p.script, aid, key, d.type or "any", _s(d.default), _s(d.min), _s(d.max), d.label or key, table.concat(d.values or {}, ","))
+		local d = schema[key]
+		__gml_param(p.script, id, key, d.type or "any", _s(d.default), _s(d.min), _s(d.max), d.label or key,
+			table.concat(d.values or {}, ","))
 	end
 	return cfg
 end
@@ -209,9 +225,11 @@ function __api_mount(source)
 	__api_source = source
 	__api_fill_base()
 	__api.register = __register
-	setmetatable(__api, { __index = function(_, key)
-		if __api_source == nil then return nil end
-		return __api_source[key]
-	end })
+	setmetatable(__api, {
+		__index = function(_, key)
+			if __api_source == nil then return nil end
+			return __api_source[key]
+		end
+	})
 	return 1
 end

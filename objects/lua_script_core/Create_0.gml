@@ -190,7 +190,7 @@ api_set = function(_name, _value) {
 	return true;
 };
 
-lua_runtime_path = "lua_runtime.lua";
+lua_runtime_path = global.EXTERNAL_TOOLS_PATH+"core\lua_runtime.lua";
 
 lua_read_runtime = function() {
 	var _src = "";

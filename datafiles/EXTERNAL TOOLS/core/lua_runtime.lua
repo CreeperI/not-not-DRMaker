@@ -2,6 +2,7 @@
 local _dbg = debug
 
 __api = {}
+__api_source = nil
 __scripts = {}
 __pending = nil
 __left = 0
@@ -204,4 +205,13 @@ function __api_fill_base()
 	return 1
 end
 
-__api.register = __register
+function __api_mount(source)
+	__api_source = source
+	__api_fill_base()
+	__api.register = __register
+	setmetatable(__api, { __index = function(_, key)
+		if __api_source == nil then return nil end
+		return __api_source[key]
+	end })
+	return 1
+end

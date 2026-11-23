@@ -104,13 +104,15 @@ local function _env_index(_, key)
 	return __api[key]
 end
 
-function __register(id, label, params, func_run)
+function __register(id, label, desc, params, func_run)
 	local p = __pending
 	if p == nil then error("api.register can only be called while the script is loading", 2) end
 	if type(label) == "function" then
 		func_run = label
-		label = nil
-		params = nil
+		label, desc, params = nil, nil, nil
+	elseif type(desc) == "function" then
+		func_run = desc
+		desc, params = nil, nil
 	elseif type(params) == "function" then
 		func_run = params
 		params = nil
@@ -124,8 +126,11 @@ function __register(id, label, params, func_run)
 	if label ~= nil and type(label) ~= "string" then
 		error("api.register expects label as a string (second argument)", 2)
 	end
+	if desc ~= nil and type(desc) ~= "string" then
+		error("api.register expects desc as a string (third argument)", 2)
+	end
 	if params ~= nil and type(params) ~= "table" then
-		error("api.register expects params as a table (third argument)", 2)
+		error("api.register expects params as a table (fourth argument)", 2)
 	end
 	if p.bucket[id] ~= nil then error("api.register duplicate action id: " .. id, 2) end
 
@@ -148,12 +153,12 @@ function __register(id, label, params, func_run)
 	p.bucket[id] = {
 		id = id,
 		label = label or id,
-		desc = "",
+		desc = desc or "",
 		run = func_run,
 		cfg = cfg,
 	}
 
-	__gml_action(p.script, id, label or id, "")
+	__gml_action(p.script, id, label or id, desc or "")
 	for i = 1, #keys do
 		local key = keys[i]
 		local d = schema[key]

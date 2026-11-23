@@ -215,7 +215,7 @@ lua_install = function() {
 
 lua_selftest = function() {
 	var _source = @'
-api.register("demo", "Demo action", {
+api.register("demo", "Demo action", "Logs the context and echoes the configured tag", {
 	times = { type = "int", default = 2, min = 1, max = 5, label = "repeat count" },
 	tag = { type = "string", default = "hi", label = "prefix" },
 }, function(ctx, cfg)
@@ -225,7 +225,7 @@ api.register("demo", "Demo action", {
 	return table.concat(parts, ",")
 end)
 
-api.register("noop", "No-op", function(ctx) return "nothing" end)
+api.register("noop", "No-op", "Does nothing", nil, function(ctx) return "nothing" end)
 ';
 	var _out = compile("demo", _source);
 	if (!_out.ok) {

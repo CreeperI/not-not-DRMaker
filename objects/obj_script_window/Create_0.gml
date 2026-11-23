@@ -245,7 +245,7 @@ run_script = function() {
 	var _name = "scratch";
 	var _compiled = _core.compile(_name, _code);
 	if (!_compiled.ok) {
-		var _err = string_split(_compiled.error, "\n");
+		var _err = string_split(_compiled.err, "\n");
 		for (var _i = 0; _i < min(output_max, array_length(_err)); _i += 1) output_add(_err[_i], false);
 		return;
 	}
@@ -260,7 +260,7 @@ run_script = function() {
 		if (_result.ok) {
 			output_add("[" + _action.id + "] " + _result.result, true);
 		} else {
-			output_add("[" + _action.id + "] " + _result.error, false);
+			output_add("[" + _action.id + "] " + _result.err, false);
 		}
 	}
 }

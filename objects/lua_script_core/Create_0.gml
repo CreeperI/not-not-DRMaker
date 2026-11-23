@@ -40,8 +40,8 @@ lua_emit_param = function(_script, _action, _key, _type, _def, _min, _max, _labe
 	var _list = _action_meta.params;
 	array_push(_list, {
 		key: string(_key),
-		type: string(_type),
-		default: string(_def),
+		kind: string(_type),
+		def: string(_def),
 		min: string(_min),
 		max: string(_max),
 		label: string(_label),
@@ -81,28 +81,28 @@ lua_ctx_text = function(_ctx) {
 };
 
 lua_compile = function(_script, _source) {
-	if (!lua_ready) return { ok: false, error: "Lua 运行时未就绪" };
+	if (!lua_ready) return { ok: false, err: "Lua 运行时未就绪" };
 	lua_meta[$ _script] = {};
 	var _error = lua_state.call("__load", _script, _source, lua_saved_text(_script));
 	if (!is_string(_error)) _error = "编译时未收到结果";
 	if (_error != "") {
 		lua_push_log("[" + _script + "] " + _error, true);
-		return { ok: false, error: _error };
+		return { ok: false, err: _error };
 	}
-	return { ok: true, error: "" };
+	return { ok: true, err: "" };
 };
 
 lua_run = function(_script, _action, _ctx = undefined) {
-	if (!lua_ready) return { ok: false, result: undefined, error: "Lua 运行时未就绪" };
+	if (!lua_ready) return { ok: false, result: undefined, err: "Lua 运行时未就绪" };
 	var _raw = lua_state.call("__run", _script, _action, lua_ctx_text(_ctx));
 	if (!is_string(_raw)) _raw = "0\n运行时未返回结果";
 	var _split = string_pos("\n", _raw);
-	if (_split <= 0) return { ok: false, result: undefined, error: _raw };
+	if (_split <= 0) return { ok: false, result: undefined, err: _raw };
 	var _ok = string_copy(_raw, 1, _split - 1) == "1";
 	var _payload = string_delete(_raw, 1, _split);
-	if (_ok) return { ok: true, result: _payload, error: "" };
+	if (_ok) return { ok: true, result: _payload, err: "" };
 	lua_push_log("[" + _script + "." + _action + "] " + _payload, true);
-	return { ok: false, result: undefined, error: _payload };
+	return { ok: false, result: undefined, err: _payload };
 };
 
 lua_actions = function(_script) {
@@ -413,7 +413,7 @@ api.register{
 ';
 	var _out = lua_compile("demo", _source);
 	if (!_out.ok) {
-		lua_push_log("selftest 编译失败：" + _out.error, true);
+		lua_push_log("selftest 编译失败：" + _out.err, true);
 		return false;
 	}
 	var _actions = lua_actions("demo");
@@ -424,7 +424,7 @@ api.register{
 	var _params = lua_params("demo", "demo");
 	for (var _j = 0; _j < array_length(_params); _j++) {
 		var _param = _params[_j];
-		lua_push_log("selftest 参数 " + _param.key + " type=" + _param.type + " default=" + _param.default + " label=" + _param.label);
+		lua_push_log("selftest 参数 " + _param.key + " type=" + _param.kind + " default=" + _param.def + " label=" + _param.label);
 	}
 	lua_set_param("demo", "demo", "times", 3);
 	lua_set_param("demo", "demo", "tag", "x");
@@ -434,12 +434,12 @@ api.register{
 	}
 	var _run = lua_run("demo", "demo", { cursor: 12.5, lane: 3 });
 	if (!_run.ok) {
-		lua_push_log("selftest 运行失败：" + _run.error, true);
+		lua_push_log("selftest 运行失败：" + _run.err, true);
 		return false;
 	}
 	lua_push_log("selftest 返回值=" + _run.result);
 	var _missing = lua_run("demo", "missing", {});
-	lua_push_log("selftest 缺失动作：" + _missing.error);
+	lua_push_log("selftest 缺失动作：" + _missing.err);
 	lua_unload("demo");
 	lua_push_log("selftest 完成");
 	return true;

@@ -11,7 +11,6 @@ lua_log = [];
 lua_log_error = false;
 lua_saved = {};
 lua_meta = {};
-lua_api = {};
 global.lua_scripts = self;
 
 lua_push_log = function(_text, _is_error = false) {
@@ -161,12 +160,13 @@ event_user(0);
 
 lua_api_build = function() {
 	if (!is_struct(lua_state)) return false;
-	return lua_state.call("__api_mount", lua_api) == 1;
+	if (!is_struct(lua_apis)) return false;
+	return lua_state.call("__api_mount", lua_apis) == 1;
 };
 
 api_set = function(_name, _value) {
 	if (!lua_ready) return false;
-	lua_api[$ _name] = _value;
+	lua_apis[$ _name] = _value;
 	return true;
 };
 

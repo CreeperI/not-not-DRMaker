@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"LuaState",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"LuaState",
+  "parent":{
+    "name":"Apollo",
+    "path":"folders/Extensions/Apollo.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

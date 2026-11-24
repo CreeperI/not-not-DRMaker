@@ -90,6 +90,16 @@ for (var _fi = 0; _fi < array_length(fields); _fi++) {
 			draw_rectangle(ctrl_x, _fy+12, ctrl_x+340, _fy+44, false);
 			draw_set_color((focus == _fi) ? $cccccc : $555555);
 			draw_rectangle(ctrl_x, _fy+12, ctrl_x+340, _fy+44, true);
+			if (focus == _fi && _fd.te.sel_on()) {
+				var _sel_a = _fd.te.sel_from();
+				var _sel_b = _fd.te.sel_to();
+				var _sel_x0 = clamp(ctrl_x+8+_fd.te.col_x(0, _sel_a[1]), ctrl_x+8, ctrl_x+332);
+				var _sel_x1 = clamp(ctrl_x+8+_fd.te.col_x(0, _sel_b[1]), ctrl_x+8, ctrl_x+332);
+				draw_set_color(make_color_rgb(90, 140, 220));
+				draw_set_alpha(0.45);
+				draw_rectangle(_sel_x0, _fy+16, _sel_x1, _fy+40, false);
+				draw_set_alpha(1);
+			}
 			draw_set_color($e0e0e0);
 			draw_set_halign(fa_left);
 			draw_set_valign(fa_middle);

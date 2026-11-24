@@ -123,6 +123,7 @@
     {"id":{"name":"set_quick_start","path":"scripts/set_quick_start/set_quick_start.yy",},},
     {"id":{"name":"sfmt","path":"scripts/sfmt/sfmt.yy",},},
     {"id":{"name":"tail","path":"scripts/tail/tail.yy",},},
+    {"id":{"name":"text_edit","path":"scripts/text_edit/text_edit.yy",},},
     {"id":{"name":"trace","path":"scripts/trace/trace.yy",},},
     {"id":{"name":"ui_input","path":"scripts/ui_input/ui_input.yy",},},
     {"id":{"name":"yomikomi","path":"scripts/yomikomi/yomikomi.yy",},},

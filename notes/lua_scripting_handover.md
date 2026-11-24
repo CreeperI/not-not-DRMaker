@@ -289,10 +289,12 @@ end)
 - **脚本列表 / 目录扫描 / 刷新**：扫描 `global.EXTERNAL_TOOLS_PATH + "scripts/*.lua"`，逐个 `compile`，失败的标红；Refresh 重新读盘并重编译（可当手动热重载），选中项按脚本 id 保持。
 - **错误展示**：`err` 文本进状态栏，`lua_log` 尾部显示在面板下方。
 
-F1 的纯文本编辑器（`obj_script_window`）有两种执行方式，按代码内容自动选：
+`obj_script_window`（F1）的纯文本编辑器有两种执行方式，按代码内容自动选：
 
 - 代码里**出现 `api.register`** → 走 `compile()` + `actions()` + `run()`，每个动作依次跑（和脚本文件一样）。
 - **没有 `api.register`** → 走 `eval()`：当成裸代码块直接执行，`ctx`、`api` 都可以直接用，`return` 的值显示在输出区，全局变量在多次执行之间保留（相当于一个带编辑器上下文的 REPL）。窗口底部会实时显示当前 `ctx: cursor/lane/notes`。
+
+两个窗口的文本编辑统一走 `scripts/text_edit/text_edit.gml` 里的 `TextEdit` 构造体（`new TextEdit(true/false)`）：缓冲、光标、选区、剪贴板、以及全部编辑快捷键都在那里，单行/多行只差一个 `multiline` 开关。加新的文本控件时直接用这个，不要再各写一套。
 
 仍没做：
 

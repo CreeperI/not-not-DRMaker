@@ -111,7 +111,7 @@ range_snap = function(_f, _v) {
 }
 
 field_number = function(_f) {
-	var _v = real(_f.text);
+	var _v = real(_f.te.get_text());
 	if (_f.lo != "" && _v < real(_f.lo)) _v = real(_f.lo);
 	if (_f.hi != "" && _v > real(_f.hi)) _v = real(_f.hi);
 	return _v;
@@ -148,11 +148,10 @@ field_make = function(_p) {
 		lo: _p.lo,
 		hi: _p.hi,
 		step: _p.step,
-		text: "",
+		te: undefined,
 		on: false,
 		num: 0,
 		sel: 0,
-		caret: 0,
 		values: []
 	};
 	if (_f.kind == "enum") _f.values = string_split(_p.values, ",");
@@ -161,10 +160,12 @@ field_make = function(_p) {
 	if (_raw == undefined) _raw = _p.def;
 	switch (_f.kind) {
 		case "int":
-			_f.text = string(floor(real(_raw)));
+			_f.te = new TextEdit(false);
+			_f.te.set_text(string(floor(real(_raw))));
 			break;
 		case "number":
-			_f.text = num_text(real(_raw));
+			_f.te = new TextEdit(false);
+			_f.te.set_text(num_text(real(_raw)));
 			break;
 		case "range":
 			_f.num = range_snap(_f, real(_raw));
@@ -182,7 +183,8 @@ field_make = function(_p) {
 			}
 			break;
 		default:
-			_f.text = string(_raw);
+			_f.te = new TextEdit(false);
+			_f.te.set_text(string(_raw));
 	}
 	return _f;
 }
@@ -209,28 +211,6 @@ layout_actions = function() {
 	draw_set_font(_old);
 }
 
-edit_insert = function(_f, _s) {
-	_s = string_replace_all(_s, "\r", "");
-	_s = string_replace_all(_s, "\n", " ");
-	_s = string_replace_all(_s, "\t", " ");
-	if (_s == "") return;
-	var _len = string_length(_f.text);
-	_f.caret = clamp(_f.caret, 0, _len);
-	_f.text = string_copy(_f.text, 1, _f.caret)+_s+string_copy(_f.text, _f.caret+1, _len-_f.caret);
-	_f.caret += string_length(_s);
-}
-
-edit_backspace = function(_f) {
-	if (_f.caret <= 0) return;
-	_f.text = string_delete(_f.text, _f.caret, 1);
-	_f.caret -= 1;
-}
-
-edit_delete = function(_f) {
-	if (_f.caret >= string_length(_f.text)) return;
-	_f.text = string_delete(_f.text, _f.caret+1, 1);
-}
-
 apply_fields = function() {
 	var _s = scripts[cur_script];
 	var _aid = _s.actions[cur_action].aid;
@@ -253,7 +233,7 @@ apply_fields = function() {
 				core.set_param(_s.id, _aid, _f.key, _f.values[_f.sel]);
 				break;
 			default:
-				core.set_param(_s.id, _aid, _f.key, _f.text);
+				core.set_param(_s.id, _aid, _f.key, _f.te.get_text());
 		}
 	}
 }

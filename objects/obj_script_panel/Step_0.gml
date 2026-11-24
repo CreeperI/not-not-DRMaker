@@ -16,14 +16,7 @@ var _typed = keyboard_string;
 keyboard_string = "";
 if (focus >= 0 && focus < array_length(fields)) {
 	var _fld = fields[focus];
-	if (_typed != "") edit_insert(_fld, _typed);
-	if (keyboard_check_pressed(vk_backspace)) edit_backspace(_fld);
-	if (keyboard_check_pressed(vk_delete)) edit_delete(_fld);
-	if (keyboard_check_pressed(vk_left)) _fld.caret = max(0, _fld.caret-1);
-	if (keyboard_check_pressed(vk_right)) _fld.caret = min(string_length(_fld.text), _fld.caret+1);
-	if (keyboard_check_pressed(vk_home)) _fld.caret = 0;
-	if (keyboard_check_pressed(vk_end)) _fld.caret = string_length(_fld.text);
-	if (_ctrl && keyboard_check_pressed(ord("V")) && clipboard_has_text()) edit_insert(_fld, clipboard_get_text());
+	if (is_struct(_fld.te)) _fld.te.handle_input(_typed);
 }
 
 var _press = !mouse_guard && mouse_check_button_pressed(mb_left);
@@ -84,7 +77,7 @@ if (_press) {
 			case "any":
 				if (point_in_rectangle(mouse_x, mouse_y, ctrl_x, _fy+12, ctrl_x+340, _fy+44)) {
 					focus = _fi;
-					_fd.caret = string_length(_fd.text);
+					_fd.te.set_caret(0, string_length(_fd.te.get_text()));
 					exit;
 				}
 				break;

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"text_edit",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"text_edit",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

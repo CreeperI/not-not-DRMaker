@@ -93,9 +93,9 @@ for (var _fi = 0; _fi < array_length(fields); _fi++) {
 			draw_set_color($e0e0e0);
 			draw_set_halign(fa_left);
 			draw_set_valign(fa_middle);
-			draw_text(ctrl_x+8, _mid, fit_text(_fd.text, 324));
+			draw_text(ctrl_x+8, _mid, fit_text(_fd.te.get_text(), 324));
 			if (focus == _fi) {
-				var _cx = min(ctrl_x+8+string_width(string_copy(_fd.text, 1, _fd.caret)), ctrl_x+332);
+				var _cx = min(ctrl_x+8+_fd.te.col_x(0, _fd.te.caret_col), ctrl_x+332);
 				draw_set_color(c_white);
 				draw_line(_cx, _fy+16, _cx, _fy+40);
 			}

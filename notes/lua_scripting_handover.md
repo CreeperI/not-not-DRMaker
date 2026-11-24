@@ -280,22 +280,19 @@ end)
 
 期望 `run("hello", "hello", {})` → `{ ok: true, result: "hi1,hi2" }`，同时日志里出现 `[lua] script=hello`。
 
-## 7. 还没做的（UI 模块待办）
+## 7. 待办与已完成
 
-1. **参数落盘/读盘**。内存里已有 `lua_saved`；内部方法 `lua_saved_text(script)` 能生成可存的文本：
+已完成（`obj_script_panel`，F2 或编辑器里的 `script` 按钮打开）：
 
-   ```
-   [fill_beat]
-   density=8
-   mode=sine
-   ```
+- **参数面板**（第 5 节的骨架）：按 `kind` 生成控件，`int`/`number`/`string` 文本框、`range` 滑条（拖动时按 `step` 吸附）、`bool` 勾选、`enum` 下拉。
+- **脚本列表 / 目录扫描 / 刷新**：扫描 `global.EXTERNAL_TOOLS_PATH + "scripts/*.lua"`，逐个 `compile`，失败的标红；Refresh 重新读盘并重编译（可当手动热重载），选中项按脚本 id 保持。
+- **错误展示**：`err` 文本进状态栏，`lua_log` 尾部显示在面板下方。
 
-   缺的是反序列化写回 `lua_saved`（把这段文本解析成 `lua_saved[script][action][key]`），以及存到哪个文件。
-2. **参数面板**（第 5 节的骨架）。
-3. **脚本列表 / 目录扫描 / 刷新**（当前没有约定脚本目录，`obj_script_window` 是纯文本输入）。
-4. **错误展示**：`err` 文本（带行号）+ `lua_log` 历史。
-5. **编辑事务**：项目目前**没有 undo/redo 系统**，等有了再把一次 `run` 包成一个事务。
-6. **热重载**：监听源文件变化（`file_size` 变化或缓存源码比对）后重新 `compile`。
+仍没做：
+
+1. **参数落盘**：**不做**（已确认参数不需要跨运行保留）。`lua_saved` 只活在本次运行内，重启回到脚本声明的 `default`；`lua_saved_text()` 保留原职 —— `compile()` 时把存档序列化后作为第三个参数喂给 `__load`。
+2. **编辑事务**：项目目前**没有 undo/redo 系统**，等有了再把一次 `run` 包成一个事务。
+3. **自动热重载**：监听源文件变化后自动重新 `compile`；目前靠面板的 Refresh 手动触发。
 
 ## 8. 踩过的坑
 

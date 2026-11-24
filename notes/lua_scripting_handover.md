@@ -20,9 +20,9 @@
 |---|---|
 | 核心对象 | `objects/lua_script_core/`：`Create_0.gml`（引擎接口）、`Other_10.gml`（User Event 0，`event_user(0)` 触发，里面是 `lua_apis` API 表定义） |
 | Lua 运行时源码 | `datafiles/EXTERNAL TOOLS/core/lua_runtime.lua`（**外部文件**，启动时读进 Lua，可热改不用重编译） |
-| 运行时读取路径 | `global.EXTERNAL_TOOLS_PATH + "core\lua_runtime.lua"`（`global.EXTERNAL_TOOLS_PATH` 在 `room_init/RoomCreationCode.gml` 里赋值） |
+| 运行时读取路径 | `global.EXTERNAL_TOOLS_PATH + "core/lua_runtime.lua"`（`global.EXTERNAL_TOOLS_PATH` 在 `room_init/RoomCreationCode.gml` 里赋值） |
 | 全局句柄 | `global.lua_scripts` = 核心实例（`room_init` 里 `instance_create_depth` 创建，persistent） |
-| 现有消费者 | `obj_script_window`（脚本输入窗口，已改走 compile/run） |
+| 现有消费者 | `obj_script_panel`（F2：脚本列表 / 动作 / 参数面板）与 `obj_script_window`（F1：纯文本 scratch 编辑器） |
 
 ## 2. 就绪判断
 
@@ -60,6 +60,7 @@ if (!instance_exists(_core) || !variable_instance_exists(_core, "compile")) {
 |---|---|---|
 | `compile(script, source)` | `{ ok, err }` | 编译并执行脚本顶层。清空旧动作表；失败时 `err` 带 `文件名.lua:行号` |
 | `run(script, action, ctx)` | `{ ok, result, err }` | 执行某个动作。`result` 是**字符串**（脚本返回值 `tostring` 后） |
+| `eval(source, ctx)` | `{ ok, result, err }` | 直接执行一段代码，**不需要 `api.register`**：代码里 `ctx` 直接可用，`api.*` 也能用，`return` 的值回到 `result`；全局变量在多次 `eval` 之间保留。F1 编辑器用它 |
 | `actions(script)` | `[{ aid, label, desc }]` | 动作列表，按 `aid` 排序；`desc` 是脚本注册时给的说明 |
 | `params(script, action)` | `[{ key, kind, def, lo, hi, label, values }]` | 参数 schema，见第 5 节 |
 | `get_param(script, action, key)` | 值 或 `undefined` | 当前存档值（没设过就是 `undefined`） |
@@ -287,6 +288,11 @@ end)
 - **参数面板**（第 5 节的骨架）：按 `kind` 生成控件，`int`/`number`/`string` 文本框、`range` 滑条（拖动时按 `step` 吸附）、`bool` 勾选、`enum` 下拉。
 - **脚本列表 / 目录扫描 / 刷新**：扫描 `global.EXTERNAL_TOOLS_PATH + "scripts/*.lua"`，逐个 `compile`，失败的标红；Refresh 重新读盘并重编译（可当手动热重载），选中项按脚本 id 保持。
 - **错误展示**：`err` 文本进状态栏，`lua_log` 尾部显示在面板下方。
+
+F1 的纯文本编辑器（`obj_script_window`）有两种执行方式，按代码内容自动选：
+
+- 代码里**出现 `api.register`** → 走 `compile()` + `actions()` + `run()`，每个动作依次跑（和脚本文件一样）。
+- **没有 `api.register`** → 走 `eval()`：当成裸代码块直接执行，`ctx`、`api` 都可以直接用，`return` 的值显示在输出区，全局变量在多次执行之间保留（相当于一个带编辑器上下文的 REPL）。窗口底部会实时显示当前 `ctx: cursor/lane/notes`。
 
 仍没做：
 

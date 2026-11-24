@@ -114,6 +114,19 @@ run = function(_script, _action, _ctx = undefined) {
 	return { ok: false, result: undefined, err: _payload };
 };
 
+eval = function(_source, _ctx = undefined) {
+	if (!lua_ready) return { ok: false, result: undefined, err: "lua runtime is not ready" };
+	var _raw = lua_state.call("__eval", _source, lua_ctx_text(_ctx));
+	if (!is_string(_raw)) _raw = "0\neval returned nothing";
+	var _split = string_pos("\n", _raw);
+	if (_split <= 0) return { ok: false, result: undefined, err: _raw };
+	var _ok = string_copy(_raw, 1, _split-1) == "1";
+	var _payload = string_delete(_raw, 1, _split);
+	if (_ok) return { ok: true, result: _payload, err: "" };
+	lua_push_log("[scratch] " + _payload, true);
+	return { ok: false, result: undefined, err: _payload };
+};
+
 actions = function(_script) {
 	var _out = [];
 	var _script_meta = lua_meta[$ _script];

@@ -248,24 +248,34 @@ run_script = function() {
 		}
 	}
 	var _name = "scratch";
-	var _compiled = _core.compile(_name, _code);
-	if (!_compiled.ok) {
-		var _err = string_split(_compiled.err, "\n");
-		for (var _i = 0; _i < min(output_max, array_length(_err)); _i += 1) output_add(_err[_i], false);
-		return;
-	}
-	var _actions = _core.actions(_name);
-	if (array_length(_actions) == 0) {
-		output_add("no actions registered", false);
-		return;
-	}
-	for (var _j = 0; _j < array_length(_actions); _j += 1) {
-		var _action = _actions[_j];
-		var _result = _core.run(_name, _action.aid, {});
-		if (_result.ok) {
-			output_add("[" + _action.aid + "] " + _result.result, true);
-		} else {
-			output_add("[" + _action.aid + "] " + _result.err, false);
+	if (string_pos("api.register", _code) > 0) {
+		var _compiled = _core.compile(_name, _code);
+		if (!_compiled.ok) {
+			var _err = string_split(_compiled.err, "\n");
+			for (var _i = 0; _i < min(output_max, array_length(_err)); _i += 1) output_add(_err[_i], false);
+			return;
 		}
+		var _actions = _core.actions(_name);
+		if (array_length(_actions) == 0) {
+			output_add("no actions registered", false);
+			return;
+		}
+		for (var _j = 0; _j < array_length(_actions); _j += 1) {
+			var _action = _actions[_j];
+			var _result = _core.run(_name, _action.aid, script_ui_ctx());
+			if (_result.ok) {
+				output_add("[" + _action.aid + "] " + _result.result, true);
+			} else {
+				output_add("[" + _action.aid + "] " + _result.err, false);
+			}
+		}
+		return;
+	}
+	var _scratch = _core.eval(_code, script_ui_ctx());
+	if (_scratch.ok) {
+		output_add("ok: " + string(_scratch.result), true);
+	} else {
+		var _lines = string_split(_scratch.err, "\n");
+		for (var _k = 0; _k < min(output_max, array_length(_lines)); _k += 1) output_add(_lines[_k], false);
 	}
 }

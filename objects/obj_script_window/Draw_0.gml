@@ -76,7 +76,9 @@ for (var _oi = 0; _oi < array_length(output_lines); _oi += 1) {
 }
 
 draw_set_color(c_gray);
-draw_text(panel_x+20, btn_y+12, "Ln "+string(caret_line+1)+", Col "+string(caret_col+1));
+var _ctx_now = script_ui_ctx();
+draw_text(panel_x+20, btn_y+12, "Ln "+string(caret_line+1)+", Col "+string(caret_col+1)
+	+ "    ctx: cursor="+string(_ctx_now.cursor)+" lane="+string(_ctx_now.lane)+" notes="+string(_ctx_now.notes));
 
 draw_set_valign(fa_middle);
 draw_set_halign(fa_center);

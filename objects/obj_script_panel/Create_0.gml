@@ -259,16 +259,7 @@ apply_fields = function() {
 }
 
 ctx_build = function() {
-	var _ctx = {};
-	if (instance_exists(maker)) {
-		_ctx.cursor = maker.current_ss;
-		_ctx.lane = maker.current_pos;
-		_ctx.wari = maker.current_wari;
-		_ctx.offset = maker.OFFSET;
-		_ctx.playing = maker.play;
-		_ctx.notes = array_length(maker.note_list);
-	}
-	return _ctx;
+	return script_ui_ctx();
 }
 
 do_run = function() {

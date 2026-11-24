@@ -16,3 +16,17 @@ function script_panel_open() {
 	if (ui_blocked()) return noone;
 	return instance_create_depth(0, 0, -9999, obj_script_panel);
 }
+
+/// @description 当前编辑器状态（脚本 ctx 的标量集合），两个脚本窗口共用
+function script_ui_ctx() {
+	var _ctx = {};
+	if (instance_exists(maker)) {
+		_ctx.cursor = maker.current_ss;
+		_ctx.lane = maker.current_pos;
+		_ctx.wari = maker.current_wari;
+		_ctx.offset = maker.OFFSET;
+		_ctx.playing = maker.play;
+		_ctx.notes = array_length(maker.note_list);
+	}
+	return _ctx;
+}

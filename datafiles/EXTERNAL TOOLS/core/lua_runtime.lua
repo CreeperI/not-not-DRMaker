@@ -239,6 +239,20 @@ function __unload(script_id)
 	__scripts[script_id] = nil
 end
 
+function __eval(src, ctx_text)
+	local ctx = _kv(ctx_text)
+	ctx.script = "scratch"
+	ctx.action = "scratch"
+	ctx.params = {}
+	_G.ctx = ctx
+	_G.api = __api
+	local chunk, err = load(src, "@scratch.lua", "t")
+	if chunk == nil then return "0\nsyntax error: " .. tostring(err) end
+	local ok, res = _guarded(chunk)
+	if not ok then return "0\n" .. tostring(res) end
+	return "1\n" .. _s(res)
+end
+
 function __api_set(name, value)
 	__api[name] = value
 end

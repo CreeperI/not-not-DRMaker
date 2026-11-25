@@ -18,18 +18,27 @@ function undo_init() {
 	};
 }
 
-/// @description 开一个事务；已经开着就只补标签（同一个手势里的多次调用合成一步）
+/// @description 开一个事务；同一帧内的多次调用只补标签（同一个手势合成一步），
+///              跨帧说明上一笔已经结束 —— 先收口再开新的。
+///              正常由 maker_controller/Begin Step 收口，这里只是兜底：
+///              提交点万一没跑到，也不会把好几次操作攒成一个事务。
 function undo_begin(_label = "") {
 	var _u = global.undo;
 	if (!is_struct(_u) || !instance_exists(maker)) return;
-	if (is_struct(_u.txn)) {
-		if (_label != "" && _u.txn.label == "") _u.txn.label = _label;
-		return;
+	if (is_struct(_u.txn))
+	{
+		if (_u.txn.frame == current_time)
+		{
+			if (_label != "" && _u.txn.label == "") _u.txn.label = _label;
+			return;
+		}
+		undo_commit();
 	}
 	_u.serial += 1;
 	_u.txn = {
 		serial : _u.serial,
 		label  : _label,
+		frame  : current_time,
 		nhit   : [],
 		nold   : [],
 		nnew   : [],
@@ -46,12 +55,12 @@ function undo_begin(_label = "") {
 	};
 }
 
-/// @description 取当前事务；没有就开一个。所有记录函数都走这里，
+/// @description 取当前事务；没有（或已经跨帧）就开一个。所有记录函数都走这里，
 ///              万一某个改动点漏了 undo_begin，也不会丢掉这一笔记录。
 function undo_scope() {
 	var _u = global.undo;
 	if (!is_struct(_u)) return undefined;
-	if (!is_struct(_u.txn)) undo_begin("Edit");
+	if (!is_struct(_u.txn) || _u.txn.frame != current_time) undo_begin("Edit");
 	return _u.txn;
 }
 

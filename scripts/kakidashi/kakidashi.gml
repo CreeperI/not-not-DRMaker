@@ -65,4 +65,6 @@ function kakidashi(chart_file) {
 		file_text_writeln(fp);
 	}
 	file_text_close(fp);
+	//只有写正式谱面才算"已保存"（自动保存、BACKUP 都写到别的路径）
+	if (chart_file == SONGS_SAVE) undo_mark_saved();
 }

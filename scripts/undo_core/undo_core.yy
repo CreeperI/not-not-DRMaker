@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"undo_core",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"undo_core",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

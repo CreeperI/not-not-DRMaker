@@ -1,4 +1,5 @@
 var s,k,cntmax,c,n,p,ni,np,nw;
+undo_begin("Insert center notes");
 c=array_length(note_list);
 for(var i=0;i<c;i+=1)
 {
@@ -42,11 +43,13 @@ for(var i=0;i<c;i+=1)
                     _c.oya_ref=current_oya_ref;
                     array_push(note_list,_c);
                     note_bin_add(note_bins,_c);
+                    undo_touch_new(_c);
                     next_nid+=1;
                     
                     current_oya=_c.nid;
                     current_oya_ref=_c;
                 }
+                undo_touch(n);
                 n.oya=current_oya;
                 n.oya_ref=current_oya_ref;
                 //实例改由 maker/Begin Step 的同步建档；原来这里手建实例并把

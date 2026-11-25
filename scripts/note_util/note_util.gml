@@ -8,6 +8,7 @@ function onpu_copy(argument0, argument1, argument2) {
 	fs=argument0;
 	fe=argument1;
 	to=argument2;
+	undo_begin("Copy notes");
 
 	//先收集区间内的有效音符：两遍处理——先建副本，再把副本的父音符改到副本自己头上
 	src=[];
@@ -47,6 +48,7 @@ function onpu_copy(argument0, argument1, argument2) {
 	        );
 	    array_push(note_list,c);
 	    note_bin_add(note_bins,c);
+	    undo_touch_new(c);
 	    by_old[$ string(n.nid)]=c;
 	    next_nid+=1;
 	    cnt+=1;
@@ -93,6 +95,7 @@ function onpu_delete(argument0, argument1) {
 	{
 	    if(show_question("It will delete "+string(cnt)+" notes, are you sure?"))
 	    {
+	        undo_begin("Delete range");
 	        for(var i=0;i<array_length(note_list);i+=1)
 	        {
 	            n=note_list[i];
@@ -136,11 +139,13 @@ function onpu_mirror(argument0, argument1) {
 	fe=argument1;
 
 	cnt=0;
+	undo_begin("Mirror notes");
 	for(var i=0;i<cid;i+=1)
 	{
 	    n=note_list[i];
 	    if(is_struct(n) && n.ichi>=fs && n.ichi<fe)
 	    {
+	        undo_touch(n);
 	        n.pos=16-n.pos-n.width;
         
 	        if(n.kind==13)
@@ -191,11 +196,13 @@ function onpu_move(argument0, argument1, argument2) {
 	to=argument2;
 
 	cnt=0;
+	undo_begin("Move notes");
 	for(var i=0;i<cid;i+=1)
 	{
 	    n=note_list[i];
 	    if(is_struct(n) && n.ichi>=fs && n.ichi<fe)
 	    {
+	        undo_touch(n);
 	        n.ichi=n.ichi+to-fs;
 	        cnt+=1;
 	    }
@@ -222,6 +229,7 @@ function onpu_move(argument0, argument1, argument2) {
 	{
 	    if(bpm_list[i].time>=fs && bpm_list[i].time<fe)
 	    {
+	        undo_tbl_set(0,bpm_list[i]);
 	        bpm_list[i].time=bpm_list[i].time+to-fs;
 	    }
 	}
@@ -233,6 +241,7 @@ function onpu_move(argument0, argument1, argument2) {
 	{
 	    if(sc_list[i].time>=fs && sc_list[i].time<fe)
 	    {
+	        undo_tbl_set(1,sc_list[i]);
 	        sc_list[i].time=sc_list[i].time+to-fs;
 	    }
 	}
@@ -259,12 +268,14 @@ function onpu_x(argument0, argument1, argument2) {
 	to=argument2;
 
 	cnt=0;
+	undo_begin("Stretch notes");
 
 	for(var i=0;i<cid;i+=1)
 	{
 	    n=note_list[i];
 	    if(is_struct(n) && n.ichi>=fs && n.ichi<fe)
 	    {
+	        undo_touch(n);
 	        n.ichi=(n.ichi-fs)*to+fs;
 	        cnt+=1;
 	    }
@@ -291,6 +302,7 @@ function onpu_x(argument0, argument1, argument2) {
 	{
 	    if(bpm_list[i].time>=fs && bpm_list[i].time<fe)
 	    {
+	        undo_tbl_set(0,bpm_list[i]);
 	        bpm_list[i].time=(bpm_list[i].time-fs)*to+fs;
 	    }
 	}
@@ -302,6 +314,7 @@ function onpu_x(argument0, argument1, argument2) {
 	{
 	    if(sc_list[i].time>=fs && sc_list[i].time<fe)
 	    {
+	        undo_tbl_set(1,sc_list[i]);
 	        sc_list[i].time=(sc_list[i].time-fs)*to+fs;
 	    }
 	}

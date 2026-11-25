@@ -30,6 +30,8 @@ function note(_nid, _kind, _ichi, _pos, _width, _up, _oya, _ms, _dms, _dndir = "
     stamp   = 0;
     //所在的小节桶号（floor(ichi)），-1 = 未入桶。见 note_bin_add()
     bin     = -1;
+    //撤销事务序号戳：同一个事务里这个音符只记一次旧值，见 undo_touch()
+    utouch  = 0;
 }
 
 /// @description 空音符（无效音符）。相当于原来"未写入槽位读出来是 0"的情形。
@@ -97,6 +99,7 @@ function note_link_parents(_list) {
 /// @param _n 音符结构体
 function note_kill(_n) {
     if (!is_struct(_n)) return;
+    undo_touch(_n);
     _n.nid = -1;
     _n.kind = 0;
 }

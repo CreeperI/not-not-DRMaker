@@ -126,6 +126,7 @@
     {"id":{"name":"text_edit","path":"scripts/text_edit/text_edit.yy",},},
     {"id":{"name":"trace","path":"scripts/trace/trace.yy",},},
     {"id":{"name":"ui_input","path":"scripts/ui_input/ui_input.yy",},},
+    {"id":{"name":"undo_core","path":"scripts/undo_core/undo_core.yy",},},
     {"id":{"name":"yomikomi","path":"scripts/yomikomi/yomikomi.yy",},},
     {"id":{"name":"snd_bbb","path":"sounds/snd_bbb/snd_bbb.yy",},},
     {"id":{"name":"snd_onpu","path":"sounds/snd_onpu/snd_onpu.yy",},},

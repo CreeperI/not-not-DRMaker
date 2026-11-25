@@ -51,28 +51,47 @@ with (maker)
     {
         var cn;
         cn=note_by_nid(note_list,t_s);
-        if(is_struct(cn)) cn.width=t_e;
+        if(is_struct(cn))
+        {
+            undo_begin("Change width");
+            undo_touch(cn);
+            cn.width=t_e;
+        }
         show_message("Change "+string(t_s)+" width to "+string(t_e)+" .");
     }
     btn_click_pos=function()
     {
         var cn;
         cn=note_by_nid(note_list,t_s);
-        if(is_struct(cn)) cn.pos=t_e;
+        if(is_struct(cn))
+        {
+            undo_begin("Change pos");
+            undo_touch(cn);
+            cn.pos=t_e;
+        }
         show_message("Change "+string(t_s)+" pos to "+string(t_e)+" .");
     }
     btn_click_kind=function()
     {
         var cn;
         cn=note_by_nid(note_list,t_s);
-        if(is_struct(cn)) cn.kind=t_e;
+        if(is_struct(cn))
+        {
+            undo_begin("Change kind");
+            undo_touch(cn);
+            cn.kind=t_e;
+        }
         show_message("Change "+string(t_s)+" kind to "+string(t_e)+" .");
     }
     btn_click_cdel=function()
     {
         var cn;
         cn=note_by_nid(note_list,t_s);
-        if(is_struct(cn)) note_kill(cn);
+        if(is_struct(cn))
+        {
+            undo_begin("Delete note");
+            note_kill(cn);
+        }
         show_message("Delete "+string(t_s)+" .");
     }
     btn_click_par=function()
@@ -81,6 +100,8 @@ with (maker)
         cn=note_by_nid(note_list,t_s);
         if(is_struct(cn))
         {
+            undo_begin("Change parent");
+            undo_touch(cn);
             cn.oya=t_e;
             cn.oya_ref=note_by_nid(note_list,t_e);
         }
@@ -92,6 +113,8 @@ with (maker)
         cn=note_by_nid(note_list,t_s);
         if(is_struct(cn))
         {
+            undo_begin("Change NSC");
+            undo_touch(cn);
             cn.up=str_input;
             //up_arr 是 nsc_parser 出来的派生缓存（音符定位要用），改了 up 字符串就必须同步重算，
             //否则在编辑器里改完 NSC 要重新载入谱面才看得到效果
@@ -104,14 +127,15 @@ with (maker)
     {
         var cn;
         cn=note_by_nid(note_list,t_s);
-        if(is_struct(cn)) cn.dndir=str_input;
+        if(is_struct(cn))
+        {
+            undo_begin("Change scroll direction");
+            undo_touch(cn);
+            cn.dndir=str_input;
+        }
         show_message("Change "+string(t_s)+" Scroll Direction to: "+@"
         "+str_input);
     }
-	btn_click_script=function()
-	{
-		script_panel_open();
-	}
 	//x, y, 宽, 文本, hover 高亮的输入格, 点击回调
 	var _btns=[
 	    [1000,700,50,"copy",   [_row1,_num3], btn_click_copy],
@@ -126,7 +150,6 @@ with (maker)
 	    [1200,750,50,"c_par",  [_row2],       btn_click_par],
 	    [1100,750,50,"c_nsc",  [_num3,_str],  btn_click_nsc],
 	    [1000,750,50,"c_dndir",[_num3,_str],  btn_click_dndir],
-	    [900,650,50,"script",  [],            btn_click_script],
 	];
 	if (current_day==1 && current_month==4)
 		array_push(_btns,[900,750,50,"???",[],  btn_apr_fool])

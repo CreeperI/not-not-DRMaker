@@ -124,7 +124,10 @@ if(ui_release(mb_left) && mouse_in(1200,60,1250,80))
         var bpm_cnt=array_length(bpm_list);
         b=real(get_string("Where is the BPM ?",string(bpm_list[bpm_cnt-1].time)));
         a=real(get_string("That BPM is ?"     ,string(bpm_list[bpm_cnt-1].val)));
-        array_push(bpm_list,new BPM(b,a,0));
+        undo_begin("Add BPM");
+        var _bpm_add=new BPM(b,a,0);
+        undo_tbl_add(0,_bpm_add);
+        array_push(bpm_list,_bpm_add);
         bpm_narabi();
         bpm_dirty=true;
     }
@@ -138,7 +141,10 @@ if(ui_release(mb_left) && mouse_in(1250,60,1300,80))
     {
         b=real(get_string("Where is the BPM ?",string(bpm_list[a].time)));
         c=real(get_string("Change to BPM ?"   ,string(bpm_list[a].val)));
-        bpm_list[a]=new BPM(b,c,0);
+        undo_begin("Change BPM");
+        undo_tbl_set(0,bpm_list[a]);
+        bpm_list[a].time=b;
+        bpm_list[a].val=c;
         bpm_narabi();
         bpm_dirty=true;
     }
@@ -151,18 +157,15 @@ if(ui_release(mb_left) && mouse_in(1250,60,1300,80))
 if(ui_release(mb_left) && mouse_in(1300,60,1350,80) && array_length(bpm_list)>1)
 {
     var bpm_cnt=array_length(bpm_list);
-    a=get_integer("Which BPM will you want to delete ?",bpm_cnt-1);
-    bpm_cnt-=1;                                  //新的长度（原来是对 BPM_NUMBER 减 1）
-    if(a!=bpm_cnt)
+    a=clamp(get_integer("Which BPM will you want to delete ?",bpm_cnt-1),0,bpm_cnt-1);
+    undo_begin("Delete BPM");
+    undo_tbl_del(0,bpm_list[a],a);
+    array_delete(bpm_list,a,1);
+    if(array_length(bpm_list)>1)
     {
-        bpm_list[a]=bpm_list[bpm_cnt];           //末项搬到被删位置，与原代码一致
-        if(bpm_cnt>1)
-        {
-            bpm_narabi();
-        }
-        bpm_dirty=true;
+        bpm_narabi();
     }
-    array_delete(bpm_list,bpm_cnt,1);            //长度减一
+    bpm_dirty=true;
 }
 //copy sc
 if(ui_release(mb_left) && mouse_in(1400,40,1450,60))
@@ -178,13 +181,16 @@ if(ui_release(mb_left) && mouse_in(1400,40,1450,60))
         _n0=array_length(sc_list);
         _base=0;
         _cnt=0;
+        undo_begin("Copy SC");
         //复制的是相对第一个被复制段的偏移，所以基准取第一个有效下标
         for(var i=0;i<array_length(_ids);i+=1)
         {
             if(_ids[i]<0 || _ids[i]>=_n0) continue;
             _src=sc_opt(sc_list,_ids[i]);
             if(_cnt==0) _base=_src.time;
-            array_push(sc_list,new SC(sc_copy_dest+_src.time-_base,_src.val,0));
+            var _sc_add=new SC(sc_copy_dest+_src.time-_base,_src.val,0);
+            undo_tbl_add(1,_sc_add);
+            array_push(sc_list,_sc_add);
             _cnt+=1;
         }
         if(_cnt==0) show_message("Invalid Sequence");
@@ -202,7 +208,10 @@ if(ui_release(mb_left) && mouse_in(1400,60,1450,80))
         var sc_cnt=array_length(sc_list);
         b=real(get_string("Where is the SpeedChange ?"   ,string(sc_list[sc_cnt-1].time)));
         a=real(get_string("That SpeedChange is ?",string(sc_list[sc_cnt-1].val)));
-        array_push(sc_list,new SC(b,a,0));
+        undo_begin("Add SC");
+        var _sc_new=new SC(b,a,0);
+        undo_tbl_add(1,_sc_new);
+        array_push(sc_list,_sc_new);
         sc_narabi();
         sc_dirty=true;
     }
@@ -216,7 +225,10 @@ if(ui_release(mb_left) && mouse_in(1450,60,1500,80))
     {
         b=real(get_string("Where is the SC ?",string(sc_list[a].time)));
         c=real(get_string("Change to SC ?"   ,string(sc_list[a].val)));
-        sc_list[a]=new SC(b,c,0);
+        undo_begin("Change SC");
+        undo_tbl_set(1,sc_list[a]);
+        sc_list[a].time=b;
+        sc_list[a].val=c;
         //注：原代码这里调的就是 bpm_narabi()（应为 sc_narabi()），
         //    属于复制粘贴笔误，见 PROJECT.md §12 #8；本次只做结构体化，保持原样。
         bpm_narabi();
@@ -231,18 +243,15 @@ if(ui_release(mb_left) && mouse_in(1450,60,1500,80))
 if(ui_release(mb_left) && mouse_in(1500,60,1550,80) && array_length(sc_list)>1)
 {
     var sc_cnt=array_length(sc_list);
-    a=get_integer("Which SC will you want to delete ?",sc_cnt-1);
-    sc_cnt-=1;                                   //新的长度（原来是对 SCN 减 1）
-    if(a!=sc_cnt)
+    a=clamp(get_integer("Which SC will you want to delete ?",sc_cnt-1),0,sc_cnt-1);
+    undo_begin("Delete SC");
+    undo_tbl_del(1,sc_list[a],a);
+    array_delete(sc_list,a,1);
+    if(array_length(sc_list)>1)
     {
-        sc_list[a]=sc_list[sc_cnt];              //末项搬到被删位置，与原代码一致
-        if(sc_cnt>1)
-        {
-            sc_narabi();
-        }
-        sc_dirty=true;
+        sc_narabi();
     }
-    array_delete(sc_list,sc_cnt,1);        //长度减一
+    sc_dirty=true;
 }
 kind_light-=0.02;
 mouse_light-=0.02;

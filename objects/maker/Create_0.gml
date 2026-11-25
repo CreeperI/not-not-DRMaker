@@ -1,6 +1,10 @@
 //maker init
 show_detail=0;
 
+//撤销栈与"未保存"标记（撤销实现在 scripts/undo_core）
+undo_init();
+chart_dirty=false;
+
 viewy=1;
 
 specialcolor=$FF9922;
@@ -133,6 +137,8 @@ onpu_sync = method(self, function(_n, _cur_ms) {
 //这样按下时光标与音符的相对关系不带缓动残差。
 //边缘调 pos / 宽度只在编辑模式生效，非编辑模式的 Ctrl+拖永远当整条移动。
 drag_begin = method(self, function(_n) {
+    undo_begin("Drag note");
+    undo_touch(_n);
     var _mode;
     _mode = edit_mode ? drag_mode : 0;
     drag_origin = {

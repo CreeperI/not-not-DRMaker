@@ -49,6 +49,7 @@ if(keyboard_check_pressed(ord("B")))
 //MAKE ONPU
 if(mouse_check_button_pressed(mb_left) && naka() && !keyboard_check(vk_control)&& !play)
 {
+    undo_begin("Add note");
     var n_ms;
     n_ms=(current_ss_to_realtime(current_ichi)-OFFSET)*1000;
     var _n=new note(
@@ -69,6 +70,7 @@ if(mouse_check_button_pressed(mb_left) && naka() && !keyboard_check(vk_control)&
     _n.oya_ref=current_oya_ref;
     array_push(note_list,_n);
     note_bin_add(note_bins,_n);
+    undo_touch_new(_n);
     next_nid+=1;
     
     current_oya=_n.nid;

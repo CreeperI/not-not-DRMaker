@@ -11,7 +11,7 @@ api.register("fill", "Fill beats", "Put taps on one lane between two bars", {
 	local added = 0
 	local t = cfg.from
 	while t < cfg.to do
-		api.note.add{ ichi = t, pos = cfg.lane, width = 1, kind = cfg.kind }
+		api.note.add(t, cfg.lane, 1, cfg.kind)
 		added = added + 1
 		t = t + step
 	end
@@ -21,8 +21,9 @@ end)
 
 api.register("info", "Chart info", "Read the chart state back and log it", nil, function(ctx)
 	local c = api.q.chart()
+	local u = api.q.undo()
 	api.log(string.format("notes=%d bpm=%d sc=%d offset=%.3f beat=%.3f undo=%d",
-		c.notes, c.bpmn, c.scn, c.offset, c.beat, (api.q.undo().depth or 0)))
+		c.notes, c.bpmn, c.scn, c.offset, c.beat, u.depth))
 	local near = api.q.notes(ctx.cursor, ctx.cursor + 1)
 	local lines = {}
 	for i = 1, math.min(#near, 5) do
@@ -34,15 +35,17 @@ end)
 
 api.register("shift", "Shift range", "Move every note in a bar range sideways, one undo step per note", {
 	from = { type = "number", default = 0, label = "from (bar)" },
-	to = { type = "number", default = 0, label = "to (bar)" },
+	to = { type = "number", default = 4, label = "to (bar)" },
 	dx = { type = "number", default = 1, label = "lanes to move" },
 }, function(ctx, cfg)
 	local list = api.q.notes(cfg.from, cfg.to)
+	local moved = 0
 	for i = 1, #list do
 		local n = list[i]
 		if n.pos + cfg.dx >= 0 and n.pos + cfg.dx + n.width <= 16 then
-			api.note.set(n.nid, { pos = n.pos + cfg.dx })
+			api.note.set(n.nid, nil, n.pos + cfg.dx)
+			moved = moved + 1
 		end
 	end
-	return #list .. " notes scanned"
+	return moved .. " of " .. #list .. " notes moved"
 end)

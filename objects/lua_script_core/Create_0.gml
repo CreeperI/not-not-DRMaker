@@ -101,30 +101,34 @@ compile = function(_script, _source) {
 	return { ok: true, err: "" };
 };
 
-run = function(_script, _action, _ctx = undefined) {
-	if (!lua_ready) return { ok: false, result: undefined, err: "lua runtime is not ready" };
-	var _raw = lua_state.call("__run", _script, _action, lua_ctx_text(_ctx));
-	if (!is_string(_raw)) _raw = "0\nrun returned nothing";
+/// @description 解析 Lua 侧 "1\n<结果>" / "0\n<错误>" 的返回串，并写日志
+lua_call_result = function(_tag, _raw) {
+	if (!is_string(_raw)) _raw = "0\n" + string(_tag) + " returned nothing";
 	var _split = string_pos("\n", _raw);
 	if (_split <= 0) return { ok: false, result: undefined, err: _raw };
 	var _ok = string_copy(_raw, 1, _split-1) == "1";
 	var _payload = string_delete(_raw, 1, _split);
 	if (_ok) return { ok: true, result: _payload, err: "" };
-	lua_push_log("[" + _script + "." + _action + "] " + _payload, true);
+	lua_push_log("[" + string(_tag) + "] " + _payload, true);
 	return { ok: false, result: undefined, err: _payload };
+};
+
+run = function(_script, _action, _ctx = undefined) {
+	if (!lua_ready) return { ok: false, result: undefined, err: "lua runtime is not ready" };
+	lua_op_session_begin(_script + "." + _action);
+	var _raw = lua_state.call("__run", _script, _action, lua_ctx_text(_ctx));
+	var _out = lua_call_result(_script + "." + _action, _raw);
+	lua_op_session_end(_out.ok);
+	return _out;
 };
 
 eval = function(_source, _ctx = undefined) {
 	if (!lua_ready) return { ok: false, result: undefined, err: "lua runtime is not ready" };
+	lua_op_session_begin("scratch");
 	var _raw = lua_state.call("__eval", _source, lua_ctx_text(_ctx));
-	if (!is_string(_raw)) _raw = "0\neval returned nothing";
-	var _split = string_pos("\n", _raw);
-	if (_split <= 0) return { ok: false, result: undefined, err: _raw };
-	var _ok = string_copy(_raw, 1, _split-1) == "1";
-	var _payload = string_delete(_raw, 1, _split);
-	if (_ok) return { ok: true, result: _payload, err: "" };
-	lua_push_log("[scratch] " + _payload, true);
-	return { ok: false, result: undefined, err: _payload };
+	var _out = lua_call_result("scratch", _raw);
+	lua_op_session_end(_out.ok);
+	return _out;
 };
 
 actions = function(_script) {
@@ -177,23 +181,22 @@ unload = function(_script) {
 	if (lua_ready) lua_state.call("__unload", _script);
 };
 
-//api init
-event_user(0);
+//api init（lua_apis 里引用的是下面几个事件定义的方法，所以它必须最后建）
 event_user(1);
 event_user(2);
 event_user(3);
-lua_op_build_handlers();
+event_user(0);
 
 lua_api_build = function() {
 	if (!is_struct(lua_state)) return false;
 	if (!is_struct(lua_apis)) return false;
-	return lua_state.call("__api_mount", lua_apis) == 1;
+	return lua_state.call("__api_mount", lua_apis, lua_api_paths_text()) == 1;
 };
 
 api_set = function(_name, _value) {
 	if (!lua_ready) return false;
 	lua_apis[$ _name] = _value;
-	return true;
+	return lua_api_build();
 };
 
 lua_runtime_path = global.EXTERNAL_TOOLS_PATH+"core/lua_runtime.lua";
@@ -227,8 +230,6 @@ lua_install = function() {
 	lua_state = _state;
 	_state.set("__gml_action", method(self, lua_emit_action));
 	_state.set("__gml_param", method(self, lua_emit_param));
-	_state.set("__gml_ops", method(self, lua_op_recv));
-	_state.set("__gml_query", method(self, lua_op_query));
 	var _runtime_source = lua_read_runtime();
 	if (_runtime_source == "") {
 		lua_push_log("lua runtime file missing: " + lua_runtime_path, true);
@@ -251,54 +252,6 @@ lua_install = function() {
 	return true;
 };
 
-lua_selftest = function() {
-	var _source = @'
-api.register("demo", "Demo action", "Logs the context and echoes the configured tag", {
-	times = { type = "int", default = 2, label = "repeat count" },
-	tag = { type = "string", default = "hi", label = "prefix" },
-	amount = { type = "range", default = 0.5, min = 0, max = 1, step = 0.25, label = "amount" },
-}, function(ctx, cfg)
-	local parts = {}
-	for i = 1, cfg.times do parts[i] = cfg.tag .. i end
-	api.log("cursor=" .. tostring(ctx.cursor) .. " lane=" .. tostring(ctx.lane))
-	return table.concat(parts, ",")
-end)
-
-api.register("noop", "No-op", "Does nothing", nil, function(ctx) return "nothing" end)
-';
-	var _out = compile("demo", _source);
-	if (!_out.ok) {
-		lua_push_log("selftest: compile failed: " + _out.err, true);
-		return false;
-	}
-	var _actions = actions("demo");
-	lua_push_log("selftest: actions=" + string(array_length(_actions)));
-	for (var _i = 0; _i < array_length(_actions); _i++) {
-		lua_push_log("selftest: action " + _actions[_i].aid + " / " + _actions[_i].label);
-	}
-	var _params = params("demo", "demo");
-	for (var _j = 0; _j < array_length(_params); _j++) {
-		var _param = _params[_j];
-		lua_push_log("selftest: param " + _param.key + " kind=" + _param.kind + " default=" + _param.def + " label=" + _param.label);
-	}
-	set_param("demo", "demo", "times", 3);
-	set_param("demo", "demo", "tag", "x");
-	if (!compile("demo", _source).ok) {
-		lua_push_log("selftest: recompile with saved values failed", true);
-		return false;
-	}
-	var _run = run("demo", "demo", { cursor: 12.5, lane: 3 });
-	if (!_run.ok) {
-		lua_push_log("selftest: run failed: " + _run.err, true);
-		return false;
-	}
-	lua_push_log("selftest: result=" + _run.result);
-	var _missing = run("demo", "missing", {});
-	lua_push_log("selftest: missing action: " + _missing.err);
-	unload("demo");
-	lua_push_log("selftest: done");
-	return true;
-};
 
 if (lua_install()) {
 	show_debug_message("[lua] core ready");

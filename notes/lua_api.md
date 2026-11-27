@@ -1,133 +1,106 @@
 # Lua 谱面编辑 API
 
-面向写脚本的人。运行时实现：`datafiles/EXTERNAL TOOLS/core/lua_runtime.lua`；GML 侧执行器：`objects/lua_script_core/Other_11~13.gml`。
+面向写脚本的人。API 本体在 GML 侧：`objects/lua_script_core/Other_10.gml`（`lua_apis` 表）+ `Other_12/13.gml`（各方法实现）；Lua 侧只负责把表挂出来并做错误包装（`datafiles/EXTERNAL TOOLS/core/lua_runtime.lua`）。
 
 ## 0. 一句话模型
 
-`api.note.*` 这类调用**不立即改谱面**，只往队列里塞一行；脚本跑完（或你显式 `api.flush()`）时整队交给 GML 一次执行完。所以：
+`api.note.add(...)` 这类调用**当场改谱面**，返回值也是真的（新建音符的 nid）。没有队列、没有 flush：
 
-- 脚本中途报错 → 队列丢弃，谱面一点没动。
-- 读谱面（`api.q.*`）会先冲刷队列，读到的永远是"已经执行过的"状态。
-- 每个操作默认 = 一条撤回记录；`api.batch.begin/commit` 包起来的算一条。
+- 出错就在那一行 `error()`，行号指向你自己的脚本。
+- 读谱面（`api.q.*`）永远是当前状态。
+- 每个操作默认是**一条撤回记录**；`api.batch.begin/commit` 包住的算一条。
 
 ## 1. 音符
 
 ```lua
-local a = api.note.add{ ichi = 0.25, pos = 4, width = 1, kind = 1 }
-api.note.set(a, { pos = 6, width = 2 })
-api.note.del(a)
+local id = api.note.add(ichi, pos, width, kind, up, oya, dndir)   -- 返回新音符 nid
+api.note.set(id, ichi, pos, width, kind, up, oya, dndir)         -- 只改非 nil 的字段
+api.note.del(id)
 ```
 
-`add` 的字段：
+| 方法 | 参数（按顺序） |
+|---|---|
+| `note.add` | `ichi`（必填，小节）、`pos`（必填，轨道 0..16）、`width`（默认 1）、`kind`（默认 1，1..27）、`up`（默认 `"1"`）、`oya`（默认 0 = 无父音符）、`dndir`（默认 `""`，`"L"/"R"/"H"/"P"`） |
+| `note.set` | `nid`（必填）+ 同样顺序的 7 个字段，**只改你传了非 nil 的那些** |
+| `note.del` | `nid` |
 
-| 字段 | 必填 | 默认 | 说明 |
-|---|---|---|---|
-| `ichi` | ✔ | — | 位置，单位：小节 |
-| `pos` | ✔ | — | 横向起点，单位：轨道（0..16） |
-| `width` | | 1 | 宽度，单位：轨道 |
-| `kind` | | 1 | 1..27（0 是墓碑，删除请用 `note.del`） |
-| `up` | | `"1"` | NSC 字符串 |
-| `oya` | | 0 | 父音符：nid 数字或另一条 `add` 的返回值 |
-| `dndir` | | `""` | `"L"` / `"R"` / `"H"` / `"P"` |
+要点：
 
-`add` 返回一个**音符引用**，可以当 id 用（`set` / `del` / `oya` / `q.note` 都收）。真实 nid 要等下一次冲刷后才有：
-
-```lua
-local r = api.note.add{ ichi = 0, pos = 0 }
-local nid = r:id()            -- 顺手冲刷，返回真实 nid
-```
-
-`set` 只改你写了的字段，一次调用 = 一条撤回记录（改多个字段也只算一条）。
+- **`nid` 默认是 0 起始**，所以 `if api.note.add(...)` 会被判成 false —— 判断用 `~= nil`。
+- 想只改 `pos`：`api.note.set(id, nil, 6)`（中间跳过的字段传 `nil`）。
+- `oya` 传别的音符的 nid 即可建父子关系（比如长条 / 滑键的尾巴）。父音符先建、子音符后建最省事；反过来就先 `add` 再用 `set` 补。
+- `kind = 0` 是墓碑，删除请用 `note.del`。
 
 ## 2. BPM / 变速
 
 ```lua
-api.bpm.add(0, 180)          -- 0 小节处有段了就替换值，没有就新建
-api.bpm.del(0)
-api.sc.add(4, 1.5)
-api.sc.del(4)
+api.bpm.add(time, val)    -- 该 time 有段了就替换值，没有就新建
+api.bpm.del(time)
+api.sc.add(time, val)
+api.sc.del(time)
 ```
 
-段按 **time（小节）定位**，不是下标 —— 批量里增删段不会让后面的调用指错。
+段按 **time（小节）定位**，不是下标 —— 批次里增删段不会让后面的调用指错。
 
 ## 3. 谱面参数
 
 ```lua
-api.chart.offset(0.02)       -- OFFSET，秒
-api.chart.beat(1)            -- BEAT，拍/小节（必须 > 0）
-api.chart.oya(nil 或 0)      -- 之后 note.add 的默认父音符
+api.chart.offset(0.02)    -- OFFSET，秒
+api.chart.beat(1)         -- BEAT，拍/小节（必须 > 0）
+api.chart.oya(id)         -- 之后的 note.add 默认父音符；0 = 无
 ```
 
 ## 4. 批量撤回
 
 ```lua
 api.batch.begin("Fill beats")
-for i = 0, 15 do api.note.add{ ichi = i/4, pos = i % 16, width = 1 } end
-api.batch.commit()           -- 这 16 个音符算一条撤回记录
+for i = 0, 15 do api.note.add(i/4, i % 16, 1) end
+api.batch.commit()        -- 这 16 个音符算一条撤回记录
 ```
 
 - `api.batch.begin(label)` / `api.batch.commit()` / `api.batch.cancel()`
-- `commit` 提交整批；`cancel` 把这批改动作废（回到 begin 之前）。
 - 批内出错 → 整批回滚，脚本报错停止。
-- `begin` 不能嵌套，`end` 忘了写的话运行结束时自动收口。
+- 不能嵌套；忘了 `commit` 的话运行结束时自动收口。
 
-## 5. 查询（不改谱面）
+## 5. 查询（只读，不改谱面）
 
 ```lua
 local c = api.q.chart()
 -- c.offset c.beat c.bpmn c.scn c.notes c.nextnid c.cursor c.lane c.wari c.playing c.oya
 
-local list = api.q.notes(0, 4)     -- [from, to) 区间内的有效音符
+local list = api.q.notes(from, to)   -- [from, to)，省略参数就是全谱
 for i = 1, #list do
 	local n = list[i]
-	-- n.nid n.ichi n.pos n.width n.kind n.up n.oya n.dndir n.ms n.dms n.idx
+	-- n.nid n.ichi n.pos n.width n.kind n.up n.oya n.dndir n.ms n.dms
 end
 
-local one = api.q.note(37)          -- 没有返回 nil
-local bpms = api.q.bpm()            -- { {index=, time=, val=}, ... }
-local scs = api.q.sc()
-local u = api.q.undo()              -- u.depth u.redo u.label
+api.q.note(nid)     -- 单个音符，没有返回 nil
+api.q.bpm()         -- { { time = ..., val = ... }, ... }
+api.q.sc()
+api.q.undo()        -- { depth = ..., redo = ..., label = ... }
 ```
 
-查询内部会先冲刷队列，所以
+返回的是 GML 结构体/数组的引用：`#list`、`list[i]`、`list[i].nid` 都直接能用（数组下标从 1 开始）。
+
+## 6. 粒度与回滚开关
 
 ```lua
-api.note.add{ ichi = 0, pos = 0 }
-local c = api.q.chart()             -- c.notes 已经 +1
+api.mode("run")      -- 整次运行算一条撤回记录（大脚本推荐）
+api.mode("op")       -- 默认：一次调用一条
+api.strict(true)     -- 出错时把本次运行已经改过的也全部倒回去
+api.rollback()       -- 立刻把本次运行改过的全部倒回去，脚本继续跑
 ```
 
-## 6. 冲刷与错误
+撤销栈深度 200。一次生成几百个音符的脚本请用 `batch` 或 `mode("run")`。
 
-```lua
-api.flush()        -- 立即执行队列；出错会在这一行抛错
-```
+## 7. 限制
 
-错误信息带文件名和行号，直接指向脚本里出错的那次调用：
-
-```
-chart_tools.lua:14: note.add: kind must be an integer in 1..27
-```
-
-脚本已经执行过、已经提交的操作**不会**被撤销（每条都是独立的撤回记录）；未执行的部分直接丢弃。
-
-## 7. 粒度开关
-
-```lua
-api.mode = "run"    -- 整次运行算一条撤回记录（大脚本推荐，避免顶掉历史）
-api.strict = true   -- 出错时把本次运行已经提交的操作也倒回去（默认 false）
-api.lines = false   -- 关掉逐操作行号采集（追求极速时用，报错就没有行号了）
-```
-
-默认 `api.mode = "op"`：一次调用一条撤回记录。撤销栈深度 200，一次生成几百个音符的脚本建议用 `batch` 或 `mode = "run"`。
-
-## 8. 限制
-
-- **播放中不能改谱**（会报 `the chart cannot be edited while playing`），拖拽音符时同理。
+- **播放中不能改谱**（报 `the chart cannot be edited while playing`），拖拽音符时同理；只读查询不受影响。
 - 只能在动作里改谱：`compile` 阶段的顶层代码调 `api.note.*` 会直接报错。F1 的 scratch `eval` 算一次运行，可以改。
-- 每次运行 200 万条 Lua 指令预算；一次冲刷最多 10 万个操作。
-- 每个操作在 GML 侧先校验再执行；失败只影响当前这次运行。
+- 每次运行 200 万条 Lua 指令预算。
+- 每个操作先校验再动手，校验失败时谱面完全没动。
 
-## 9. 完整例子
+## 8. 完整例子
 
 ```lua
 api.register("fill", "Fill beats", "Put taps on one lane", {
@@ -136,13 +109,16 @@ api.register("fill", "Fill beats", "Put taps on one lane", {
 	div  = { type = "int", default = 4, min = 1, max = 32 },
 	lane = { type = "int", default = 0, min = 0, max = 15 },
 }, function(ctx, cfg)
-	local step = 1/cfg.div
 	api.batch.begin("Fill beats")
-	for t = cfg.from, cfg.to - step/2, step do
-		api.note.add{ ichi = t, pos = cfg.lane, width = 1, kind = 1 }
+	local step = 1/cfg.div
+	local t, n = cfg.from, 0
+	while t < cfg.to do
+		api.note.add(t, cfg.lane, 1, 1)
+		t = t + step
+		n = n + 1
 	end
 	api.batch.commit()
-	return "filled " .. string.format("%.2f..%.2f", cfg.from, cfg.to)
+	return n .. " notes"
 end)
 ```
 

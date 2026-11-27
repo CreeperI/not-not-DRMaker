@@ -2,7 +2,7 @@
   "$GMProject":"v1",
   "%Name":"not not DRMaker_gms2",
   "AudioGroups":[
-    {"$GMAudioGroup":"","%Name":"audiogroup_default","name":"audiogroup_default","resourceType":"GMAudioGroup","resourceVersion":"2.0","targets":-1,},
+    {"$GMAudioGroup":"v1","%Name":"audiogroup_default","exportDir":"","name":"audiogroup_default","resourceType":"GMAudioGroup","resourceVersion":"2.0","targets":-1,},
   ],
   "configs":{
     "children":[],
@@ -24,9 +24,9 @@
   ],
   "ForcedPrefabProjectReferences":[],
   "IncludedFiles":[
-    {"$GMIncludedFile":"","%Name":"不要动这里面的文件，除非你知道你在做什么","CopyToMask":-1,"filePath":"datafiles/EXTERNAL TOOLS/core","name":"不要动这里面的文件，除非你知道你在做什么","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
     {"$GMIncludedFile":"","%Name":"Don’t touch the files in here unless you know what you’re doing","CopyToMask":-1,"filePath":"datafiles/EXTERNAL TOOLS/core","name":"Don’t touch the files in here unless you know what you’re doing","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
     {"$GMIncludedFile":"","%Name":"lua_runtime.lua","CopyToMask":-1,"filePath":"datafiles/EXTERNAL TOOLS/core","name":"lua_runtime.lua","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
+    {"$GMIncludedFile":"","%Name":"不要动这里面的文件，除非你知道你在做什么","CopyToMask":-1,"filePath":"datafiles/EXTERNAL TOOLS/core","name":"不要动这里面的文件，除非你知道你在做什么","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
     {"$GMIncludedFile":"","%Name":"lua_api.md","CopyToMask":-1,"filePath":"datafiles/EXTERNAL TOOLS","name":"lua_api.md","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
     {"$GMIncludedFile":"","%Name":"chart_tools.lua","CopyToMask":-1,"filePath":"datafiles/EXTERNAL TOOLS/scripts","name":"chart_tools.lua","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
     {"$GMIncludedFile":"","%Name":"demo.lua","CopyToMask":-1,"filePath":"datafiles/EXTERNAL TOOLS/scripts","name":"demo.lua","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
@@ -43,7 +43,6 @@
     {"id":{"name":"Apollo","path":"extensions/Apollo/Apollo.yy",},},
     {"id":{"name":"fnt_consolas","path":"fonts/fnt_consolas/fnt_consolas.yy",},},
     {"id":{"name":"fnt_noto","path":"fonts/fnt_noto/fnt_noto.yy",},},
-    {"id":{"name":"fnt_ori","path":"fonts/fnt_ori/fnt_ori.yy",},},
     {"id":{"name":"btn_edit_mode","path":"objects/btn_edit_mode/btn_edit_mode.yy",},},
     {"id":{"name":"button_air","path":"objects/button_air/button_air.yy",},},
     {"id":{"name":"button_autosave","path":"objects/button_autosave/button_autosave.yy",},},

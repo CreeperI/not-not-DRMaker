@@ -2,7 +2,7 @@
 
 面向写 `.lua` 脚本的人。内容覆盖怎么注册动作、动作能拿到什么、怎么读写谱面，以及有哪些限制。
 
-脚本由编辑器主动调用，不会自己运行。面板与编辑器的接线方式见 `lua_scripting_handover.md`，改 API 实现见文末附录。
+脚本由编辑器主动调用，不会自己运行。面板和编辑器怎么调用脚本，见 `lua_scripting_handover.md`；改 API 实现见文末附录。
 
 ## 快速开始
 
@@ -132,7 +132,7 @@ api.note.del(id)
 
 - 新建音符的 nid 可能是 0（空谱面里的第一个音符就是 0），判断调用是否成功要用 `id ~= nil`，不要写成 `if id`。
 - `kind = 0` 是墓碑标记，删除请用 `api.note.del`。
-- `oya` 指向另一个音符即可建立父子关系，例如长条和滑键的尾巴。父音符先建、子音符后建更简单；需要反序时先 `add`，再用 `set` 补 `oya`。
+- `oya` 指向另一个音符即可建立父子关系，例如长条和滑键的尾巴。父音符先建、子音符后建更简单；需要反过来时先 `add`，再用 `set` 补 `oya`。
 
 ## BPM 与变速
 
@@ -164,9 +164,9 @@ api.batch.commit()        -- 这 16 个音符算一条撤回记录
 - `api.batch.begin(label)`、`api.batch.commit()`、`api.batch.cancel()`。
 - `cancel` 回滚这一批改动，脚本继续执行。
 - 批内出错会整批回滚，脚本停止。
-- 不能嵌套。忘记 `commit` 时，运行结束自动收口。
+- 不能嵌套。忘记 `commit` 时，运行结束会自动提交。
 
-## 撤回粒度
+## 一次撤回包含多少操作
 
 ```lua
 api.mode("run")      -- 整次运行算一条撤回记录，返回实际生效的模式
@@ -241,6 +241,6 @@ API 本体在 GML 侧，Lua 侧只做转发和错误包装。新增一个操作�
 1. 在 `objects/lua_script_core/Other_10.gml` 的 `lua_apis` 里加表项，例如 `chart: { trim = method(self, lua_api_chart_trim) }`。
 2. 在 `Other_12.gml`（音符）或 `Other_13.gml`（其余）里实现方法。
 
-方法骨架固定：先 `lua_api_check_edit()`（只读操作写 `lua_api_check()`）判断会话、播放与拖拽状态，再校验参数；然后 `lua_op_begin_step()`、改数据、`lua_op_end_step()`；最后用 `lua_op_touch(1|2|4)` 声明改动范围（1 = 音符，2 = 时间映射，4 = BPM/SC 表）。成功返回 `true` 或真实值，失败返回 `lua_api_err("错误码", "原因")`。
+方法按固定顺序写：先 `lua_api_check_edit()`（只读操作写 `lua_api_check()`）判断会话、播放与拖拽状态，再校验参数；然后 `lua_op_begin_step()`、改数据、`lua_op_end_step()`；最后用 `lua_op_touch(1|2|4)` 声明改动范围（1 = 音符，2 = 时间映射，4 = BPM/SC 表）。成功返回 `true` 或真实值，失败返回 `lua_api_err("错误码", "原因")`。
 
 派生数据（音符桶、`ms` / `dms`、表排序）在运行结束时统一重算，方法内不要自己算。方法路径由 `lua_api_paths()` 自动枚举，Lua 侧不需要登记。

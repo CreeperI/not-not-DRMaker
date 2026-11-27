@@ -1,44 +1,90 @@
 # 谱面脚本 API
+> 最后修订：2026-11-27
 
-面向写 `.lua` 脚本的人。内容覆盖怎么注册动作、动作能拿到什么、怎么读写谱面，以及有哪些限制。
+脚本由编辑器调用，不会自己运行。脚本在加载时用 `api.register` 注册动作，用户从面板运行动作，动作通过 `api.notes`、`api.bpm`、`api.sc`、`api.chart` 改谱面，通过 `api.query` 读谱面。
 
-脚本由编辑器主动调用，不会自己运行。改 API 实现见文末附录。
-
-## 快速开始
-
-脚本放在 `EXTERNAL TOOLS/scripts/` 下，文件名就是脚本 id（`fill.lua` 的 id 是 `fill`）。
+## 脚本模板
 
 ```lua
 api.register("fill", "填空拍", "在第 0～4 小节每拍放一个 Tap", {
 	lane = { type = "int", default = 0, min = 0, max = 15, label = "轨道" },
 }, function(ctx, cfg)
-	api.batch.begin("填空拍")
+	api.batch.start("填空拍")
 	local n = 0
 	for i = 0, 15 do
-		api.note.add(i/4, cfg.lane, 1, 1)
+		api.notes.add(i/4, cfg.lane, 1, 1)
 		n = n + 1
 	end
-	api.batch.commit()
+	api.batch.finish()
 	return n .. " 个音符"
 end)
 ```
 
-按 F2 打开脚本面板，选中脚本和动作，点 `Run` 或按 `Ctrl+Enter`。`run` 的返回值显示在状态栏，失败时显示报错信息。
+文件放在 `EXTERNAL TOOLS/scripts/` 下，文件名即脚本 id，例如 `fill.lua` 的 id 是 `fill`。
 
-按 F1 打开临时编辑器，可以粘贴一段不带 `api.register` 的代码直接执行，用来试 API：`ctx` 和 `api` 都能用，全局变量在多次执行之间保留，`return` 的值显示在输出区。
+- F2 打开脚本面板：选中脚本和动作，点 `Run` 或按 `Ctrl+Enter`。`run` 的返回值显示在状态栏，失败时显示报错信息。
+- F1 打开临时编辑器：粘贴不带 `api.register` 的代码直接执行，用来试接口。`ctx` 和 `api` 可用，全局变量在多次执行之间保留，`return` 的值显示在输出区。
 
-## 注册动作：api.register
+## 数据说明
 
-```lua
-api.register(id, label, desc, params, run)
-```
+### 音符
 
-| 参数 | 必填 | 说明 |
+音符用 `nid` 标识，int，全局唯一但不保证连续。空谱面里第一个音符的 `nid` 是 0，判断创建是否成功要用 `~= nil`。
+
+`api.query.single_note` 和 `api.query.notes` 返回下列结构：
+
+| 字段 | 类型 | 定义 |
 |---|---|---|
-| `id` | 是 | 动作 id，同一脚本内唯一；重复注册会报错 |
+| `nid` | int | 音符 id |
+| `ichi` | number | 位置，单位：小节 |
+| `pos` | number | 横向起点，单位：轨道 |
+| `width` | number | 宽度，单位：轨道 |
+| `kind` | int | 音符种类，见枚举 |
+| `up` | string | NSC 字符串 |
+| `oya` | int | 父音符 id，0 表示无 |
+| `dndir` | string | 滚动方向，见枚举 |
+| `ms` | number | 原始音频时间轴毫秒，派生值 |
+| `dms` | number | 变速后时间轴毫秒，派生值 |
+
+### NSC（up）
+
+每个节点写成 `离判定拍数:距判定线拍数`，节点之间用分号分隔，例如 `1:0;0.9:0.31;0.8:0.59`。
+
+### 枚举：音符种类（kind）
+
+0 是墓碑标记，只在删除后出现，不能用来创建音符。
+
+| 值 | 名称 | 值 | 名称 | 值 | 名称 |
+|---|---|---|---|---|---|
+| 1 | Tap | 10 | BOOM | 19 | HPass (Center) |
+| 2 | ExTap | 11 | Hold (Center) | 20 | HPass (End) |
+| 3 | Hold (Start) | 12 | Fake (Center) | 21 | LPass (Center) |
+| 4 | Hold (End) | 13 | Flick (<-) | 22 | LPass (End) |
+| 5 | Slide (Start) | 14 | Flick (->) | 23 | Mover (Center) |
+| 6 | Slide (Center) | 15 | Flick (^^) | 24 | Mover (End) |
+| 7 | Slide (End) | 16 | Flick (vv) | 25 | 2 Note |
+| 8 | Fake | 17 | BOOM (Center) | 26 | 3 Note |
+| 9 | Flick (<->) | 18 | BOOM (End) | 27 | 4 Note |
+
+### 枚举：滚动方向（dndir）
+
+| 值 | 定义 |
+|---|---|
+| `""` | 无 |
+| `"L"` / `"R"` | 变速预览下条身向左 / 向右偏移 |
+| `"H"` | 变速预览下抬起并拉伸 |
+| `"P"` | 位置计算改用内置预设曲线 |
+
+## 注册动作
+
+### api.register(id, label, desc, params, run):table
+
+| 参数 | 必填 | 定义 |
+|---|---|---|
+| `id` | 是 | 动作 id，同一脚本内唯一，重复注册会报错 |
 | `label` | 否 | 面板上显示的名字，省略时用 `id` |
 | `desc` | 否 | 面板上显示的说明 |
-| `params` | 否 | 参数表，见下一节 |
+| `params` | 否 | 参数表，见下 |
 | `run` | 是 | 动作本体 `function(ctx, cfg)` |
 
 除 `run` 外的参数可以按顺序省略：
@@ -50,11 +96,9 @@ api.register("x", "标签", "说明", run)
 api.register("x", "标签", "说明", 参数表, run)
 ```
 
-`api.register` 只能在脚本被加载时调用，也就是写在文件顶层。在 `run` 里调用会报错。
+`api.register` 只能在脚本加载时调用，也就是写在文件顶层；在 `run` 里调用会报错。返回值是解析后的参数表，与 `run` 收到的 `cfg` 相同。
 
-返回值是解析后的参数表，内容和 `run` 收到的 `cfg` 相同。
-
-## 参数表
+### 参数定义（params）
 
 每个参数写成 `键 = { type = ..., default = ..., label = ... }`。面板按 `type` 生成控件。
 
@@ -69,142 +113,125 @@ api.register("x", "标签", "说明", 参数表, run)
 | `enum` | 下拉框 | 必须给 `values` 数组；值不在候选里时退回 `default` |
 | `string` / `any` | 文本框 | 其它值按 `tostring` 处理 |
 
-- 不写 `type` 时按 `any` 处理。
 - 面板上没有设置过某个参数时使用它的 `default`。
-- 面板里参数的排列顺序由 `键` 的字母序决定，与参数表里的书写顺序无关。
+- 参数的排列顺序由 `键` 的字母序决定，与参数表里的书写顺序无关。
 - 面板里改完参数点 `Run`，会先重新编译脚本再执行，所以 `cfg` 拿到的是新值。
 - `enum` 缺 `values`、`range` 缺 `min` / `max` 或 `step <= 0`、`type` 拼错，都在编译阶段报错，面板会把脚本标红。
 
-## 运行上下文 ctx
+### 运行上下文（ctx）
 
-`run(ctx, cfg)` 的第一个参数由编辑器在调用时填入。
-
-| 字段 | 类型 | 含义 |
+| 字段 | 类型 | 定义 |
 |---|---|---|
 | `ctx.cursor` | number | 光标所在小节 |
 | `ctx.lane` | number | 光标所在轨道 |
 | `ctx.wari` | number | 当前纵向吸附分母 |
 | `ctx.offset` | number | 当前 OFFSET，单位：秒 |
 | `ctx.playing` | number | 是否正在播放，`0` 或 `1` |
-| `ctx.notes` | number | 音符数组长度，包含已删除的墓碑；有效音符数用 `api.q.chart().notes` |
+| `ctx.notes` | number | 音符数组长度，包含已删除的墓碑；有效音符数用 `api.query.chart().notes` |
 | `ctx.script` | string | 脚本 id |
 | `ctx.action` | string | 动作 id |
 | `ctx.params` | table | 与 `cfg` 是同一张表 |
 
-## 日志与版本
+### 日志与版本
 
-| 调用 | 说明 |
-|---|---|
-| `api.log(text)` | 记一行日志，面板底部和调试输出都能看到 |
-| `api.warn(text)` | 同上，并把最后一条日志标记为错误 |
-| `api.print(...)` | 用空格连接多个值后记一行 |
-| `api.version` | API 版本号，字符串 |
+| lua 函数 | 定义 | 备注 |
+|---|---|---|
+| `api.log(text)` | 记一行日志 | 面板底部和调试输出都能看到 |
+| `api.warn(text)` | 记一行警告 | 同时把最后一条日志标记为错误 |
+| `api.print(...)` | 用空格连接多个值后记一行 | |
+| `api.version` | API 版本号 | 字符串 |
 
 沙箱里没有全局 `print`，用 `api.log` 或 `api.print`。
 
-## 编辑模型
+## 查询接口
 
-`api.note.add(...)` 这类调用当场改谱面，返回值就是真实结果（新建音符的 nid）。没有队列，也没有 flush。
+> 使用 `api.query` 访问
 
-- 出错时脚本立即停止，不会继续执行后面的代码。报错信息带脚本文件名和行号。
-- `api.q.*` 读到的永远是当前状态。
-- 每个操作默认算一条撤回记录；`api.batch.begin` 与 `api.batch.commit` 之间的操作合成一条。
+只读，不改谱面，也不进撤销栈。返回值可以直接当表用：`#array`、`array[i]`、`table.field`，数组下标从 1 开始；改动这些表不会影响谱面。
 
-## 音符
+| lua 函数 | 定义 | 备注 |
+|---|---|---|
+| `api.query.chart():table` | 取谱面概况 | 字段见下 |
+| `api.query.single_note(nid):table` | 取单个音符 | 不存在返回 `nil` |
+| `api.query.notes(from, to):array` | 取区间内的有效音符 | `[from, to)`，省略参数表示全谱 |
+| `api.query.bpm():array` | 取 BPM 段 | 元素为 `{ time, val }` |
+| `api.query.sc():array` | 取变速段 | 元素为 `{ time, val }` |
+| `api.query.undo():table` | 取撤销栈状态 | `depth` 可撤销步数、`redo` 可重做步数、`label` 栈顶标签 |
 
-```lua
-local id = api.note.add(ichi, pos, width, kind, up, oya, dndir)   -- 返回新音符的 nid
-api.note.set(id, "pos", 6)                                       -- 改一个字段
-api.note.del(id)
-```
+`api.query.chart()` 的字段：`offset`、`beat`、`bpmn`、`scn`、`notes`、`nextnid`、`cursor`、`lane`、`wari`、`playing`、`oya`。
 
-| 位置 | 参数 | 必填 | 默认 | 说明 |
-|---|---|---|---|---|
-| 1 | `ichi` | 是 | — | 位置，单位：小节 |
-| 2 | `pos` | 是 | — | 横向起点，单位：轨道（0～16） |
-| 3 | `width` | 否 | 1 | 宽度，单位：轨道 |
-| 4 | `kind` | 否 | 1 | 音符种类，1～27 |
-| 5 | `up` | 否 | `"1"` | NSC 字符串 |
-| 6 | `oya` | 否 | 0 | 父音符 nid，0 表示没有父音符 |
-| 7 | `dndir` | 否 | `""` | 滚动方向，`"L"` / `"R"` / `"H"` / `"P"` |
+## 操作接口
 
-上表是 `note.add` 的参数。
+> 使用 `api.notes`、`api.bpm`、`api.sc`、`api.chart` 访问
 
-`note.set(nid, 键, 值)` 改一个字段：`键` 取 `"ichi"` `"pos"` `"width"` `"kind"` `"up"` `"oya"` `"dndir"` 之一，值按 `note.add` 的规则校验，字段名不认识会报错。
+以下接口都支持撤销，每次调用算一条记录，值没变时不留下记录。编辑器撤销步数上限 200，批量改动建议用 `api.batch` 合并成一条。
 
-每次调用算一条撤回记录；值没变时不会留下记录。要把几个字段合成一条，用 `api.batch.begin` / `api.batch.commit` 包起来。
+| lua 函数 | 定义 | 备注 |
+|---|---|---|
+| `api.notes.add(ichi, pos, width, kind, up, oya, dndir):nid` | 创建一个音符 | 参数见下 |
+| `api.notes.set(nid, key, value)` | 改一个字段 | `key` 取值见下 |
+| `api.notes.del(nid)` | 删除音符 | |
+| `api.bpm.add(time, val)` | 添加或替换 BPM 段 | 该 `time` 已有段时改值，否则新建 |
+| `api.bpm.del(time)` | 删除 BPM 段 | |
+| `api.sc.add(time, val)` | 添加或替换变速段 | |
+| `api.sc.del(time)` | 删除变速段 | |
+| `api.chart.offset(val)` | 设置 OFFSET | 单位：秒 |
+| `api.chart.beat(val)` | 设置 BEAT | 必须大于 0 |
+| `api.chart.oya(nid)` | 设置默认父音符 | 0 表示无 |
+| `api.chart.set_cursor(bar)` | 把光标移到指定小节 | 不进撤销栈；播放中、拖拽时调用会报错 |
 
-- 新建音符的 nid 可能是 0（空谱面里的第一个音符就是 0），判断调用是否成功要用 `id ~= nil`，不要写成 `if id`。
-- `kind = 0` 是墓碑标记，删除请用 `api.note.del`。
-- `oya` 指向另一个音符即可建立父子关系，例如长条和滑键的尾巴。父音符先建、子音符后建更简单；需要反过来时先 `add`，再用 `set` 补 `oya`。
+`api.bpm.*` 和 `api.sc.*` 的段按 `time`（小节）定位，不用下标，批量增删段时后续调用不会因为下标变化而指错。
 
-## BPM 与变速
+### api.notes.add 的参数
 
-```lua
-api.bpm.add(time, val)    -- 该 time 已有段就替换值，没有就新建
-api.bpm.del(time)
-api.sc.add(time, val)
-api.sc.del(time)
-```
+| 位置 | 参数 | 类型 | 必填 | 默认 | 定义 |
+|---|---|---|---|---|---|
+| 1 | `ichi` | number | 是 | — | 位置，单位：小节 |
+| 2 | `pos` | number | 是 | — | 横向起点，单位：轨道（0～16） |
+| 3 | `width` | number | 否 | 1 | 宽度，单位：轨道 |
+| 4 | `kind` | int | 否 | 1 | 音符种类，1～27 |
+| 5 | `up` | string | 否 | `"1"` | NSC 字符串 |
+| 6 | `oya` | int | 否 | 0 | 父音符 id，0 表示无 |
+| 7 | `dndir` | string | 否 | `""` | 滚动方向 |
 
-段按 `time`（小节）定位，不用下标。批量增删段时，后续调用不会因为下标变化而指错。
+`oya` 指向另一个音符即可建立父子关系，例如长条和滑键的尾巴。父音符先建、子音符后建更简单；需要反过来时先 `add`，再用 `set` 补 `oya`。
 
-## 谱面参数
+### api.notes.set 的字段
 
-```lua
-api.chart.offset(0.02)    -- OFFSET，单位：秒
-api.chart.beat(1)         -- BEAT，拍每小节，必须大于 0
-api.chart.oya(id)         -- 之后的 note.add 默认父音符；0 表示无
-```
+一次只改一个字段，字段值按 `api.notes.add` 的规则校验，字段名不认识会报错。
 
-## 批量撤回
+| `key` | 类型 | 定义 |
+|---|---|---|
+| `"ichi"` | number | 位置；改它会重算时间缓存 |
+| `"pos"` | number | 横向起点 |
+| `"width"` | number | 宽度，不小于 0 |
+| `"kind"` | int | 音符种类，1～27 |
+| `"up"` | string | NSC 字符串，同时重算预览缓存；传数字会转成字符串 |
+| `"oya"` | int | 父音符 id，0 表示无 |
+| `"dndir"` | string | 滚动方向，取值同枚举 |
 
-```lua
-api.batch.begin("填空拍")
-for i = 0, 15 do api.note.add(i/4, i % 16, 1) end
-api.batch.commit()        -- 这 16 个音符算一条撤回记录
-```
+## 批量与撤销
 
-- `api.batch.begin(label)`、`api.batch.commit()`、`api.batch.cancel()`。
-- `cancel` 回滚这一批改动，脚本继续执行。
+| lua 函数 | 定义 | 备注 |
+|---|---|---|
+| `api.batch.start(label)` | 开始一个操作组合 | 组合内的改动算一条撤销记录 |
+| `api.batch.finish()` | 关闭组合并提交 | |
+| `api.batch.cancel()` | 放弃组合 | 回滚这批改动，脚本继续执行 |
+| `api.mode(mode):string` | 设置整次运行的撤回方式 | `"op"` 默认，一次调用一条；`"run"` 整次运行一条 |
+| `api.strict(on):bool` | 出错时把本次运行已提交的改动也倒回 | 默认关闭 |
+| `api.rollback()` | 立刻倒回本次运行的全部改动 | 脚本继续执行 |
+
+- `api.batch` 不能嵌套；忘记 `finish` 时，运行结束会自动提交。
 - 批内出错会整批回滚，脚本停止。
-- 不能嵌套。忘记 `commit` 时，运行结束会自动提交。
-
-## 一次撤回包含多少操作
-
-```lua
-api.mode("run")      -- 整次运行算一条撤回记录，返回实际生效的模式
-api.mode("op")       -- 默认：一次调用一条
-api.strict(true)     -- 出错时把本次运行已经提交的改动也倒回去
-api.rollback()       -- 立刻倒回本次运行的全部改动，脚本继续执行
-```
-
-撤销栈深度 200。一次生成几百个音符的脚本建议用 `batch` 或 `mode("run")`。
-
-`run` 模式下 `api.batch.begin` 的语义仍是「从这里切开」：它先把之前的改动提交成一条，再开新的一条。
-
-## 查询
-
-只读，不改谱面，也不进撤回栈。返回值可以直接当表用：`#list`、`list[i]`、`list[i].nid`，数组下标从 1 开始。改动这些表不会影响谱面。
-
-| 调用 | 返回 |
-|---|---|
-| `api.q.chart()` | `offset` `beat` `bpmn` `scn` `notes` `nextnid` `cursor` `lane` `wari` `playing` `oya` |
-| `api.q.note(nid)` | 单个音符，不存在返回 `nil` |
-| `api.q.notes(from, to)` | `[from, to)` 内的有效音符数组；省略参数表示全谱 |
-| `api.q.bpm()` | `{ { time = ..., val = ... }, ... }` |
-| `api.q.sc()` | 同上 |
-| `api.q.undo()` | `depth`（可撤销步数）、`redo`（可重做步数）、`label`（栈顶标签） |
-
-音符表的字段：`nid` `ichi` `pos` `width` `kind` `up` `oya` `dndir` `ms` `dms`。
+- `"run"` 模式下 `api.batch.start` 仍会把之前的改动先提交成一条，再开新的一条。
 
 ## 限制与错误
 
 - 播放中不能改谱，报 `the chart cannot be edited while playing`；拖拽音符时同样拒绝，报 `the chart cannot be edited while a note is being dragged`。只读查询不受影响。
-- 只能在动作运行时改谱。脚本顶层（编译阶段）调用 `api.note.*` 会报错；F1 临时编辑器里执行的代码算一次运行，可以改。
+- 只能在动作运行时改谱。脚本顶层（编译阶段）调用 `api.notes.*` 会报错；F1 临时编辑器里执行的代码算一次运行，可以改。
 - 每次运行有 200 万条 Lua 指令预算，死循环会报 `script exceeded the instruction budget (infinite loop?)`。
 - 每个操作先校验参数再改数据，校验失败时谱面不动。
-- 报错格式是 `脚本名.lua:行号: 方法名: 原因`，例如 `fill.lua:12: note.add: kind must be an integer in 1..27`。
+- 报错格式是 `脚本名.lua:行号: 方法名: 原因`，例如 `fill.lua:12: notes.add: kind must be an integer in 1..27`。
 
 沙箱里没有 `os`、`io`、`debug`、`require`、`load`。可用的库是 `string`、`math`、`table`、`utf8`，以及 `assert`、`error`、`ipairs`、`pairs`、`next`、`select`、`tonumber`、`tostring`、`type`、`pcall`、`xpcall`、`rawget`、`rawset`、`rawequal`、`rawlen`、`setmetatable`、`getmetatable`、`unpack`。
 
@@ -221,22 +248,22 @@ api.register("fill", "填空拍", "在指定小节区间内按拍放 Tap", {
 		return "结束小节必须大于起始小节"
 	end
 
-	api.batch.begin("填空拍")
+	api.batch.start("填空拍")
 	local step = 1/cfg.div
 	local t, n = cfg.from, 0
 	while t < cfg.to do
-		api.note.add(t, cfg.lane, 1, 1)
+		api.notes.add(t, cfg.lane, 1, 1)
 		t = t + step
 		n = n + 1
 	end
-	api.batch.commit()
+	api.batch.finish()
 
-	api.log(string.format("填充 %d 个音符，当前共 %d 个", n, api.q.chart().notes))
+	api.log(string.format("填充 %d 个音符，当前共 %d 个", n, api.query.chart().notes))
 	return n .. " 个音符"
 end)
 ```
 
-`datafiles/EXTERNAL TOOLS/scripts/chart_tools.lua` 里有 fill（批量）、info（查询）、shift（逐个修改）三个可运行的例子。
+`datafiles/EXTERNAL TOOLS/scripts/chart_tools.lua` 里有 fill（批量）、info（查询）、shift（逐个修改）、jump（移动光标）四个可运行的例子。
 
 ## 附录：扩展 API
 

@@ -121,6 +121,15 @@ lua_api_chart_oya = function(_nid) {
 	return true;
 };
 
+lua_api_chart_ss = function(_ss) {
+	var _check = lua_api_check_edit();
+	if (_check != "") return _check;
+	if (!lua_api_isnum(_ss)) return lua_api_err("EARG", "beat must be a number");
+	maker.current_ss=_ss;
+	return true;
+};
+
+
 lua_api_batch_begin = function(_label) {
 	var _check = lua_api_check_edit();
 	if (_check != "") return _check;

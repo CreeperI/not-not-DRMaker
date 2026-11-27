@@ -1,4 +1,5 @@
 //api_init
+//@description aaa
 lua_api_version = "2";
 
 lua_api_log = function(_text = "") {
@@ -50,7 +51,7 @@ lua_apis = {
 	mode: method(self, lua_api_mode),
 	strict: method(self, lua_api_strict),
 	rollback: method(self, lua_api_rollback),
-	note: {
+	notes: {
 		add: method(self, lua_api_note_add),
 		set: method(self, lua_api_note_set),
 		del: method(self, lua_api_note_del),
@@ -67,18 +68,20 @@ lua_apis = {
 		offset: method(self, lua_api_chart_offset),
 		beat: method(self, lua_api_chart_beat),
 		oya: method(self, lua_api_chart_oya),
+		set_cursor:method(self, lua_api_chart_ss)
 	},
 	batch: {
-		begin: method(self, lua_api_batch_begin),
-		commit: method(self, lua_api_batch_commit),
+		start: method(self, lua_api_batch_begin),
+		finish: method(self, lua_api_batch_commit),
 		cancel: method(self, lua_api_batch_cancel),
 	},
-	q: {
+	query: {
 		chart: method(self, lua_api_q_chart),
-		note: method(self, lua_api_q_note),
+		single_note: method(self, lua_api_q_note),
 		notes: method(self, lua_api_q_notes),
 		bpm: method(self, lua_api_q_bpm),
 		sc: method(self, lua_api_q_sc),
 		undo: method(self, lua_api_q_undo),
 	},
+	
 };

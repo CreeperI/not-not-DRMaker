@@ -22,12 +22,13 @@ function undo_init() {
 ///              跨帧说明上一笔已经结束 —— 先收口再开新的。
 ///              正常由 maker_controller/Begin Step 收口，这里只是兜底：
 ///              提交点万一没跑到，也不会把好几次操作攒成一个事务。
-function undo_begin(_label = "") {
+/// @param _force 忽略"同帧合并"，无条件先收口再开新事务（脚本批量逐条记一步时用）
+function undo_begin(_label = "", _force = false) {
 	var _u = global.undo;
 	if (!is_struct(_u) || !instance_exists(maker)) return;
 	if (is_struct(_u.txn))
 	{
-		if (_u.txn.frame == current_time)
+		if (!_force && _u.txn.frame == current_time)
 		{
 			if (_label != "" && _u.txn.label == "") _u.txn.label = _label;
 			return;
@@ -122,6 +123,20 @@ function undo_commit() {
 	array_push(_u.stack, _t);
 	while (array_length(_u.stack) > _u.depth) array_delete(_u.stack, 0, 1);
 	_u.redo = [];
+	maker.chart_dirty = true;
+	return true;
+}
+
+/// @description 丢弃当前打开的事务，并把它已经做过的改动撤回。空事务直接丢掉。
+///              脚本批次执行出错时用，用户手动撤销不经过这里。
+/// @returns {bool} 是否真的回滚了东西
+function undo_rollback() {
+	var _u = global.undo;
+	if (!is_struct(_u) || !is_struct(_u.txn)) return false;
+	var _t = _u.txn;
+	_u.txn = undefined;
+	if (!undo_txn_changed(_t)) return false;
+	undo_apply(_t, false);
 	maker.chart_dirty = true;
 	return true;
 }
@@ -269,20 +284,29 @@ function undo_txn_timing(_t) {
 ///              （与 maker/Step_0 里 bpm_dirty / sc_dirty 的两段等价，只是立即执行，
 ///              不依赖事件顺序，撤销当帧就能看到正确位置）
 function undo_refresh(_t) {
-	if (undo_txn_timing(_t))
+	chart_refresh(undo_txn_timing(_t));
+}
+
+/// @description 重算派生数据（撤销/重做、脚本批量执行完共用这一份）
+/// @param _timing 是否重算时间映射相关缓存（BPM / SC / OFFSET / BEAT / ichi 变了才需要）
+function chart_refresh(_timing) {
+	with (maker)
 	{
-		beat_to_realtime();
-		scr_get_scr();
-		note_refresh_cache(note_list);
-		if (variable_struct_names_count(note_dms_bins) > 0) note_dms_bins_build(note_dms_bins, note_list);
-		bpm_dirty = false;
-		sc_dirty = false;
+		if (_timing)
+		{
+			beat_to_realtime();
+			scr_get_scr();
+			note_refresh_cache(note_list);
+			if (variable_struct_names_count(note_dms_bins) > 0) note_dms_bins_build(note_dms_bins, note_list);
+			bpm_dirty = false;
+			sc_dirty = false;
+		}
+		note_bins_build(note_bins, note_list);
+		note_link_parents(note_list);
+		drag_note = undefined;
+		drag_origin = undefined;
+		alarm[2] = 1;
 	}
-	note_bins_build(note_bins, note_list);
-	note_link_parents(note_list);
-	drag_note = undefined;
-	drag_origin = undefined;
-	alarm[2] = 1;
 }
 
 function undo_op_backward(_t, _i) {

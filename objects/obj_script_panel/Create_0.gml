@@ -333,7 +333,7 @@ scan = function() {
 	var _names = [];
 	var _name = file_find_first(_dir+"*.lua", fa_none);
 	while (_name != "") {
-		array_push(_names, _name);
+		if (_name != "define.lua") array_push(_names, _name);
 		_name = file_find_next();
 	}
 	file_find_close();

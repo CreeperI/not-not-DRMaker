@@ -179,6 +179,10 @@ unload = function(_script) {
 
 //api init
 event_user(0);
+event_user(1);
+event_user(2);
+event_user(3);
+lua_op_build_handlers();
 
 lua_api_build = function() {
 	if (!is_struct(lua_state)) return false;
@@ -223,6 +227,8 @@ lua_install = function() {
 	lua_state = _state;
 	_state.set("__gml_action", method(self, lua_emit_action));
 	_state.set("__gml_param", method(self, lua_emit_param));
+	_state.set("__gml_ops", method(self, lua_op_recv));
+	_state.set("__gml_query", method(self, lua_op_query));
 	var _runtime_source = lua_read_runtime();
 	if (_runtime_source == "") {
 		lua_push_log("lua runtime file missing: " + lua_runtime_path, true);

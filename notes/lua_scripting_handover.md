@@ -299,7 +299,7 @@ end)
 仍没做：
 
 1. **参数落盘**：**不做**（已确认参数不需要跨运行保留）。`lua_saved` 只活在本次运行内，重启回到脚本声明的 `default`；`lua_saved_text()` 保留原职 —— `compile()` 时把存档序列化后作为第三个参数喂给 `__load`。
-2. **编辑事务**：项目目前**没有 undo/redo 系统**，等有了再把一次 `run` 包成一个事务。
+2. **脚本改谱**：已做，见 `notes/lua_api.md`。`api.note/bpm/sc/chart/batch/q` 走"Lua 排队 → `__gml_ops` 一次批量执行"，撤回粒度是每个操作一条，`api.batch.begin/commit` 可合并。
 3. **自动热重载**：监听源文件变化后自动重新 `compile`；目前靠面板的 Refresh 手动触发。
 
 ## 8. 踩过的坑

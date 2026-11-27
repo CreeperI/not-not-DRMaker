@@ -43,7 +43,7 @@ api.register("shift", "Shift range", "Move every note in a bar range sideways, o
 	for i = 1, #list do
 		local n = list[i]
 		if n.pos + cfg.dx >= 0 and n.pos + cfg.dx + n.width <= 16 then
-			api.note.set(n.nid, nil, n.pos + cfg.dx)
+			api.note.set(n.nid, "pos", n.pos + cfg.dx)
 			moved = moved + 1
 		end
 	end

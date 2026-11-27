@@ -33,36 +33,39 @@ lua_api_note_add = function(_ichi, _pos, _width, _kind, _up, _oya, _dndir) {
 	return _nid;
 };
 
-lua_api_note_set = function(_nid, _ichi, _pos, _width, _kind, _up, _oya, _dndir) {
+lua_api_note_set = function(_nid, _key, _val) {
 	var _check = lua_api_check_edit();
 	if (_check != "") return _check;
 	if (!lua_api_isnum(_nid)) return lua_api_err("EARG", "nid must be a number");
 	var _n = lua_op_find(_nid);
 	if (!is_struct(_n)) return lua_api_err("ENID", "note " + string(_nid) + " does not exist");
-	if (!is_undefined(_ichi) && !lua_api_isnum(_ichi)) return lua_api_err("EARG", "ichi must be a number");
-	if (!is_undefined(_pos) && !lua_api_isnum(_pos)) return lua_api_err("EARG", "pos must be a number");
-	if (!is_undefined(_width) && (!lua_api_isnum(_width) || _width < 0)) return lua_api_err("EARG", "width must be a non-negative number");
-	if (!is_undefined(_kind) && !lua_api_kind_ok(_kind)) return lua_api_err("EKIND", "kind must be an integer in 1.." + string(lua_api_kind_max()));
-	if (!is_undefined(_oya) && (!lua_api_isnum(_oya) || _oya < 0)) return lua_api_err("EARG", "oya must be a note id (0 = no parent)");
-	if (!is_undefined(_up) && !is_string(_up)) _up = string(_up);
-	if (!is_undefined(_dndir) && !is_string(_dndir)) _dndir = string(_dndir);
-	if (is_undefined(_ichi) && is_undefined(_pos) && is_undefined(_width) && is_undefined(_kind)
-		&& is_undefined(_up) && is_undefined(_oya) && is_undefined(_dndir)) {
-		return lua_api_err("EARG", "no field to change");
+	if (!is_string(_key)) return lua_api_err("EARG", "key must be a string, for example \"pos\"");
+	if (_key != "ichi" && _key != "pos" && _key != "width" && _key != "kind" && _key != "up" && _key != "oya" && _key != "dndir") {
+		return lua_api_err("EKEY", "unknown note field \"" + string(_key) + "\"; expected ichi, pos, width, kind, up, oya or dndir");
+	}
+	if (is_undefined(_val)) return lua_api_err("EARG", _key + ": value is required");
+	if (_key == "up" || _key == "dndir") {
+		if (!is_string(_val) && !lua_api_isnum(_val)) return lua_api_err("EARG", _key + " must be a string");
+		_val = string(_val);
+	} else {
+		if (!lua_api_isnum(_val)) return lua_api_err("EARG", _key + " must be a number");
+		if (_key == "width" && _val < 0) return lua_api_err("EARG", "width must be a non-negative number");
+		if (_key == "oya" && _val < 0) return lua_api_err("EARG", "oya must be a note id (0 = no parent)");
+		if (_key == "kind" && !lua_api_kind_ok(_val)) return lua_api_err("EKIND", "kind must be an integer in 1.." + string(lua_api_kind_max()));
 	}
 
-	var _timing = (!is_undefined(_ichi) && _n.ichi != _ichi);
+	var _timing = (_key == "ichi" && _n.ichi != _val);
 	lua_op_begin_step();
 	undo_touch(_n);
-	if (!is_undefined(_ichi)) _n.ichi = _ichi;
-	if (!is_undefined(_pos)) _n.pos = _pos;
-	if (!is_undefined(_width)) _n.width = _width;
-	if (!is_undefined(_kind)) _n.kind = _kind;
-	if (!is_undefined(_oya)) _n.oya = _oya;
-	if (!is_undefined(_dndir)) _n.dndir = _dndir;
-	if (!is_undefined(_up)) {
-		_n.up = _up;
-		_n.up_arr = nsc_parser(_up);
+	if (_key == "ichi") _n.ichi = _val;
+	else if (_key == "pos") _n.pos = _val;
+	else if (_key == "width") _n.width = _val;
+	else if (_key == "kind") _n.kind = _val;
+	else if (_key == "oya") _n.oya = _val;
+	else if (_key == "dndir") _n.dndir = _val;
+	else if (_key == "up") {
+		_n.up = _val;
+		_n.up_arr = nsc_parser(_val);
 	}
 	lua_op_end_step();
 	lua_op_touch(_timing ? 3 : 1);

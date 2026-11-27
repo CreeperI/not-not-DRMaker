@@ -114,7 +114,7 @@ api.register("x", "标签", "说明", 参数表, run)
 
 ```lua
 local id = api.note.add(ichi, pos, width, kind, up, oya, dndir)   -- 返回新音符的 nid
-api.note.set(id, ichi, pos, width, kind, up, oya, dndir)         -- 只改非 nil 的字段
+api.note.set(id, "pos", 6)                                       -- 改一个字段
 api.note.del(id)
 ```
 
@@ -128,7 +128,11 @@ api.note.del(id)
 | 6 | `oya` | 否 | 0 | 父音符 nid，0 表示没有父音符 |
 | 7 | `dndir` | 否 | `""` | 滚动方向，`"L"` / `"R"` / `"H"` / `"P"` |
 
-`note.set` 从第二个参数起与 `note.add` 顺序相同，只改传了非 nil 的字段。只改 `pos` 写作 `api.note.set(id, nil, 6)`；一个字段都不传会报错。
+上表是 `note.add` 的参数。
+
+`note.set(nid, 键, 值)` 一次只改一个字段。`键` 取 `"ichi"` `"pos"` `"width"` `"kind"` `"up"` `"oya"` `"dndir"` 之一，字段名不认识会报错，值按 `note.add` 的规则校验。
+
+一次调用只改一个字段，也就是一条撤回记录。要把多个字段合成一条，用 `api.batch.begin` / `api.batch.commit` 包起来。
 
 - 新建音符的 nid 可能是 0（空谱面里的第一个音符就是 0），判断调用是否成功要用 `id ~= nil`，不要写成 `if id`。
 - `kind = 0` 是墓碑标记，删除请用 `api.note.del`。

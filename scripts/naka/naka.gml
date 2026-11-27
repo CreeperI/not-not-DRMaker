@@ -6,7 +6,7 @@ function naka() {
 	    {
 	        return 1;
 	    }
-	    else if(__view_get( e__VW.XView, 0 )!=0 && keyboard_check(vk_shift) && mouse_x>-400&&mouse_x<(33-current_width)*25)
+	    else if(maker.cur_xport!=0 && keyboard_check(vk_shift) && mouse_x>-400&&mouse_x<(33-current_width)*25)
 	    {
 	        return 1;
 	    }

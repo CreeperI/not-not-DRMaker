@@ -15,7 +15,7 @@ if (!view_updated){
 
 var ichi_exact_display;
 
-__background_set( e__BG.Alpha, 0, cos(degtorad(current_time mod 7200 / 20))*0.25+0.4 );
+layer_background_alpha(BG,cos(degtorad(current_time mod 7200 / 20))*0.25+0.4)
 draw_set_color(specialcolor);
 //draw_pad
 draw_sprite_ext(sprite2,0,0,0,400,900,0,c_white,0.5);
@@ -30,7 +30,7 @@ draw_sprite(sprite3,0,0,750);
 
 
 //draw long
-draw_set_blend_mode(bm_add);
+gpu_set_blendmode(bm_add);
 with(onpu)
 {
     //常驻实例只持有 noteStruct（真音符的引用），不再有 kind/ichi/pos/width 这些副本字段
@@ -86,7 +86,7 @@ with(onpu)
         }
     }
 }
-draw_set_blend_mode(bm_normal);
+gpu_set_blendmode(bm_normal);
 
 
 //draw wari
@@ -287,7 +287,7 @@ draw_text_shadow(1550,850,t);
 draw_set_valign(fa_top);
 draw_set_halign(fa_left);
 
-draw_set_blend_mode(bm_normal);
+gpu_set_blendmode(bm_normal);
 
 
 /* */
@@ -359,7 +359,7 @@ if(!SCMODE)
                 break;
         }
         ssLineY=750-(600*viewy/current_wari)*i+frac(current_sss)*600*viewy;
-        distanceToJudge=" (d: "+numFormatter((750-ssLineY)/(600*viewy),4)+")"
+        distanceToJudge=" (d: "+string_format((750-ssLineY)/(600*viewy),0,4)+")"
         draw_line(0,ssLineY,400,ssLineY);
         if ( exactFracInt!=0 ){
             draw_text_shadow(420,ssLineY,"."+string(ceil(frac(i/current_wari)*10000))+distanceToJudge);

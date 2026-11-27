@@ -57,7 +57,7 @@ Temporary Items
 # GameMaker temporary files
 *.resource_order
 *.old
-
+/notes
 # GMRT build directory
 Build
 

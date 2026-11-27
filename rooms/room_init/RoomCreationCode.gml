@@ -36,9 +36,8 @@ draw_set_font(fnt_ori);
 //字体：用 GMS2 原生 font_add 取代已停更的 FoxWriting（fw_*）GM8 DLL 扩展。
 //原代码为：fw_add_font_from_file("font.ttf",10,0,0,0) / (…,10,0,0,0) / (…,48,1,1,0)
 //字号、字体名与字模范围都在 scripts/font_setup/font_setup.gml 顶部配置。
-global.FONT   = fnt_ori;
-global.FONT_M = fnt_ori;  //原代码里 FONT 与 FONT_M 参数完全相同，共用一个字体即可
-global.FONT_L = fnt_ori;
+global.FONT   = fnt_noto;
+global.FONT_M = global.FONT;  //原代码里 FONT 与 FONT_M 参数完全相同，共用一个字体即可
 
 ini_open(global.QUICK_START_PATH);
 global.HARDSAVE=ini_read_real("HARDSAVE","HARDSAVE",0);

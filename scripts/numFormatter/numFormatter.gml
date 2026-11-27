@@ -1,11 +1,9 @@
-function numFormatter(argument0, argument1) {
+function numFormatter(num, pos) {
 	//numFormatter(num,pos)->string
-	var num,pos,out;
-	out=""
-	num = argument0;
-	pos=argument1;
-	out+=string(floor(num))+"."
-	out+=string(round(frac(num)*power(10,pos)))
+	var out="";
+	var int=(num>0)?floor(num):ceil(num);
+	out+=string(int)+".";
+	out+=string(round(frac(num)*power(10,pos)));
 	return out;
 }
 

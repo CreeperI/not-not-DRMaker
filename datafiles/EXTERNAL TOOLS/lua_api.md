@@ -130,9 +130,9 @@ api.note.del(id)
 
 上表是 `note.add` 的参数。
 
-`note.set(nid, 键, 值)` 一次只改一个字段。`键` 取 `"ichi"` `"pos"` `"width"` `"kind"` `"up"` `"oya"` `"dndir"` 之一，字段名不认识会报错，值按 `note.add` 的规则校验。
+`note.set(nid, 键, 值)` 改一个字段：`键` 取 `"ichi"` `"pos"` `"width"` `"kind"` `"up"` `"oya"` `"dndir"` 之一，值按 `note.add` 的规则校验，字段名不认识会报错。
 
-一次调用只改一个字段，也就是一条撤回记录。要把多个字段合成一条，用 `api.batch.begin` / `api.batch.commit` 包起来。
+每次调用算一条撤回记录；值没变时不会留下记录。要把几个字段合成一条，用 `api.batch.begin` / `api.batch.commit` 包起来。
 
 - 新建音符的 nid 可能是 0（空谱面里的第一个音符就是 0），判断调用是否成功要用 `id ~= nil`，不要写成 `if id`。
 - `kind = 0` 是墓碑标记，删除请用 `api.note.del`。

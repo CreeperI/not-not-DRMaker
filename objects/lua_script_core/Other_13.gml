@@ -292,3 +292,56 @@ lua_api_q_undo = function() {
 	}
 	return { depth: _depth, redo: array_length(_u.redo), label: _label };
 };
+
+//api_ease
+/// @description 缓动名 → 缓动函数。名字取 easings_functions.gml 的函数名去掉 ease 前缀。
+lua_api_ease_table = {
+	linear: easeLinear,
+	inSine: easeInSine,
+	outSine: easeOutSine,
+	inOutSine: easeInOutSine,
+	inQuad: easeInQuad,
+	outQuad: easeOutQuad,
+	inOutQuad: easeInOutQuad,
+	inCubic: easeInCubic,
+	outCubic: easeOutCubic,
+	inOutCubic: easeInOutCubic,
+	inQuart: easeInQuart,
+	outQuart: easeOutQuart,
+	inOutQuart: easeInOutQuart,
+	inQuint: easeInQuint,
+	outQuint: easeOutQuint,
+	inOutQuint: easeInOutQuint,
+	inExpo: easeInExpo,
+	outExpo: easeOutExpo,
+	inOutExpo: easeInOutExpo,
+	inCirc: easeInCirc,
+	outCirc: easeOutCirc,
+	inOutCirc: easeInOutCirc,
+	inBack: easeInBack,
+	outBack: easeOutBack,
+	inOutBack: easeInOutBack,
+	inElastic: easeInElastic,
+	outElastic: easeOutElastic,
+	inOutElastic: easeInOutElastic,
+	inBounce: easeInBounce,
+	outBounce: easeOutBounce,
+	inOutBounce: easeInOutBounce,
+};
+
+/// @description 缓动名清单，换行分隔；Lua 侧把它转成数组给 api.ease_names 用
+lua_api_ease_names = function() {
+	var _names = variable_struct_get_names(lua_api_ease_table);
+	array_sort(_names, true);
+	return string_join_ext("\n", _names);
+};
+
+lua_api_ease = function(_name, _t) {
+	if (!is_string(_name)) return lua_api_err("EARG", "name must be a string");
+	if (!lua_api_isnum(_t)) return lua_api_err("EARG", "t must be a number");
+	if (!variable_struct_exists(lua_api_ease_table, _name)) {
+		return lua_api_err("ENAME", "unknown easing \"" + string(_name) + "\"; api.ease_names lists the valid names");
+	}
+	var _fn = lua_api_ease_table[$ _name];
+	return _fn(_t);
+};

@@ -55,6 +55,14 @@ lua_api_paths_text = function() {
 	return string_join_ext("\n", _list);
 };
 
+/// @description lua_apis 里「值是一段换行分隔文本」的键，Lua 侧会把它们转成数组。
+///              加新的名单时在这里补一项。
+lua_api_list_paths = ["ease_names"];
+
+lua_api_lists_text = function() {
+	return string_join_ext("\n", lua_api_list_paths);
+};
+
 lua_apis = {
 	version: lua_api_version,
 	log: method(self, lua_api_log),
@@ -63,6 +71,8 @@ lua_apis = {
 	mode: method(self, lua_api_mode),
 	strict: method(self, lua_api_strict),
 	rollback: method(self, lua_api_rollback),
+	ease: method(self, lua_api_ease),
+	ease_names: lua_api_ease_names(),
 	notes: {
 		add: method(self, lua_api_note_add),
 		set: method(self, lua_api_note_set),

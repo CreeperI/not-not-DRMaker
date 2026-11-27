@@ -1,7 +1,7 @@
 # 谱面脚本 API
 > 最后修订：2026-11-27
 
-脚本由编辑器调用，不会自己运行。脚本在加载时用 `api.register` 注册动作，用户从面板运行动作，动作通过 `api.notes`、`api.bpm`、`api.sc`、`api.chart` 改谱面，通过 `api.query` 读谱面。
+脚本由编辑器调用，不会自己运行。脚本在加载时用 `api.register` 注册动作，用户从面板运行动作，动作通过 `api.notes`、`api.bpm`、`api.sc`、`api.chart` 改谱面，通过 `api.query` 读谱面，需要曲线插值时用 `api.ease`。
 
 ## 脚本模板
 
@@ -160,6 +160,38 @@ api.register("x", "标签", "说明", 参数表, run)
 
 `api.query.chart()` 的字段：`offset`、`beat`、`bpmn`、`scn`、`notes`、`nextnid`、`cursor`、`lane`、`wari`、`playing`、`oya`。
 
+## 缓动接口
+
+| lua 函数 | 定义 | 备注 |
+|---|---|---|
+| `api.ease(name, t):number` | 按指定缓动曲线求值 | 纯函数：不改谱面、不进撤销栈、不受播放和拖拽限制，脚本顶层也能调用 |
+| `api.ease_names:array` | 缓动名数组 | 字母序；可直接用作 `enum` 参数的 `values` |
+
+`t` 一般取 0～1，实现不做钳制，`back` / `elastic` 系列在区间内本来就会越界。
+
+| 名字 | 名字 | 名字 |
+|---|---|---|
+| `linear` | `inSine` | `outSine` |
+| `inOutSine` | `inQuad` | `outQuad` |
+| `inOutQuad` | `inCubic` | `outCubic` |
+| `inOutCubic` | `inQuart` | `outQuart` |
+| `inOutQuart` | `inQuint` | `outQuint` |
+| `inOutQuint` | `inExpo` | `outExpo` |
+| `inOutExpo` | `inCirc` | `outCirc` |
+| `inOutCirc` | `inBack` | `outBack` |
+| `inOutBack` | `inElastic` | `outElastic` |
+| `inOutElastic` | `inBounce` | `outBounce` |
+| `inOutBounce` | | |
+
+```lua
+-- 参数里做缓动下拉框
+ease = { type = "enum", default = "inOutSine", values = api.ease_names },
+
+-- 按缓动插值：第 i 个音符落在 0～16 轨道之间
+local k = api.ease(cfg.ease, i / (n - 1))
+local lane = 16 * k
+```
+
 ## 操作接口
 
 > 使用 `api.notes`、`api.bpm`、`api.sc`、`api.chart` 访问
@@ -263,4 +295,4 @@ api.register("fill", "填空拍", "在指定小节区间内按拍放 Tap", {
 end)
 ```
 
-`datafiles/EXTERNAL TOOLS/scripts/chart_tools.lua` 里有 fill（批量）、info（查询）、shift（逐个修改）、jump（移动光标）四个可运行的例子。
+把上面的模板存成 `EXTERNAL TOOLS/scripts/` 下的 `.lua` 文件，在 F2 面板点 Refresh 就能看到。

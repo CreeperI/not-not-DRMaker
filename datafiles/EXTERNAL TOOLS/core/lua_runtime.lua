@@ -289,26 +289,45 @@ local function _wrap_api(path, fn)
 	end
 end
 
-local function _api_path(name)
-	local node = __api
-	local src = __api_source
+-- 沿路径下钻到父表，返回 (父表, 末段键名, GML 侧的值)
+local function _api_walk(name)
 	local parts = {}
 	for part in string.gmatch(name, "[^%.]+") do parts[#parts + 1] = part end
-	for i = 1, #parts do
+	if #parts == 0 then return nil end
+	local node = __api
+	local src = __api_source
+	for i = 1, #parts - 1 do
 		local key = parts[i]
 		local gml = nil
 		if src ~= nil then gml = src[key] end
-		if i == #parts then
-			if gml ~= nil then node[key] = _wrap_api(name, gml) end
-			return
-		end
 		if type(node[key]) ~= "table" then node[key] = {} end
 		node = node[key]
 		src = gml
 	end
+	local key = parts[#parts]
+	local gml = nil
+	if src ~= nil then gml = src[key] end
+	return node, key, gml
 end
 
-function __api_mount(source, names)
+local function _api_path(name)
+	local node, key, gml = _api_walk(name)
+	if node == nil then return end
+	if gml ~= nil then node[key] = _wrap_api(name, gml) end
+end
+
+-- 名单类：GML 侧给一段换行分隔的文本，这里转成 Lua 数组
+local function _api_list(name)
+	local node, key, gml = _api_walk(name)
+	if node == nil then return end
+	local list = {}
+	if type(gml) == "string" then
+		for item in string.gmatch(gml, "[^\r\n]+") do list[#list + 1] = item end
+	end
+	node[key] = list
+end
+
+function __api_mount(source, names, lists)
 	__api_source = source
 	__api_fill_base()
 	__api.register = __register
@@ -320,6 +339,9 @@ function __api_mount(source, names)
 	})
 	for name in string.gmatch(names or "", "[^\r\n]+") do
 		_api_path(name)
+	end
+	for name in string.gmatch(lists or "", "[^\r\n]+") do
+		_api_list(name)
 	end
 	return 1
 end

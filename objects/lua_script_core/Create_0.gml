@@ -190,7 +190,7 @@ event_user(0);
 lua_api_build = function() {
 	if (!is_struct(lua_state)) return false;
 	if (!is_struct(lua_apis)) return false;
-	return lua_state.call("__api_mount", lua_apis, lua_api_paths_text()) == 1;
+	return lua_state.call("__api_mount", lua_apis, lua_api_paths_text(), lua_api_lists_text()) == 1;
 };
 
 api_set = function(_name, _value) {

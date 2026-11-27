@@ -264,14 +264,3 @@ end)
 ```
 
 `datafiles/EXTERNAL TOOLS/scripts/chart_tools.lua` 里有 fill（批量）、info（查询）、shift（逐个修改）、jump（移动光标）四个可运行的例子。
-
-## 附录：扩展 API
-
-API 本体在 GML 侧，Lua 侧只做转发和错误包装。新增一个操作需要两步：
-
-1. 在 `objects/lua_script_core/Other_10.gml` 的 `lua_apis` 里加表项，例如 `chart: { trim = method(self, lua_api_chart_trim) }`。
-2. 在 `Other_12.gml`（音符）或 `Other_13.gml`（其余）里实现方法。
-
-方法按固定顺序写：先 `lua_api_check_edit()`（只读操作写 `lua_api_check()`）判断会话、播放与拖拽状态，再校验参数；然后 `lua_op_begin_step()`、改数据、`lua_op_end_step()`；最后用 `lua_op_touch(1|2|4)` 声明改动范围（1 = 音符，2 = 时间映射，4 = BPM/SC 表）。成功返回 `true` 或真实值，失败返回 `lua_api_err("错误码", "原因")`。
-
-派生数据（音符桶、`ms` / `dms`、表排序）在运行结束时统一重算，方法内不要自己算。方法路径由 `lua_api_paths()` 自动枚举，Lua 侧不需要登记。

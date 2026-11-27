@@ -361,6 +361,7 @@ lua_op_recv = function(_script, _action, _payload, _final) {
 		lua_op_step_fail();
 		lua_op_resolve_pending();
 		lua_op_refresh();
+		if (lua_op_code == "") lua_op_fail("EOP", "operation " + string(_name) + " failed");
 		return lua_op_result(lua_op_code, _index, _ln, lua_op_msg);
 	}
 	if (_finalize) lua_op_finish_run();

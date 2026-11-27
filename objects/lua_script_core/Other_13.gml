@@ -144,6 +144,7 @@ lua_op_q_notes = function(_args) {
 	for (var _j = 0; _j < array_length(_hits); _j += 1) {
 		array_push(_rows, lua_op_row(_hits[_j], _at[_j]));
 	}
+	if (array_length(_rows) == 0) return "";
 	return string_join_ext("\n", _rows);
 };
 
@@ -169,6 +170,7 @@ lua_op_q_table = function(_which) {
 	for (var _j = 0; _j < array_length(_times); _j += 1) {
 		array_push(_rows, string(_j) + "\t" + string(_times[_j]) + "\t" + string(_vals[_j]));
 	}
+	if (array_length(_rows) == 0) return "";
 	return string_join_ext("\n", _rows);
 };
 

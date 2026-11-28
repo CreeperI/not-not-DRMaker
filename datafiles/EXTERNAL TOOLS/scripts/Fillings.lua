@@ -40,7 +40,7 @@ local function note_by_edges(div, i, cfg, b0, b1, l0, l1, r0, r1, kind, oya)
     local t = i / div
     local l = lerp(l0, l1, api.ease(cfg.leftEasing, t))
     local r = lerp(r0, r1, api.ease(cfg.rightEasing, t))
-    return api.notes.add(lerp(b0, b1, t), l, math.max(0, r - l), kind, "1", oya or 0)
+    return api.notes.add(lerp(b0, b1, t), math.min(l, r), math.abs(r - l), kind, "1", oya or 0)
 end
 
 local function note_by_nid(nid, role)

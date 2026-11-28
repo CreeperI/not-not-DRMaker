@@ -1,6 +1,10 @@
 var _ctrl = keyboard_check(vk_control);
 
 if (keyboard_check_pressed(vk_escape)) {
+	if (open_enum >= 0) {
+		open_enum = -1;
+		exit;
+	}
 	close();
 	exit;
 }
@@ -21,8 +25,26 @@ if (focus >= 0 && focus < array_length(fields)) {
 
 var _press = !mouse_guard && mouse_check_button_pressed(mb_left);
 var _held = mouse_check_button(mb_left);
+var _was_enum = open_enum;
 
 if (_press) {
+	if (_was_enum >= 0) {
+		var _box = enum_box();
+		if (!is_undefined(_box)) {
+			for (var _ri = 0; _ri < _box.rows; _ri++) {
+				var _vi = _box.first+_ri;
+				if (_vi >= _box.count) break;
+				var _iy = _box.y+2+_ri*_box.row;
+				if (point_in_rectangle(mouse_x, mouse_y, _box.x, _iy, _box.x+_box.w, _iy+_box.row)) {
+					fields[_was_enum].sel = _vi;
+					open_enum = -1;
+					exit;
+				}
+			}
+		}
+		open_enum = -1;
+	}
+
 	if (rect_hit(btn_run)) {
 		do_run();
 		exit;
@@ -34,20 +56,6 @@ if (_press) {
 	if (rect_hit(btn_close)) {
 		close();
 		exit;
-	}
-
-	if (open_enum >= 0 && open_enum < array_length(fields)) {
-		var _ef = fields[open_enum];
-		var _edy = field_y(open_enum)+44;
-		for (var _vi = 0; _vi < array_length(_ef.values); _vi++) {
-			var _iy = _edy+_vi*24;
-			if (point_in_rectangle(mouse_x, mouse_y, ctrl_x, _iy, ctrl_x+300, _iy+22)) {
-				_ef.sel = _vi;
-				open_enum = -1;
-				exit;
-			}
-		}
-		open_enum = -1;
 	}
 
 	for (var _ai = 0; _ai < array_length(action_rects); _ai++) {
@@ -98,7 +106,14 @@ if (_press) {
 				break;
 			case "enum":
 				if (point_in_rectangle(mouse_x, mouse_y, ctrl_x, _fy+12, ctrl_x+340, _fy+44)) {
-					open_enum = _fi;
+					open_enum = (_was_enum == _fi) ? -1 : _fi;
+					enum_first = 0;
+					if (open_enum == _fi) {
+						var _ob = enum_box();
+						if (!is_undefined(_ob)) {
+							enum_first = clamp(_fd.sel-floor(_ob.rows*0.5), 0, max(0, _ob.count-_ob.rows));
+						}
+					}
 					focus = -1;
 					exit;
 				}
@@ -118,12 +133,19 @@ var _wheel = 0;
 if (mouse_wheel_up()) _wheel = -1;
 else if (mouse_wheel_down()) _wheel = 1;
 if (_wheel != 0) {
-	if (point_in_rectangle(mouse_x, mouse_y, list_x, list_y, list_x+list_w, list_y+list_h)) {
+	var _wb = enum_box();
+	if (!is_undefined(_wb)) {
+		if (point_in_rectangle(mouse_x, mouse_y, _wb.x, _wb.y, _wb.x+_wb.w, _wb.y+_wb.h)) {
+			enum_first = clamp(enum_first+_wheel, 0, max(0, _wb.count-_wb.rows));
+		}
+	} else if (point_in_rectangle(mouse_x, mouse_y, list_x, list_y, list_x+list_w, list_y+list_h)) {
 		list_scroll += _wheel*2;
 	} else if (point_in_rectangle(mouse_x, mouse_y, main_x, param_y, main_x+main_w, param_y+param_h)) {
 		param_scroll += _wheel;
 	}
 }
+
+if (open_enum >= 0 && is_undefined(enum_box())) open_enum = -1;
 
 list_scroll = clamp(list_scroll, 0, max(0, array_length(scripts)-floor(list_h/row_h)));
 param_scroll = clamp(param_scroll, 0, max(0, array_length(fields)-visible_rows));

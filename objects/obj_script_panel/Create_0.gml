@@ -48,6 +48,7 @@ param_scroll = 0;
 focus = -1;
 dragging = -1;
 open_enum = -1;
+enum_first = 0;
 mouse_guard = mouse_check_button(mb_left);
 keyboard_string = "";
 
@@ -119,6 +120,30 @@ field_number = function(_f) {
 
 field_y = function(_i) {
 	return param_y+(_i-param_scroll)*param_row_h;
+}
+
+enum_box = function() {
+	if (open_enum < 0 || open_enum >= array_length(fields)) return undefined;
+	var _f = fields[open_enum];
+	var _n = array_length(_f.values);
+	if (_n == 0) return undefined;
+	var _anchor = field_y(open_enum);
+	if (_anchor+12 > param_y+param_h || _anchor+44 < param_y) return undefined;
+	var _row = 24;
+	var _top = panel_y+38;
+	var _bottom = panel_y+panel_h-10;
+	var _h = min(_n*_row+4, 320);
+	var _y = _anchor+44;
+	if (_y+_h > _bottom) {
+		var _above = (_anchor+12)-_top;
+		if (_above > _bottom-_y) _y = (_anchor+12)-min(_h, _above);
+		else _y = _bottom-_h;
+	}
+	_y = max(_y, _top);
+	var _rows = floor((min(_h, _bottom-_y)-4)/_row);
+	if (_rows < 1) return undefined;
+	enum_first = clamp(enum_first, 0, max(0, _n-_rows));
+	return {x:ctrl_x, y:_y, w:300, h:_rows*_row+4, row:_row, rows:_rows, first:enum_first, count:_n};
 }
 
 rect_hit = function(_r) {
@@ -281,6 +306,7 @@ select_action = function(_j) {
 	fields = [];
 	focus = -1;
 	open_enum = -1;
+	enum_first = 0;
 	dragging = -1;
 	param_scroll = 0;
 	var _p = core.params(_s.id, _s.actions[_j].aid);
@@ -296,6 +322,7 @@ select_script = function(_i) {
 	action_rects = [];
 	focus = -1;
 	open_enum = -1;
+	enum_first = 0;
 	dragging = -1;
 	param_scroll = 0;
 	if (_i < 0 || _i >= array_length(scripts)) return;
@@ -321,6 +348,7 @@ scan = function() {
 	action_rects = [];
 	focus = -1;
 	open_enum = -1;
+	enum_first = 0;
 	dragging = -1;
 	list_scroll = 0;
 	param_scroll = 0;

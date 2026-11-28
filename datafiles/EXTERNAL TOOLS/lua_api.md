@@ -100,7 +100,23 @@ api.register("x", "标签", "说明", 参数表, run)
 
 ### 参数定义（params）
 
-每个参数写成 `键 = { type = ..., default = ..., label = ... }`。面板按 `type` 生成控件。
+参数表有两种写法，按控件生成顺序不同：
+
+```lua
+-- 映射：顺序按 key 的字母序
+api.register("fill", "填空拍", "说明", {
+	density = { type = "int", default = 4, label = "每拍个数" },
+	mode    = { type = "enum", values = { "sine", "square" }, default = "sine" },
+}, run)
+
+-- 数组：顺序按书写顺序，每个元素用 key 指定参数名
+api.register("fill", "填空拍", "说明", {
+	{ key = "mode",    type = "enum", values = { "sine", "square" }, default = "sine" },
+	{ key = "density", type = "int", default = 4, label = "每拍个数" },
+}, run)
+```
+
+Lua 的键值表不保存书写顺序，所以想固定面板里的排列就用数组写法；映射写法按字母序排。
 
 可用的字段：`type`（默认 `any`）、`default`、`label`（控件显示名，省略时用键名）、`min` / `max`、`step`、`values`。
 
@@ -114,7 +130,7 @@ api.register("x", "标签", "说明", 参数表, run)
 | `string` / `any` | 文本框 | 其它值按 `tostring` 处理 |
 
 - 面板上没有设置过某个参数时使用它的 `default`。
-- 参数的排列顺序由 `键` 的字母序决定，与参数表里的书写顺序无关。
+- 数组写法里漏写 `key`、同一个参数名重复，都在编译阶段报错。
 - 面板里改完参数点 `Run`，会先重新编译脚本再执行，所以 `cfg` 拿到的是新值。
 - `enum` 缺 `values`、`range` 缺 `min` / `max` 或 `step <= 0`、`type` 拼错，都在编译阶段报错，面板会把脚本标红。
 

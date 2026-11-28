@@ -191,26 +191,33 @@ for (var _bi = 0; _bi < array_length(_btns); _bi++) {
 	draw_text(_r.x+_r.w*0.5, _r.y+_r.h*0.5, _btns[_bi][1]);
 }
 
-if (open_enum >= 0 && open_enum < array_length(fields)) {
+var _eb = enum_box();
+if (!is_undefined(_eb)) {
 	var _ef = fields[open_enum];
-	var _efy = field_y(open_enum);
-	if (_efy+param_row_h > param_y && _efy < param_y+param_h) {
-		var _dy = _efy+44;
-		var _n = array_length(_ef.values);
-		draw_set_color($0b0b0b);
-		draw_rectangle(ctrl_x, _dy, ctrl_x+300, _dy+_n*24+4, false);
-		draw_set_color($555555);
-		draw_rectangle(ctrl_x, _dy, ctrl_x+300, _dy+_n*24+4, true);
-		draw_set_halign(fa_left);
-		draw_set_valign(fa_middle);
-		for (var _vi = 0; _vi < _n; _vi++) {
-			var _viy = _dy+_vi*24;
-			draw_set_color(point_in_rectangle(mouse_x, mouse_y, ctrl_x, _viy, ctrl_x+300, _viy+24)
-				? $3a3a3a : ((_vi == _ef.sel) ? $242424 : $0b0b0b));
-			draw_rectangle(ctrl_x+1, _viy+1, ctrl_x+299, _viy+23, false);
-			draw_set_color(c_white);
-			draw_text(ctrl_x+10, _viy+12, _ef.values[_vi]);
-		}
+	draw_set_color($0b0b0b);
+	draw_rectangle(_eb.x, _eb.y, _eb.x+_eb.w, _eb.y+_eb.h, false);
+	draw_set_color($555555);
+	draw_rectangle(_eb.x, _eb.y, _eb.x+_eb.w, _eb.y+_eb.h, true);
+	draw_set_halign(fa_left);
+	draw_set_valign(fa_middle);
+	for (var _ri = 0; _ri < _eb.rows; _ri++) {
+		var _vi = _eb.first+_ri;
+		if (_vi >= _eb.count) break;
+		var _viy = _eb.y+2+_ri*_eb.row;
+		var _vhot = point_in_rectangle(mouse_x, mouse_y, _eb.x, _viy, _eb.x+_eb.w, _viy+_eb.row);
+		draw_set_color(_vhot ? $3a3a3a : ((_vi == _ef.sel) ? $242424 : $0b0b0b));
+		draw_rectangle(_eb.x+1, _viy+1, _eb.x+_eb.w-1, _viy+_eb.row-1, false);
+		draw_set_color((_vi == _ef.sel) ? $FF9922 : c_white);
+		draw_text(_eb.x+10, _viy+_eb.row*0.5, fit_text(_ef.values[_vi], _eb.w-24));
+	}
+	if (_eb.count > _eb.rows) {
+		var _track = _eb.h-6;
+		var _bar = max(16, _track*_eb.rows/_eb.count);
+		var _btop = _eb.y+3+(_track-_bar)*_eb.first/max(1, _eb.count-_eb.rows);
+		draw_set_color($3a3a3a);
+		draw_rectangle(_eb.x+_eb.w-5, _eb.y+3, _eb.x+_eb.w-2, _eb.y+_eb.h-3, false);
+		draw_set_color($888888);
+		draw_rectangle(_eb.x+_eb.w-5, _btop, _eb.x+_eb.w-2, _btop+_bar, false);
 	}
 }
 

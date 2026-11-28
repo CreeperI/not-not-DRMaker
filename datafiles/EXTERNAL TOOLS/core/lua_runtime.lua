@@ -58,6 +58,52 @@ local function _number_or(value, fallback)
 	return n
 end
 
+local function _check_param(key, d)
+	if type(d) ~= "table" then error("api.register param definition must be a table: " .. _s(key), 2) end
+	local t = d.type or "any"
+	if t ~= "int" and t ~= "number" and t ~= "range" and t ~= "bool" and t ~= "string" and t ~= "enum" and t ~= "any" then
+		error("api.register unknown param type: " .. _s(t), 2)
+	end
+	if t == "enum" and (type(d.values) ~= "table" or #d.values == 0) then
+		error("api.register enum param needs a values array: " .. _s(key), 2)
+	end
+	if t == "range" then
+		if tonumber(d.min) == nil or tonumber(d.max) == nil then
+			error("api.register range param needs numeric min and max: " .. _s(key), 2)
+		end
+		if d.step ~= nil and (tonumber(d.step) == nil or tonumber(d.step) <= 0) then
+			error("api.register range param needs a positive step: " .. _s(key), 2)
+		end
+	end
+end
+
+local function _param_keys(schema)
+	local keys = {}
+	if #schema > 0 and type(schema[1]) == "table" and (schema[1].key ~= nil or schema[1].name ~= nil) then
+		for i = 1, #schema do
+			local d = schema[i]
+			local key = d.key or d.name
+			if type(key) ~= "string" or key == "" then
+				error("api.register array params need a key field (entry #" .. i .. ")", 2)
+			end
+			if schema[key] ~= nil then error("api.register duplicate param key: " .. key, 2) end
+			_check_param(key, d)
+			schema[key] = d
+			keys[#keys + 1] = key
+		end
+		for i = #schema, 1, -1 do
+			if type(schema[i]) == "table" then schema[i] = nil end
+		end
+	else
+		for key, d in pairs(schema) do
+			_check_param(key, d)
+			keys[#keys + 1] = key
+		end
+		table.sort(keys)
+	end
+	return keys
+end
+
 local function _resolve(schema, raw)
 	local cfg = {}
 	raw = raw or {}
@@ -157,27 +203,7 @@ function __register(id, label, desc, params, func_run)
 	if p.bucket[id] ~= nil then error("api.register duplicate action id: " .. id, 2) end
 
 	local schema = params or {}
-	local keys = {}
-	for key, d in pairs(schema) do
-		if type(d) ~= "table" then error("api.register param definition must be a table: " .. _s(key), 2) end
-		local t = d.type or "any"
-		if t ~= "int" and t ~= "number" and t ~= "range" and t ~= "bool" and t ~= "string" and t ~= "enum" and t ~= "any" then
-			error("api.register unknown param type: " .. _s(t), 2)
-		end
-		if t == "enum" and (type(d.values) ~= "table" or #d.values == 0) then
-			error("api.register enum param needs a values array: " .. _s(key), 2)
-		end
-		if t == "range" then
-			if tonumber(d.min) == nil or tonumber(d.max) == nil then
-				error("api.register range param needs numeric min and max: " .. _s(key), 2)
-			end
-			if d.step ~= nil and (tonumber(d.step) == nil or tonumber(d.step) <= 0) then
-				error("api.register range param needs a positive step: " .. _s(key), 2)
-			end
-		end
-		keys[#keys + 1] = key
-	end
-	table.sort(keys)
+	local keys = _param_keys(schema)
 
 	local cfg = _resolve(schema, p.saved[id])
 	p.bucket[id] = {

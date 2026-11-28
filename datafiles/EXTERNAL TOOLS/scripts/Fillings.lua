@@ -21,13 +21,6 @@ local function lerp(a, b, t)
     return a + (b - a) * t
 end
 
-local function anchor_coord(x, width, anchor)
-    if anchor == "中心" then
-        return x + width / 2
-    end
-    return x
-end
-
 local function left_edge(x, width, anchor)
     if anchor == "中心" then
         return x - width / 2
@@ -41,6 +34,13 @@ local function note_at(div, i, cfg, b0, b1, p0, p1, w0, w1, kind, oya)
     local p = lerp(p0, p1, e)
     local w = lerp(w0, w1, e)
     return api.notes.add(lerp(b0, b1, t), left_edge(p, w, cfg.anchor), w, kind, "1", oya or 0)
+end
+
+local function note_by_edges(div, i, cfg, b0, b1, l0, l1, r0, r1, kind, oya)
+    local t = i / div
+    local l = lerp(l0, l1, api.ease(cfg.leftEasing, t))
+    local r = lerp(r0, r1, api.ease(cfg.rightEasing, t))
+    return api.notes.add(lerp(b0, b1, t), l, math.max(0, r - l), kind, "1", oya or 0)
 end
 
 local function note_by_nid(nid, role)
@@ -79,12 +79,11 @@ end
 local function fill_note_from_notes(ctx, cfg)
     local head, tail = endpoints(cfg)
     api.batch.start("按头尾填充 note")
-    local hp = anchor_coord(head.pos, head.width, cfg.anchor)
-    local tp = anchor_coord(tail.pos, tail.width, cfg.anchor)
+    local l0, l1 = head.pos, tail.pos
+    local r0, r1 = head.pos + head.width, tail.pos + tail.width
     local count = 0
     for i = 1, cfg.div - 1 do
-        note_at(cfg.div, i, cfg, head.ichi, tail.ichi,
-            hp, tp, head.width, tail.width, cfg.kind)
+        note_by_edges(cfg.div, i, cfg, head.ichi, tail.ichi, l0, l1, r0, r1, cfg.kind)
         count = count + 1
     end
     api.batch.finish()
@@ -130,13 +129,13 @@ local function fill_hold_from_notes(ctx, cfg)
         end
     end
     api.batch.start("按头尾填充长条")
+    local l0, l1 = head.pos, tail.pos
+    local r0, r1 = head.pos + head.width, tail.pos + tail.width
     local prev = head.nid
-    local hp = anchor_coord(head.pos, head.width, cfg.anchor)
-    local tp = anchor_coord(tail.pos, tail.width, cfg.anchor)
     local first_center = nil
     for i = 1, cfg.div - 1 do
-        local nid = note_at(cfg.div, i, cfg, head.ichi, tail.ichi,
-            hp, tp, head.width, tail.width, center_kind, prev)
+        local nid = note_by_edges(cfg.div, i, cfg, head.ichi, tail.ichi,
+            l0, l1, r0, r1, center_kind, prev)
         if first_center == nil then first_center = nid end
         prev = nid
     end
@@ -174,8 +173,8 @@ api.register("note.from_notes",
         { key = "endNID", type = "int", default = 0, min = 0, max = 9999999, label = "尾部 nid" },
         { key = "div", type = "int", default = 8, min = 1, max = 4096, label = "分段数" },
         { key = "kind", type = "int", default = 1, min = 1, max = 27, label = "note 类型" },
-        { key = "easing", type = "enum", values = api.ease_names, default = "linear", label = "缓动" },
-        { key = "anchor", type = "enum", values = ANCHORS, default = "左边缘", label = "横坐标基准" },
+        { key = "leftEasing", type = "enum", values = api.ease_names, default = "linear", label = "左侧缓动" },
+        { key = "rightEasing", type = "enum", values = api.ease_names, default = "linear", label = "右侧缓动" },
     },
     fill_note_from_notes
 )
@@ -208,8 +207,8 @@ api.register("hold.from_notes",
         { key = "endNID", type = "int", default = 0, min = 0, max = 9999999, label = "尾部 nid" },
         { key = "centerKind", type = "int", default = 0, min = 0, max = 27, label = "中间类型 (0=自动)" },
         { key = "div", type = "int", default = 4, min = 1, max = 4096, label = "分段数" },
-        { key = "easing", type = "enum", values = api.ease_names, default = "linear", label = "缓动" },
-        { key = "anchor", type = "enum", values = ANCHORS, default = "左边缘", label = "横坐标基准" },
+        { key = "leftEasing", type = "enum", values = api.ease_names, default = "linear", label = "左侧缓动" },
+        { key = "rightEasing", type = "enum", values = api.ease_names, default = "linear", label = "右侧缓动" },
     },
     fill_hold_from_notes
 )

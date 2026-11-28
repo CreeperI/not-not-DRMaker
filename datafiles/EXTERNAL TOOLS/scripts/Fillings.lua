@@ -52,17 +52,10 @@ local function endpoints(cfg)
 	return head, tail
 end
 
-local function check_plain_kind(kind)
-	if api.query.is_tail(kind) then
-		api.error("note 填充不能使用长条类型，请改用长条填充")
-	end
-end
-
 local function fill_note_manual(ctx, cfg)
 	if cfg.endBeat <= cfg.startBeat then
 		api.error("结束拍必须大于起始拍")
 	end
-	check_plain_kind(cfg.kind)
 	api.batch.start("填充 note")
 	for i = 0, cfg.div do
 		note_at(cfg.div, i, cfg, cfg.startBeat, cfg.endBeat,
@@ -74,7 +67,6 @@ end
 
 local function fill_note_from_notes(ctx, cfg)
 	local head, tail = endpoints(cfg)
-	check_plain_kind(cfg.kind)
 	api.batch.start("按头尾填充 note")
 	local hp = anchor_coord(head.pos, head.width, cfg.anchor)
 	local tp = anchor_coord(tail.pos, tail.width, cfg.anchor)
@@ -92,28 +84,31 @@ local function fill_hold_manual(ctx, cfg)
 	if cfg.endBeat <= cfg.startBeat then
 		api.error("结束拍必须大于起始拍")
 	end
-	if not api.query.is_tail(cfg.tailKind) then
-		api.error("尾部类型必须是长条类型")
-	end
-	if cfg.div > 1 and not api.query.is_tail(cfg.centerKind) then
-		api.error("中间类型必须是长条类型")
-	end
 	api.batch.start("填充长条")
 	local prev = api.notes.add(cfg.startBeat,
 		left_edge(cfg.spos, cfg.swidth, cfg.anchor), cfg.swidth, cfg.headKind)
+	local first_center = nil
 	for i = 1, cfg.div - 1 do
-		prev = note_at(cfg.div, i, cfg, cfg.startBeat, cfg.endBeat,
+		local nid = note_at(cfg.div, i, cfg, cfg.startBeat, cfg.endBeat,
 			cfg.spos, cfg.epos, cfg.swidth, cfg.ewidth, cfg.centerKind, prev)
+		if first_center == nil then first_center = nid end
+		prev = nid
 	end
-	api.notes.add(cfg.endBeat,
+	local tail_nid = api.notes.add(cfg.endBeat,
 		left_edge(cfg.epos, cfg.ewidth, cfg.anchor), cfg.ewidth, cfg.tailKind, "1", prev)
+	if first_center ~= nil and not api.query.is_tail(first_center) then
+		api.error("中间类型必须是长条类型")
+	end
+	if not api.query.is_tail(tail_nid) then
+		api.error("尾部类型必须是长条类型")
+	end
 	api.batch.finish()
 	return string.format("填充 %d 个中间点", cfg.div - 1)
 end
 
 local function fill_hold_from_notes(ctx, cfg)
 	local head, tail = endpoints(cfg)
-	if not api.query.is_tail(tail.kind) then
+	if not api.query.is_tail(tail.nid) then
 		api.error("尾部 note 不是长条类型")
 	end
 	local center_kind = CENTER_BY_TAIL[tail.kind]

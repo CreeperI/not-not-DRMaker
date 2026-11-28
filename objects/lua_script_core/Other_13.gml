@@ -287,6 +287,15 @@ lua_api_q_sc = function() {
 	return lua_api_q_table(1);
 };
 
+lua_api_q_is_tail = function(nid) {
+	var _check = lua_api_check();
+	if (_check != "") return _check; 
+    if (!lua_api_isnum(nid)) return lua_api_err("EARG", "nid must be a number");
+    var _n = lua_op_find(nid);
+    if (!is_struct(_n)) return lua_api_err("ENID", "note " + string(nid) + " does not exist");
+    return tail(_n.kind);
+};
+
 lua_api_q_undo = function() {
 	var _check = lua_api_check();
 	if (_check != "") return _check;

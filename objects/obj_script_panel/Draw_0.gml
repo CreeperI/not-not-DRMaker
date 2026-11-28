@@ -65,9 +65,11 @@ if (cur_script >= 0 && cur_action >= 0) {
 draw_set_color($141414);
 draw_rectangle(main_x-8, param_y-6, main_x+main_w+8, param_y+param_h+4, false);
 
+gpu_set_scissor(main_x-8, param_y-6, main_w+16, param_h+10);
+
 for (var _fi = 0; _fi < array_length(fields); _fi++) {
 	var _fy = field_y(_fi);
-	if (_fy < param_y || _fy+param_row_h > param_y+param_h) continue;
+	if (_fy+param_row_h <= param_y || _fy >= param_y+param_h) continue;
 	var _fd = fields[_fi];
 	var _mid = _fy+param_row_h*0.5;
 	var _label = _fd.label;
@@ -165,6 +167,8 @@ for (var _fi = 0; _fi < array_length(fields); _fi++) {
 		}
 	}
 }
+
+gpu_set_scissor(0, 0, room_width, room_height);
 
 draw_set_valign(fa_top);
 draw_set_halign(fa_left);

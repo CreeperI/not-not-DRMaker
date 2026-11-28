@@ -236,31 +236,49 @@ layout_actions = function() {
 	draw_set_font(_old);
 }
 
-apply_fields = function() {
+apply_field = function(_f) {
+	if (cur_script < 0 || cur_script >= array_length(scripts)) return;
+	if (cur_action < 0) return;
 	var _s = scripts[cur_script];
+	if (cur_action >= array_length(_s.actions)) return;
 	var _aid = _s.actions[cur_action].aid;
-	for (var _i = 0; _i < array_length(fields); _i++) {
-		var _f = fields[_i];
-		switch (_f.kind) {
-			case "int":
-				core.set_param(_s.id, _aid, _f.key, floor(field_number(_f)));
-				break;
-			case "number":
-				core.set_param(_s.id, _aid, _f.key, field_number(_f));
-				break;
-			case "range":
-				core.set_param(_s.id, _aid, _f.key, _f.num);
-				break;
-			case "bool":
-				core.set_param(_s.id, _aid, _f.key, _f.on);
-				break;
-			case "enum":
-				core.set_param(_s.id, _aid, _f.key, _f.values[_f.sel]);
-				break;
-			default:
-				core.set_param(_s.id, _aid, _f.key, _f.te.get_text());
-		}
+	switch (_f.kind) {
+		case "int":
+			core.set_param(_s.id, _aid, _f.key, floor(field_number(_f)));
+			break;
+		case "number":
+			core.set_param(_s.id, _aid, _f.key, field_number(_f));
+			break;
+		case "range":
+			core.set_param(_s.id, _aid, _f.key, _f.num);
+			break;
+		case "bool":
+			core.set_param(_s.id, _aid, _f.key, _f.on);
+			break;
+		case "enum":
+			core.set_param(_s.id, _aid, _f.key, _f.values[_f.sel]);
+			break;
+		default:
+			core.set_param(_s.id, _aid, _f.key, _f.te.get_text());
 	}
+}
+
+apply_fields = function() {
+	for (var _i = 0; _i < array_length(fields); _i++) apply_field(fields[_i]);
+}
+
+/// @description 输入框失焦：把它的当前值写进参数表
+drop_focus = function() {
+	if (focus >= 0 && focus < array_length(fields)) apply_field(fields[focus]);
+	focus = -1;
+}
+
+/// @description 切换动作 / 脚本 / 刷新 / 关闭之前，先把当前这组参数写下来
+flush_fields = function() {
+	if (cur_script < 0 || cur_script >= array_length(scripts)) return;
+	if (cur_action < 0) return;
+	if (!scripts[cur_script].ok) return;
+	apply_fields();
 }
 
 ctx_build = function() {
@@ -302,6 +320,7 @@ do_run = function() {
 select_action = function(_j) {
 	var _s = scripts[cur_script];
 	if (_j < 0 || _j >= array_length(_s.actions)) return;
+	flush_fields();
 	cur_action = _j;
 	fields = [];
 	focus = -1;
@@ -312,10 +331,11 @@ select_action = function(_j) {
 	var _p = core.params(_s.id, _s.actions[_j].aid);
 	for (var _i = 0; _i < array_length(_p); _i++) array_push(fields, field_make(_p[_i]));
 	layout_actions();
-	set_status(_s.actions[_j].desc, true);
+	set_status("Idle", true);
 }
 
 select_script = function(_i) {
+	flush_fields();
 	cur_script = _i;
 	cur_action = -1;
 	fields = [];
@@ -341,6 +361,7 @@ select_script = function(_i) {
 scan = function() {
 	var _keep = "";
 	if (cur_script >= 0 && cur_script < array_length(scripts)) _keep = scripts[cur_script].id;
+	flush_fields();
 	scripts = [];
 	cur_script = -1;
 	cur_action = -1;
@@ -352,7 +373,6 @@ scan = function() {
 	dragging = -1;
 	list_scroll = 0;
 	param_scroll = 0;
-
 	var _dir = global.EXTERNAL_TOOLS_PATH+"scripts/";
 	if (!directory_exists(_dir)) {
 		set_status("script folder not found: "+_dir, false);

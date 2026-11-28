@@ -76,7 +76,7 @@ if (_press) {
 
 	for (var _fi = 0; _fi < array_length(fields); _fi++) {
 		var _fy = field_y(_fi);
-		if (_fy+param_row_h <= param_y || _fy >= param_y+param_h) continue;
+		if (_fy < param_y || _fy+param_row_h > param_y+param_h) continue;
 		var _fd = fields[_fi];
 		switch (_fd.kind) {
 			case "int":

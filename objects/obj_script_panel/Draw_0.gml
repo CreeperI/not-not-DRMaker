@@ -67,7 +67,7 @@ draw_rectangle(main_x-8, param_y-6, main_x+main_w+8, param_y+param_h+4, false);
 
 for (var _fi = 0; _fi < array_length(fields); _fi++) {
 	var _fy = field_y(_fi);
-	if (_fy+param_row_h <= param_y || _fy >= param_y+param_h) continue;
+	if (_fy < param_y || _fy+param_row_h > param_y+param_h) continue;
 	var _fd = fields[_fi];
 	var _mid = _fy+param_row_h*0.5;
 	var _label = _fd.label;

@@ -176,6 +176,14 @@ lua_api_rollback = function() {
 	return true;
 };
 
+/// @description 脚本主动中止：返回 ESCRIPT，Lua 侧会把它翻成 error(消息, 2)，
+///              消息落成 "脚本.lua:行号: 消息"，并走正常的中止流程（批次/run 模式回滚）
+lua_api_error = function(_message) {
+	var _text = (_message == undefined) ? "" : string(_message);
+	if (_text == "") _text = "the action stopped";
+	return lua_api_err("ESCRIPT", _text);
+};
+
 // ===== 查询 =====
 lua_api_note_struct = function(_n) {
 	return {

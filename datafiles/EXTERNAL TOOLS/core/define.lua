@@ -87,6 +87,9 @@ function api.strict(on) end
 ---@return boolean
 function api.rollback() end
 
+---@param message string
+function api.error(message) end
+
 ---@param name string
 ---@param t number
 ---@return number

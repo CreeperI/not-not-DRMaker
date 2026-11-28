@@ -308,8 +308,10 @@ local function _wrap_api(path, fn)
 	return function(...)
 		local res = fn(...)
 		if type(res) == "string" and string.sub(res, 1, 1) == "!" then
-			local _, msg = string.match(res, "^!([^\t]*)\t(.*)$")
-			error(path .. ": " .. (msg or string.sub(res, 2)), 2)
+			local code, msg = string.match(res, "^!([^\t]*)\t(.*)$")
+			msg = msg or string.sub(res, 2)
+			if code == "ESCRIPT" then error(msg, 2) end
+			error(path .. ": " .. msg, 2)
 		end
 		return res
 	end

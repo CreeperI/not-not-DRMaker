@@ -71,6 +71,7 @@ lua_apis = {
 	mode: method(self, lua_api_mode),
 	strict: method(self, lua_api_strict),
 	rollback: method(self, lua_api_rollback),
+	error: method(self, lua_api_error),
 	ease: method(self, lua_api_ease),
 	ease_names: lua_api_ease_names(),
 	notes: {

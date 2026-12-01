@@ -1,13 +1,10 @@
-/// @description 整理保存：音符按当前数组顺序重新编号为 0..n-1，并把父音符换算成新 ID。
-///              只应由 obj_narabi 在把谱面按 ms 排好序之后调用。
+/// @description 按当前数组顺序把音符重新编号为 0..n-1 并保存（由 obj_narabi 排序后调用）
 /// @param chart_path 目标文件路径
 function kakidashi_org(chart_path) {
 	var fp=file_text_open_write(chart_path);
 	chart_write_header(fp);
 
 	var n;
-	//整理后音符的 ID 就是它在（已按 ms 排好序的）数组里的下标，
-	//父音符要换算成同样的新 ID，所以先建一张 旧ID -> 新ID 的表
 	var new_id={};
 	for(var i=0;i<array_length(note_list);i+=1)
 	{

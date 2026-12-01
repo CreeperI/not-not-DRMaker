@@ -7,9 +7,7 @@ function numFormatter(num, pos) {
 	return out;
 }
 
-/// @description 写谱面文件用的数字：整数原样输出，小数给足 5 位并去掉末尾多余的 0。
-///              不能用 string()，因为它只保留两位小数（1/3 会被写成 "0.33"）。
-/// @param _v 数值
+/// @description 格式化写谱面用的数字：最多保留 5 位小数并去掉末尾多余的 0（不用默认保留两位小数的 string()）
 function num_out(_v) {
 	var _s;
 	_s = string_format(_v, -1, 5);

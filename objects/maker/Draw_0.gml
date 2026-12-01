@@ -33,18 +33,14 @@ draw_sprite(sprite3,0,0,750);
 gpu_set_blendmode(bm_add);
 with(onpu)
 {
-    //常驻实例只持有 noteStruct（真音符的引用），不再有 kind/ichi/pos/width 这些副本字段
     if(is_struct(noteStruct) && tail(noteStruct.kind))
     {
-        //父音符。oya_ref 在载入与建音符时解析好，指向已删除的音符时退回空音符
         var pn;
         pn=noteStruct.oya_ref;
         if(!is_struct(pn)) pn=note_blank();
-        //条身两端用"不带 NSC 的普通位置"（条头的隐形节点）：NSC 只挪条头，四边形跟 SC 轴走
+        // 条身两端按不带 NSC 的位置计算，NSC 只改变条头位置
         y1=note_screen_y_plain(noteStruct);
         y3=note_screen_y_plain(pn);
-        //跨过可视带的四边形要画（两端都在屏幕外、只露中段也算）；跨度大到整块屏幕都落在它内部
-        //时不画，否则高流速下满屏都是长条。父音符无效（kind<1）时没有四边形
         if(pn.kind>=1 && quad_visible(y1,y3))
         {
                 //dy=750-(maker.note_list[addr].dms-maker.DSHINDO)*0.6*maker.viewy;
@@ -322,8 +318,6 @@ for(var i=0;i<=pos_grid;i+=1)
 	}
     draw_line(posx,0,posx,900)
 }
-//当前吸附网格（整区等分 pos_grid 格）：间距太窄就不画，避免糊成一片还白费绘制。
-//与整轨线重合的格子（i*16 能被 pos_grid 整除时）跳过，免得同一位置画两遍
 
 draw_set_alpha(1)
 

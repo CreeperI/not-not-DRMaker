@@ -77,7 +77,6 @@ if(SOUND)
     {
         var snd_cnt, n, _sbin, _slen, _sb, _sb1;
         snd_cnt=0;
-        //只扫判定线附近的两小节：更远的音符不可能满足下面的 20ms 条件
         _sb1=floor(current_sss)+2;
         for(_sb=floor(current_sss)-2;_sb<=_sb1;_sb+=1)
         {
@@ -182,7 +181,6 @@ if(ui_release(mb_left) && mouse_in(1400,40,1450,60))
         _base=0;
         _cnt=0;
         undo_begin("Copy SC");
-        //复制的是相对第一个被复制段的偏移，所以基准取第一个有效下标
         for(var i=0;i<array_length(_ids);i+=1)
         {
             if(_ids[i]<0 || _ids[i]>=_n0) continue;
@@ -229,8 +227,6 @@ if(ui_release(mb_left) && mouse_in(1450,60,1500,80))
         undo_tbl_set(1,sc_list[a]);
         sc_list[a].time=b;
         sc_list[a].val=c;
-        //注：原代码这里调的就是 bpm_narabi()（应为 sc_narabi()），
-        //    属于复制粘贴笔误，见 PROJECT.md §12 #8；本次只做结构体化，保持原样。
         bpm_narabi();
         sc_dirty=true;
     }

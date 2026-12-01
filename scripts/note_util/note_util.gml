@@ -10,7 +10,6 @@ function onpu_copy(argument0, argument1, argument2) {
 	to=argument2;
 	undo_begin("Copy notes");
 
-	//先收集区间内的有效音符：两遍处理——先建副本，再把副本的父音符改到副本自己头上
 	src=[];
 	for(var i=0;i<array_length(note_list);i+=1)
 	{
@@ -30,8 +29,6 @@ function onpu_copy(argument0, argument1, argument2) {
 	    n_ichi=n.ichi+to-fs;
 	    n_ms=(current_ss_to_realtime(n_ichi)-OFFSET)*1000;
 	    
-	    //最后一个参数是 up_arr（nsc_parser 的派生F缓存）：复制音符时一并带上，
-	    //否则复制出来的音符会丢掉 NSC 预览
 	    c=new note(
 	            next_nid,
 	            n.kind,
@@ -54,7 +51,7 @@ function onpu_copy(argument0, argument1, argument2) {
 	    cnt+=1;
 	}
 
-	//父音符也在复制区间里 → 指到对应的副本，否则沿用原来的父音符
+	// 父音符也在复制区间内时指向对应的新音符，否则保留原父音符
 	for(var i=0;i<array_length(src);i+=1)
 	{
 	    n=src[i];
@@ -342,10 +339,7 @@ function center(ntype){
     return array_contains(global.CENTER_KIND,ntype)
 }
 
-/// @description 四边形还看得见时音符本体可能已经在视窗上方很远，建档扫描往上多留这么多像素。
 #macro ONPU_SCAN_REACH_UP 2400
-
-/// @description 重算 maker 上缓存的 onpu 建档 / 回收区间。
 
 function onpu_update_view_range() {
     if(!maker.SCMODE)
@@ -362,21 +356,12 @@ function onpu_update_view_range() {
     }
 }
 
-/// @description 常驻 onpu 实例的"是否在可见带内"判据，建档（maker/Step_1）与回收
-///              （onpu_refresh_self）共用。outview1() 的阈值是 -50 / 950，这里留 100px 余量：
-///              两边用同一个判据，才不会出现"刚建好又被回收"的每帧抖动。
-/// @param _y note_screen_y() 的结果
 function onpu_y_in_band(_y) {
     return (_y >= -150 && _y <= 1050);
 }
 
-/// @description NSC 音符允许落后判定线多少毫秒（超过就不再保留实例）。
 #macro NSC_ALIVE_BEHIND_MS 300
 
-/// @description NSC 音符的"该不该有实例"判据：位置在可见带内，且没有落后判定线太远。
-/// @param _n       音符结构体
-/// @param _cur_ms  note_cur_ms_calc() 的结果
-/// @param _y       note_screen_y(_n) 的结果
 function onpu_nsc_alive(_n, _cur_ms, _y) {
     return ((_n.ms - _cur_ms) > -1*NSC_ALIVE_BEHIND_MS) && onpu_y_in_band(_y);
 }
@@ -387,9 +372,7 @@ function onpu_nsc_alive(_n, _cur_ms, _y) {
 #macro DNDIR_H_LIFT 0.2
 #macro DNDIR_H_STRETCH 0.002
 
-/// @description 常驻 onpu 实例的每帧刷新：位置、横向缩放、越界回收。
-///              必须在实例作用域里调用（maker/End Step 的 with(onpu) 循环，或刚建档后的 with(npu)）。
-/// @param _cur_ms note_cur_ms_calc() 的结果，由调用方在 maker 作用域算好传进来（NSC 音符要用）
+/// @description 更新 onpu 实例的位置与缩放，越界时销毁（需在 onpu 实例作用域下调用）
 function onpu_refresh_self(_cur_ms) {
     if(!is_struct(noteStruct) || noteStruct.nid < 0 || noteStruct.kind < 1)
     {

@@ -1,12 +1,8 @@
-/// @description 写谱面头：#OFFSET、#BEAT、BPM 表、SC 表。
-///              正常保存与整理保存共用这一段，文件格式要改只改这里。
-/// @param _fp 已打开待写的文件句柄
 function chart_write_header(_fp) {
 	file_text_write_string(_fp,"#OFFSET="+string(OFFSET)+";");
 	file_text_writeln(_fp);
 	file_text_write_string(_fp,"#BEAT="+string(BEAT)+";");
 	file_text_writeln(_fp);
-	//文件格式保持不变：仍然写 #BPM_NUMBER= 与 #SCN=，只是值改为表长
 	var _bpm_cnt,_sc_cnt;
 	_bpm_cnt=array_length(bpm_list);
 	_sc_cnt=array_length(sc_list);
@@ -30,7 +26,6 @@ function chart_write_header(_fp) {
 	}
 }
 
-/// @description 保存谱面。所有写回谱面的入口都走这里，目标路径由调用方给出。
 /// @param chart_file 目标文件路径（maker.SONGS_SAVE / maker.BACKUP_SAVE 等）
 function kakidashi(chart_file) {
 	sc_narabi()
@@ -42,7 +37,6 @@ function kakidashi(chart_file) {
 	chart_write_header(fp);
 
 	var n;
-	//按 nid 升序写，保证同一份谱面反复保存时文件行序稳定
 	var out=[];
 	for(var i=0;i<array_length(note_list);i+=1)
 	{
@@ -65,6 +59,5 @@ function kakidashi(chart_file) {
 		file_text_writeln(fp);
 	}
 	file_text_close(fp);
-	//只有写正式谱面才算"已保存"（自动保存、BACKUP 都写到别的路径）
 	if (chart_file == SONGS_SAVE) undo_mark_saved();
 }

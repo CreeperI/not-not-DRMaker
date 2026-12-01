@@ -13,7 +13,6 @@ function __merge(lpart,rpart,compareFunc){
         }
     }
     
-    // 处理剩余元素
     while (i < l) {
         array_push(sorted, lpart[i]);
         i++;
@@ -44,5 +43,3 @@ function merge_sort(arr,compareFunc){
     rarr=merge_sort(rarr,compareFunc);
     return __merge(larr,rarr,compareFunc);
 }
-//【1，2，3，4，5】
-//【1，2】【3，4，5】

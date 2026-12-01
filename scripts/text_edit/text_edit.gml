@@ -1,5 +1,4 @@
-/// @description 可复用的文本编辑缓冲：多行/单行、光标、选区、剪贴板与通用快捷键
-/// @param _multiline true = 多行（Enter 换行、上下键、Tab 缩进），false = 单行
+/// @param _multiline true 为多行文本，false 为单行
 function TextEdit(_multiline = false) constructor {
 	multiline = _multiline;
 	lines = [""];

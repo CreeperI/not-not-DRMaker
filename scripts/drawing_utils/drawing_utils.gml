@@ -37,9 +37,7 @@ function draw_thick_rect(ltx,lty,rbx,rby,filled,ln_thick=1,color_ln=c_white,colo
     draw_set_colour(oCol)
 }
 
-/// @description 画一条上边 (x1,y1)-(x2,y1)、下边 (x3,y2)-(x4,y2) 的带纹理四边形，V 从上边的 0 到下边的 1。
-///              竖直方向先裁剪到 [_ytop,_ybot] 再按比例插值 V：可见部分显示的是正确的渐变切片，
-///              顶点坐标也不会离屏幕太远（高流速下长条两端能相距几十万像素）。
+/// @description 绘制上边 (x1,y1)-(x2,y1)、下边 (x3,y2)-(x4,y2) 的带纹理四边形，竖直方向先裁剪到 [_ytop,_ybot] 再插值 UV
 function draw_texture(texid, x1, x2, x3, x4, y1, y2, _ytop=VIEW_BAND_TOP, _ybot=VIEW_BAND_BOTTOM) {
 	var _d,_ya,_yb,_ta,_tb;
 	_d=y2-y1;

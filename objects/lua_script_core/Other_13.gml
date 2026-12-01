@@ -176,15 +176,13 @@ lua_api_rollback = function() {
 	return true;
 };
 
-/// @description 脚本主动中止：返回 ESCRIPT，Lua 侧会把它翻成 error(消息, 2)，
-///              消息落成 "脚本.lua:行号: 消息"，并走正常的中止流程（批次/run 模式回滚）
+/// @description 脚本主动报错中止：返回 ESCRIPT，由 Lua 侧转成 error(msg, 2)
 lua_api_error = function(_message) {
 	var _text = (_message == undefined) ? "" : string(_message);
 	if (_text == "") _text = "the action stopped";
 	return lua_api_err("ESCRIPT", _text);
 };
 
-// ===== 查询 =====
 lua_api_note_struct = function(_n) {
 	return {
 		nid: _n.nid,
@@ -311,7 +309,6 @@ lua_api_q_undo = function() {
 };
 
 //api_ease
-/// @description 缓动名 → 缓动函数。名字取 easings_functions.gml 的函数名去掉 ease 前缀。
 lua_api_ease_table = {
 	linear: easeLinear,
 	inSine: easeInSine,
@@ -346,7 +343,6 @@ lua_api_ease_table = {
 	inOutBounce: easeInOutBounce,
 };
 
-/// @description 缓动名清单，换行分隔；Lua 侧把它转成数组给 api.ease_names 用
 lua_api_ease_names = function() {
 	var _names = variable_struct_get_names(lua_api_ease_table);
 	array_sort(_names, true);

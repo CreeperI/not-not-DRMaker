@@ -10,8 +10,7 @@ lua_op_serial = 0;
 lua_op_touched = 0;
 lua_op_index = undefined;
 
-/// @description API 失败时的返回值：Lua 侧包装层看到 "!" 开头就会 error()，
-///              所以 GML 这边永远不抛异常（异常会被 Apollo 的 catch 吞掉，脚本还会继续跑）。
+/// @description 返回以 "!" 开头的错误字符串，由 Lua 包装层转成 error()（GML 抛异常会被 Apollo 吞掉）
 lua_api_err = function(_code, _msg) {
 	var _text = string(_msg);
 	_text = string_replace_all(_text, "\t", " ");
@@ -19,7 +18,6 @@ lua_api_err = function(_code, _msg) {
 	return "!" + string(_code) + "\t" + _text;
 };
 
-/// @description Lua 传过来的数只可能是 real / int64，这里排除掉别的类型
 lua_api_isnum = function(_value) {
 	if (is_undefined(_value) || is_bool(_value) || is_string(_value)) return false;
 	if (is_struct(_value) || is_array(_value) || is_method(_value)) return false;
@@ -66,7 +64,7 @@ lua_op_index_build = function() {
 	}
 };
 
-/// @description 按 nid 取音符（一次运行内只建一次索引，避免每个操作都线性扫）
+/// @description 按 nid 查找音符（单次运行内缓存索引）
 lua_op_find = function(_nid) {
 	if (!is_struct(lua_op_index)) lua_op_index_build();
 	if (!is_struct(lua_op_index)) return undefined;
@@ -75,7 +73,6 @@ lua_op_find = function(_nid) {
 	return _n;
 };
 
-/// @description 一次脚本运行 = 一个会话：期间所有 API 调用都在这里记账
 lua_op_session_begin = function(_label) {
 	if (lua_op_txn) {
 		undo_commit();
@@ -90,7 +87,7 @@ lua_op_session_begin = function(_label) {
 	lua_op_serial = is_struct(global.undo) ? global.undo.serial : 0;
 };
 
-/// @description 收口：成功 → 提交打开的事务；失败 → 回滚它（strict 时连本次运行已提交的一起倒回）
+/// @description 结束脚本运行：成功则提交未完成的撤销记录，失败则回滚（strict 模式下连同本次已提交的一并撤回）
 lua_op_session_end = function(_ok) {
 	if (_ok) {
 		lua_op_finish_run();
@@ -161,7 +158,7 @@ lua_op_group_cancel = function() {
 	return true;
 };
 
-/// @description 把本次运行已经提交的撤回条目全部倒回来
+/// @description 撤回本次脚本运行中已经提交的全部记录
 lua_op_unwind = function() {
 	var _u = global.undo;
 	if (!is_struct(_u)) return;

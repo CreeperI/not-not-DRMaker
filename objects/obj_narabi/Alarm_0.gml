@@ -12,8 +12,7 @@ else if(file_exists(global.SONG_PATH+global.projectname+"."+string(global.HARD)+
     fp=file_text_open_read(global.SONG_PATH+global.projectname+"."+string(global.HARD)+".dr2");
 }
 
-//BPM / SC 表是**动态数组**：按文件顺序用 array_push 逐段入表
-//（`#BPM [i]=` 与 `#BPMS[i]=` 是两行，靠下标是否变化判断该不该 push 一个新段）
+// `#BPM [i]=` 与 `#BPMS[i]=` 分两行，在下标变化时新增一段
 var last_bpm_idx=-1;
 var last_sc_idx=-1;
 while(!file_text_eof(fp))
@@ -32,15 +31,11 @@ while(!file_text_eof(fp))
         {
             BEAT=real(string_replace(t,"BEAT=",""));
         }
-        //段数现在由 array_length(bpm_list) / array_length(sc_list) 决定，
-        //文件里的 #BPM_NUMBER= / #SCN= 只为兼容而接受，值本身忽略
         else if(string_copy(t,1,10)=="BPM_NUMBER")
         {
-            //忽略
         }
         else if(string_copy(t,1,3)=="SCN")
         {
-            //忽略
         }
         else if(string_copy(t,1,4)=="BPM[")
         {
@@ -91,7 +86,6 @@ while(!file_text_eof(fp))
 }
 file_text_close(fp);
 
-//若文件里没有 BPM / SC 段，补一个默认段，避免下游读到空表
 if(array_length(bpm_list)<=0) array_push(bpm_list,new BPM(0,180,0));
 if(array_length(sc_list)<=0) array_push(sc_list,new SC(0,1,0));
 
@@ -140,7 +134,6 @@ while(!file_text_eof(fp))
         
         maxid=max(addr,maxid);
         
-        //本行字段。与原代码保持一致：up 存字符串；ms 不含 -OFFSET 抵消（只当排序键用）
         var n_kind, n_ichi, n_pos, n_width, n_up, n_oya, n_ms, n_dndir;
         n_kind =real(string_copy(t,zahyo1[1]+1,zahyo2[1]-zahyo1[1]-1));
         n_ichi =real(string_copy(t,zahyo1[2]+1,zahyo2[2]-zahyo1[2]-1));
@@ -152,9 +145,6 @@ while(!file_text_eof(fp))
         n_dndir="";
         if zahyo2[6] != string_length(t){n_dndir = string_copy(t,zahyo1[7]+1,zahyo2[7]-zahyo1[7]-1);}
         
-        //obj_result / obj_flick / obj_light 已随判定子系统一并移除
-        //注：原代码这一行用 addr（文件中的 ID）给 obj_dndir 当下标，其余字段用 onpu_cnt，
-        //    属于笔误（滚动方向会写到别的音符上）；这里统一用 onpu_cnt
         var narabi_note=new note(addr,n_kind,n_ichi,n_pos,n_width,n_up,n_oya,n_ms,0,n_dndir,(n_kind!=6));
         if(narabi_note.kind!=0)
         {
@@ -169,9 +159,6 @@ while(!file_text_eof(fp))
 
 file_text_close(fp);
 
-
-//整表按 ms 排一次（原来是每插入一个就冒泡一遍，n 大时是 O(n^2)），再把 oya 解析成引用。
-//引用不受排序影响，所以不再需要"把 oya 从 ID 改写成下标"那一步。
 array_sort(note_list,function(a,b){ return a.ms-b.ms; });
 note_link_parents(note_list);
 

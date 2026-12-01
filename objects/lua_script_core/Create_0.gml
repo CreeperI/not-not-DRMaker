@@ -101,7 +101,7 @@ compile = function(_script, _source) {
 	return { ok: true, err: "" };
 };
 
-/// @description 解析 Lua 侧 "1\n<结果>" / "0\n<错误>" 的返回串，并写日志
+/// @description 解析 Lua 返回的 "1\n<结果>" 或 "0\n<错误>"
 lua_call_result = function(_tag, _raw) {
 	if (!is_string(_raw)) _raw = "0\n" + string(_tag) + " returned nothing";
 	var _split = string_pos("\n", _raw);
@@ -181,7 +181,7 @@ unload = function(_script) {
 	if (lua_ready) lua_state.call("__unload", _script);
 };
 
-//api init（lua_apis 里引用的是下面几个事件定义的方法，所以它必须最后建）
+// 必须先跑完 User Event 1..3 定义好各方法，再跑 User Event 0 建立 lua_apis
 event_user(1);
 event_user(2);
 event_user(3);

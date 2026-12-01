@@ -3,7 +3,7 @@ var _num3=[950,635,1050,685];
 var _row2=[950,635,1150,685];
 var _str=[1050,535,1150,585];
 with (maker)
-{//hover 时把按钮用到的输入格涂亮，_b.hl 里存着要画的矩形
+{
 	btn_apr_fool=function(){
 		view_updated=false;
 		var sid=audio_play_sound(snd_bbb,10,false);
@@ -46,7 +46,6 @@ with (maker)
     {
         onpu_x(f_s,f_e,t_s);
     }
-    //t_s 是用户输入的 ID，用 note_by_nid 查找（下标不再等于 ID）
     btn_click_width=function()
     {
         var cn;
@@ -116,8 +115,6 @@ with (maker)
             undo_begin("Change NSC");
             undo_touch(cn);
             cn.up=str_input;
-            //up_arr 是 nsc_parser 出来的派生缓存（音符定位要用），改了 up 字符串就必须同步重算，
-            //否则在编辑器里改完 NSC 要重新载入谱面才看得到效果
             cn.up_arr=nsc_parser(cn.up);
         }
         show_message("Change "+string(t_s)+" NSC to: "+@"
@@ -136,7 +133,7 @@ with (maker)
         show_message("Change "+string(t_s)+" Scroll Direction to: "+@"
         "+str_input);
     }
-	//x, y, 宽, 文本, hover 高亮的输入格, 点击回调
+	// [x, y, 宽, 文本, 悬停高亮框, 点击回调]
 	var _btns=[
 	    [1000,700,50,"copy",   [_row1,_num3], btn_click_copy],
 	    [1100,700,50,"move",   [_row1,_num3], btn_click_move],

@@ -29,7 +29,6 @@ if(maker.play && hitLightAlp>0) {
 }
 
 
-//父音符：oya_ref 在载入与建音符时解析好；指向已删除的音符时退回空音符
 var pn;
 pn=noteStruct.oya_ref;
 if(!is_struct(pn)) pn=note_blank();

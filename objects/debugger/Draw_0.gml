@@ -13,7 +13,6 @@ draw_text_shadow(590,840,"Current_SS: "+string(maker.current_ss))
 draw_text_shadow(infox,infoy,"Current PARENT Info:");
 var curNoteID;
 curNoteID=maker.current_oya;
-//current_oya_ref 是 current_oya 解析好的引用；取不到则显示空音符的值
 var cn;
 cn=maker.current_oya_ref;
 if(!is_struct(cn)) cn=note_blank();

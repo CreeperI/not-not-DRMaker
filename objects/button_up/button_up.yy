@@ -2,7 +2,7 @@
   "$GMObject":"",
   "%Name":"button_up",
   "eventList":[
-    {"$GMEvent":"v1","%Name":"","collisionObjectId":null,"eventNum":0,"eventType":3,"isDnD":false,"name":"","resourceType":"GMEvent","resourceVersion":"2.0",},
+    {"$GMEvent":"v1","%Name":"","collisionObjectId":null,"eventNum":0,"eventType":0,"isDnD":false,"name":"","resourceType":"GMEvent","resourceVersion":"2.0",},
   ],
   "managed":true,
   "name":"button_up",
@@ -11,7 +11,10 @@
     "name":"ObjectsButton",
     "path":"folders/ObjectsButton.yy",
   },
-  "parentObjectId":null,
+  "parentObjectId":{
+    "name":"button_base",
+    "path":"objects/button_base/button_base.yy",
+  },
   "persistent":false,
   "physicsAngularDamping":0.1,
   "physicsDensity":0.5,

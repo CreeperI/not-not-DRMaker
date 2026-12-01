@@ -46,6 +46,7 @@
     {"id":{"name":"btn_edit_mode","path":"objects/btn_edit_mode/btn_edit_mode.yy",},},
     {"id":{"name":"button_air","path":"objects/button_air/button_air.yy",},},
     {"id":{"name":"button_autosave","path":"objects/button_autosave/button_autosave.yy",},},
+    {"id":{"name":"button_base","path":"objects/button_base/button_base.yy",},},
     {"id":{"name":"button_beat","path":"objects/button_beat/button_beat.yy",},},
     {"id":{"name":"button_bpm","path":"objects/button_bpm/button_bpm.yy",},},
     {"id":{"name":"button_centeradd","path":"objects/button_centeradd/button_centeradd.yy",},},

@@ -1,5 +1,3 @@
-//本房间负责初始化的全局变量（GMS2 用 global. 前缀，不需要 globalvar 声明）：
-//READHARD / HARD / HARDSAVE / LRC / LRCFLAG / FONT / FONT_M / FONT_L / CHUNITHM / DRBREAD
 var _init = lua_init();
 if (!_init) {
     show_debug_message("Apollo init failed: " + string(lua_init_error));
@@ -31,13 +29,10 @@ global.CHUNITHM=0;
 global.DRBREAD=0;
 global.ui_modal=undefined;
 instance_create_depth(0,0,0,lua_script_core);
-draw_set_font(fnt_ori);
+draw_set_font(fnt_noto);
 
-//字体：用 GMS2 原生 font_add 取代已停更的 FoxWriting（fw_*）GM8 DLL 扩展。
-//原代码为：fw_add_font_from_file("font.ttf",10,0,0,0) / (…,10,0,0,0) / (…,48,1,1,0)
-//字号、字体名与字模范围都在 scripts/font_setup/font_setup.gml 顶部配置。
 global.FONT   = fnt_noto;
-global.FONT_M = global.FONT;  //原代码里 FONT 与 FONT_M 参数完全相同，共用一个字体即可
+global.FONT_M = global.FONT;
 
 ini_open(global.QUICK_START_PATH);
 global.HARDSAVE=ini_read_real("HARDSAVE","HARDSAVE",0);

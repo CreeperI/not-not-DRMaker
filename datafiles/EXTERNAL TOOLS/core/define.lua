@@ -197,6 +197,9 @@ function api.query.single_note(nid) end
 ---@return Note[]
 function api.query.notes(from, to) end
 
+---@return Note[]
+function api.query.selected() end
+
 ---@return TablePoint[]
 function api.query.bpm() end
 

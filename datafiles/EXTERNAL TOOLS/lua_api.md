@@ -31,7 +31,7 @@ end)
 
 音符用 `nid` 标识，int，全局唯一但不保证连续。空谱面里第一个音符的 `nid` 是 0，判断创建是否成功要用 `~= nil`。
 
-`api.query.single_note` 和 `api.query.notes` 返回下列结构：
+`api.query.single_note`、`api.query.notes` 和 `api.query.selected` 返回下列结构：
 
 | 字段 | 类型 | 定义 |
 |---|---|---|
@@ -180,9 +180,11 @@ Lua 的键值表不保存书写顺序，所以想固定面板里的排列就用�
 | `api.query.chart():table` | 取谱面概况 | 字段见下 |
 | `api.query.single_note(nid):table` | 取单个音符 | 不存在返回 `nil` |
 | `api.query.notes(from, to):array` | 取区间内的有效音符 | `[from, to)`，省略参数表示全谱 |
+| `api.query.selected():array` | 取框选中的音符 | 按谱面顺序，无选中时为空数组 |
 | `api.query.bpm():array` | 取 BPM 段 | 元素为 `{ time, val }` |
 | `api.query.sc():array` | 取变速段 | 元素为 `{ time, val }` |
 | `api.query.undo():table` | 取撤销栈状态 | `depth` 可撤销步数、`redo` 可重做步数、`label` 栈顶标签 |
+| `api.query.is_tail(nid)` | 判断note是不是可以作为尾部 |  |
 
 `api.query.chart()` 的字段：`offset`、`beat`、`bpmn`、`scn`、`notes`、`nextnid`、`cursor`、`lane`、`wari`、`playing`、`oya`。
 
@@ -190,10 +192,12 @@ Lua 的键值表不保存书写顺序，所以想固定面板里的排列就用�
 
 | lua 函数 | 定义 | 备注 |
 |---|---|---|
-| `api.ease(name, t):number` | 按指定缓动曲线求值 | 纯函数：不改谱面、不进撤销栈、不受播放和拖拽限制，脚本顶层也能调用 |
+| `api.ease(name, t):number` | 按指定缓动曲线求值 | `t` 一般取 0～1。                         |
 | `api.ease_names:array` | 缓动名数组 | 字母序；可直接用作 `enum` 参数的 `values` |
 
-`t` 一般取 0～1，实现不做钳制，`back` / `elastic` 系列在区间内本来就会越界。
+
+
+可用缓动表：
 
 | 名字 | 名字 | 名字 |
 |---|---|---|

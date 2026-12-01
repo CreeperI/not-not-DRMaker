@@ -23,7 +23,7 @@ if (focus >= 0 && focus < array_length(fields)) {
 	var _fld = fields[focus];
 	if (is_struct(_fld.te)) {
 		_fld.te.handle_input(_typed);
-		apply_field(_fld);
+        apply_field(_fld);
 	}
 }
 

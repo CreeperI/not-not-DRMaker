@@ -58,6 +58,7 @@ Temporary Items
 *.resource_order
 *.old
 /notes
+/helpers
 # GMRT build directory
 Build
 

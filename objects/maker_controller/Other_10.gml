@@ -1,6 +1,6 @@
+//note放置模式
 with(maker)
 {
-//note放置模式
 if(keyboard_check_pressed(ord("K")))
     {
         current_kindmax+=1;
@@ -64,8 +64,6 @@ if(mouse_check_button_pressed(mb_left) && naka() && !keyboard_check(vk_control)&
 		scr_SHINDO_to_DSHINDO(n_ms+OFFSET*1000),
 		""
 	);
-    //up_arr 与 up 保持同步（当前 current_up 只有 0..6，两边等价；将来 current_up 若是 NSC 字符串，
-    //这里也不会漏掉缓存）
     _n.up_arr=nsc_parser(_n.up);
     _n.oya_ref=current_oya_ref;
     array_push(note_list,_n);
@@ -75,6 +73,5 @@ if(mouse_check_button_pressed(mb_left) && naka() && !keyboard_check(vk_control)&
     
     current_oya=_n.nid;
     current_oya_ref=_n;
-    //onpu 实例不再在这里手建：maker/Begin Step 的常驻实例同步会为它建档
 }
 }

@@ -112,7 +112,8 @@ range_snap = function(_f, _v) {
 }
 
 field_number = function(_f) {
-	var _v = real(_f.te.get_text());
+    var itext=string_trim(_f.te.get_text())
+	var _v = (itext=="")?0:real(itext);
 	if (_f.lo != "" && _v < real(_f.lo)) _v = real(_f.lo);
 	if (_f.hi != "" && _v > real(_f.hi)) _v = real(_f.hi);
 	return _v;
@@ -267,13 +268,11 @@ apply_fields = function() {
 	for (var _i = 0; _i < array_length(fields); _i++) apply_field(fields[_i]);
 }
 
-/// @description 输入框失焦：把它的当前值写进参数表
 drop_focus = function() {
 	if (focus >= 0 && focus < array_length(fields)) apply_field(fields[focus]);
 	focus = -1;
 }
 
-/// @description 切换动作 / 脚本 / 刷新 / 关闭之前，先把当前这组参数写下来
 flush_fields = function() {
 	if (cur_script < 0 || cur_script >= array_length(scripts)) return;
 	if (cur_action < 0) return;

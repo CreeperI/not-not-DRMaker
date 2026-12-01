@@ -1,14 +1,12 @@
 /*
-扩展 API
-
-API 本体在 GML 侧，Lua 侧只做转发和错误包装。新增一个操作需要两步：
-
-1. 在 `objects/lua_script_core/Other_10.gml` 的 `lua_apis` 里加表项，例如 `chart: { trim = method(self, lua_api_chart_trim) }`。
-2. 在 `Other_12.gml`（音符）或 `Other_13.gml`（其余）里实现方法。
-
-方法按固定顺序写：先 `lua_api_check_edit()`（只读操作写 `lua_api_check()`）判断会话、播放与拖拽状态，再校验参数；然后 `lua_op_begin_step()`、改数据、`lua_op_end_step()`；最后用 `lua_op_touch(1|2|4)` 声明改动范围（1 = 音符，2 = 时间映射，4 = BPM/SC 表）。成功返回 `true` 或真实值，失败返回 `lua_api_err("错误码", "原因")`。
-
-派生数据（音符桶、`ms` / `dms`、表排序）在运行结束时统一重算，方法内不要自己算。方法路径由 `lua_api_paths()` 自动枚举，Lua 侧不需要登记。
+新增 Lua API 的步骤：
+1. 在本文件的 `lua_apis` 里登记方法，如 `chart: { trim = method(self, lua_api_chart_trim) }`。
+2. 在 `Other_12.gml`（音符）或 `Other_13.gml`（其它）里写实现：
+   - 先调 `lua_api_check_edit()`（只读用 `lua_api_check()`）并校验参数；
+   - 再调 `lua_op_begin_step()`、修改数据、`lua_op_end_step()`；
+   - 最后用 `lua_op_touch(1|2|4)` 标记改动范围（1=音符，2=时间换算，4=BPM/SC 表）。
+   - 成功返回 `true` 或具体值，失败返回 `lua_api_err("错误码", "原因")`。
+缓存（小节分组、`ms`/`dms`、表排序）会在脚本结束时统一更新，方法内不用自己算。
 */
 
 //@description API Initilaize
@@ -31,9 +29,7 @@ lua_api_print = function() {
 	lua_push_log(_text, false);
 };
 
-/// @description 递归收集 lua_apis 里所有方法的路径（"note.add" 这种）。
-///              Lua 侧按名字把每个方法包一层"返回值以 ! 开头就 error()"的包装，
-///              所以新增 API 只需要在这里加表项 + 写 GML 方法，Lua 那边不用登记。
+/// @description 收集 lua_apis 内所有方法的路径（如 "notes.add"），供 Lua 侧包装错误处理
 lua_api_paths = function(_node, _prefix, _out) {
 	var _names = variable_struct_get_names(_node);
 	for (var _i = 0; _i < array_length(_names); _i += 1) {
@@ -55,8 +51,7 @@ lua_api_paths_text = function() {
 	return string_join_ext("\n", _list);
 };
 
-/// @description lua_apis 里「值是一段换行分隔文本」的键，Lua 侧会把它们转成数组。
-///              加新的名单时在这里补一项。
+/// @description 值为换行分隔文本的字段名，Lua 侧会转成数组
 lua_api_list_paths = ["ease_names"];
 
 lua_api_lists_text = function() {
@@ -102,9 +97,11 @@ lua_apis = {
 		chart: method(self, lua_api_q_chart),
 		single_note: method(self, lua_api_q_note),
 		notes: method(self, lua_api_q_notes),
+		selected: method(self, lua_api_q_selected),
 		bpm: method(self, lua_api_q_bpm),
 		sc: method(self, lua_api_q_sc),
 		undo: method(self, lua_api_q_undo),
+        is_tail: method(self, lua_api_q_is_tail),
 	},
 	
 };

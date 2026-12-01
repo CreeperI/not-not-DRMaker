@@ -1,7 +1,6 @@
 //maker init
 show_detail=0;
 
-//撤销栈与"未保存"标记（撤销实现在 scripts/undo_core）
 undo_init();
 chart_dirty=false;
 
@@ -11,18 +10,17 @@ specialcolor=$FF9922;
 specialcolor2=$993300;
 specialcolor3=$331100;
 
-//音符数据库：一个结构体数组，替代原来的 11 个 obj_* 并行数组
-//结构体定义与字段含义见 scripts/note_struct/note_struct.gml
 note_list = [];
 
 current_ss=0;
 current_sss=0;
 current_wari=4;
-//横向吸附网格：整个 0~16 轨道区域等分成几格（Z 键减、C 键加）。16 = 每轨一格
+// 横向网格细分：0~16 轨道等分成 pos_grid 格（Z 减、C 加）
 pos_grid=16;
 
 next_nid=0;
 current_pos=0;
+current_ichi=0
 current_width=4;
 current_kind=1;
 current_up="1";
@@ -67,6 +65,7 @@ onpu_text[24]="Mover ( End )";
 onpu_text[25]="2 Note";
 onpu_text[26]="3 Note";
 onpu_text[27]="4 Note";
+
 OFFSET=0;
 bpm_list=[]; 
 sc_list=[];
@@ -87,15 +86,11 @@ SHINDO=0;
 DSHINDO=0;
 SCMODE=0;
 
-// ===== 常驻 onpu 实例的同步状态 =====
-//（建档见 maker/Step_1.gml；位置刷新、拖拽落盘与回收见 maker/Step_2.gml）
-//递增帧号：打在音符自身的 stamp 上，让上一帧的戳自动失效，不必每帧清空
 onpu_frame=0;
 drag_note=undefined;
 drag_mode=0;
 drag_origin=undefined;
 
-//onpu 建档/回收区间缓存，由 onpu_update_view_range() 维护。
 onpu_vmin=0;
 onpu_vmax=0;
 onpu_scan_vmax=0;
@@ -105,13 +100,12 @@ onpu_update_view_range();
 note_bins={};
 note_dms_bins={};
 
-//给一个音符补上本帧的常驻实例。由 Begin Step 对视窗内的音符逐个调用。
+// 为进入视窗的音符创建 onpu 实例
 onpu_sync = method(self, function(_n, _cur_ms) {
     if(!is_struct(_n) || _n.nid < 0 || _n.kind < 1 || _n.stamp == onpu_frame) return;
     var _visible;
     if(SCMODE && nsc_usable(_n))
     {
-        //条头按 NSC 轴判活；条身走 SC 轴，可能还跨在可视带上，两边判据都要算
         _visible = onpu_nsc_alive(_n, _cur_ms, note_screen_y(_n)) || note_quad_in_band(_n);
     }
     else
@@ -132,18 +126,117 @@ onpu_sync = method(self, function(_n, _cur_ms) {
     _n.stamp = onpu_frame;
 });
 
-//记录拖拽起点：音符当时的位置/宽度 + 光标当时的（未吸附）位置 + 抓的是哪一块（drag_mode）。
-//纵向用 current_sss 而不是 current_ss —— note_screen_y 就是按 current_sss 定位的，
-//这样按下时光标与音符的相对关系不带缓动残差。
-//边缘调 pos / 宽度只在编辑模式生效，非编辑模式的 Ctrl+拖永远当整条移动。
+// 框选：sel 以 nid 为键记录选中的音符，属于编辑器状态，不写回 note 数据
+sel = {};
+
+sel_clear = method(self, function() {
+    sel = {};
+});
+
+sel_has = method(self, function(_n) {
+    if(!is_struct(_n) || _n.nid < 0) return false;
+    return sel[$ string(_n.nid)] == true;
+});
+
+sel_notes = method(self, function() {
+    var _out = [];
+    for(var i = 0; i < array_length(note_list); i += 1)
+    {
+        var _n = note_list[i];
+        if(!is_struct(_n) || _n.nid < 0 || _n.kind < 1) continue;
+        if(sel[$ string(_n.nid)] == true) array_push(_out, _n);
+    }
+    return _out;
+});
+
+// 单个 onpu 是否与屏幕矩形相交；条身按上下两个端点的梯形处理
+sel_onpu_hit = method(self, function(_o, _rx0, _ry0, _rx1, _ry1) {
+    var _n = _o.noteStruct;
+    if(!is_struct(_n) || _n.nid < 0) return false;
+
+    if(_o.x <= _rx1 && _o.x + _o.sprite_width >= _rx0
+    && _o.y - _o.sprite_height*0.5 <= _ry1 && _o.y + _o.sprite_height*0.5 >= _ry0) return true;
+
+    if(!tail(_n.kind)) return false;
+    var _p = _n.oya_ref;
+    if(!is_struct(_p) || _p.nid < 0 || _p.kind < 1) return false;
+
+    var _y1 = note_screen_y_plain(_n);
+    var _y2 = note_screen_y_plain(_p);
+    if(_y1 == _y2) return false;
+
+    var _ya = max(min(_y1,_y2), _ry0);
+    var _yb = min(max(_y1,_y2), _ry1);
+    if(_ya > _yb) return false;
+
+    var _x1 = _n.pos*25;
+    var _x2 = _x1 + _n.width*25;
+    var _x3 = _p.pos*25;
+    var _x4 = _x3 + _p.width*25;
+    var _ta = (_ya - _y1)/(_y2 - _y1);
+    var _tb = (_yb - _y1)/(_y2 - _y1);
+    return (min(lerp(_x1,_x3,_ta), lerp(_x1,_x3,_tb)) <= _rx1
+         && max(lerp(_x2,_x4,_ta), lerp(_x2,_x4,_tb)) >= _rx0);
+});
+
+// 把屏幕矩形内的音符追加进选中集合（只加不减），返回当前选中的音符数
+sel_box_set = method(self, function(_x0, _y0, _x1, _y1) {
+    var _rx0 = min(_x0,_x1);
+    var _rx1 = max(_x0,_x1);
+    var _ry0 = min(_y0,_y1);
+    var _ry1 = max(_y0,_y1);
+    with(onpu)
+    {
+        if(is_struct(noteStruct) && noteStruct.nid >= 0
+        && maker.sel_onpu_hit(id, _rx0, _ry0, _rx1, _ry1))
+            maker.sel[$ string(noteStruct.nid)] = true;
+    }
+    return variable_struct_names_count(sel);
+});
+
+// 删除选中的音符，返回删除数量
+sel_delete = method(self, function() {
+    var _list,_len,_i;
+    _list = sel_notes();
+    _len = array_length(_list);
+    if(_len <= 0) return 0;
+    undo_begin("Delete notes");
+    for(_i = 0; _i < _len; _i += 1) note_kill(_list[_i]);
+    chart_refresh(false);
+    return _len;
+});
+
+// 记录拖拽起点。纵向用 current_sss 以对齐当前屏幕位置；非编辑模式下只允许整条移动。
+// 编辑模式下按住 Ctrl 才整组平移，按下的音符不在框选内时只平移它自己
 drag_begin = method(self, function(_n) {
-    undo_begin("Drag note");
-    undo_touch(_n);
-    var _mode;
-    _mode = edit_mode ? drag_mode : 0;
+    var _group,_list,_items,_i,_m;
+    _group = edit_mode && keyboard_check(vk_control);
+
+    undo_begin(_group ? "Move notes" : "Drag note");
+    _items = [];
+
+    if(_group)
+    {
+        if(sel_has(_n)) _list = sel_notes();
+        else _list = [_n];
+        for(_i = 0; _i < array_length(_list); _i += 1)
+        {
+            _m = _list[_i];
+            if(!is_struct(_m) || _m.nid < 0) continue;
+            undo_touch(_m);
+            array_push(_items, {ref : _m, ichi : _m.ichi, pos : _m.pos});
+        }
+    }
+    else
+    {
+        undo_touch(_n);
+    }
+
     drag_origin = {
         ref      : _n,
-        mode     : _mode,
+        mode     : _group ? 0 : (edit_mode ? drag_mode : 0),
+        group    : _group,
+        items    : _items,
         ichi     : _n.ichi,
         pos      : _n.pos,
         width    : _n.width,
@@ -152,35 +245,47 @@ drag_begin = method(self, function(_n) {
     };
 });
 
-//拖拽落盘：把光标相对起点的位移按吸附网格取整后加回起点。
-//取整的是位移而不是最终位置，所以按下瞬间不会跳，音符原有的对齐关系也不会被改掉。
-//drag_origin.mode 决定拖的是整条音符（中间）、左边缘还是右边缘（另一端固定）。
+// 按光标相对起点的位移做网格吸附并写回音符（mode: <0 左边缘，>0 右边缘，0 整体移动）
 drag_apply = method(self, function(_n) {
     if(!is_struct(drag_origin) || drag_origin.ref != _n) drag_begin(_n);
 
-    var _o,_cell,_d,_ms;
+    var _o,_cell,_d,_ms,_i,_m,_it,_ci,_di;
     _o = drag_origin;
 
-    //横向吸附网格：整区 16 轨道等分成 pos_grid 格，按住 Shift 走 1/16 轨道的细网格
     _cell = keyboard_check(vk_shift) ? 16/256 : 16/pos_grid;
     _d    = round((mouse_x - _o.grab_x)/(25*_cell))*_cell;
 
+    if(_o.group)
+    {
+        _ci = 1/current_wari;
+        _di = round(((current_sss + my) - _o.grab_ichi)/_ci)*_ci;
+        for(_i = 0; _i < array_length(_o.items); _i += 1)
+        {
+            _it = _o.items[_i];
+            _m  = _it.ref;
+            if(!is_struct(_m) || _m.nid < 0) continue;
+            _m.ichi = _it.ichi + _di;
+            _m.pos  = _it.pos + _d;
+            _ms = (current_ss_to_realtime(_m.ichi) - OFFSET) * 1000;
+            _m.ms  = _ms;
+            _m.dms = scr_SHINDO_to_DSHINDO(_ms + OFFSET*1000);
+            note_bin_move(note_bins, _m);
+        }
+        return;
+    }
+
     if(_o.mode < 0)
     {
-        //左边缘：右边缘固定，pos 与 width 反向变；宽度不为负（左边界不越过右边界）
         _d = min(_d, _o.width);
         _n.pos   = _o.pos + _d;
         _n.width = _o.width - _d;
     }
     else if(_o.mode > 0)
     {
-        //右边缘：左边缘固定，只改宽度；宽度不为负（右边界不越过左边界）
         _n.width = max(_o.width + _d, 0);
     }
     else
     {
-        //整条移动：纵向像素位移 ÷ 一拍的高度，按 1/current_wari 吸附
-        var _ci;
         _ci = 1/current_wari;
         _n.ichi = _o.ichi + round(((current_sss + my) - _o.grab_ichi)/_ci)*_ci;
         _n.pos  = _o.pos + _d;
@@ -192,9 +297,7 @@ drag_apply = method(self, function(_n) {
     note_bin_move(note_bins, _n);
 });
 
-//按当前吸附网格把宽度走一格：先吸附到最接近当前宽度的格点，再走一格。
-//这样 pos_grid 变了以后，宽度也不会带着旧网格的偏差一直累加下去。
-//_dir = +1 变宽 / -1 变窄；到达上下限时返回 false（给按钮做提示用）。
+// 按当前网格增减宽度（_dir = +1 / -1），到达上下限时返回 false
 width_step = method(self, function(_dir) {
     var _cell,_n,_before;
     _cell = 16/pos_grid;
@@ -205,12 +308,7 @@ width_step = method(self, function(_dir) {
     return (_n != _before);
 });
 
-//把 copy sc 输入框里的序列解析成"要复制的 SC 下标"数组，格式不合法时返回空数组：
-//  "2,3,4,5"   逐个指定
-//  "2~7"       start~end
-//  "2~8~2"     start~end~step（step 为负表示倒着取）
-//  "~8" / "2~" 缺的一端补成 0 / 最后一个
-//  "2~8~"      空 step 按 1 处理（旧实现这里会 step=0 死循环）
+// 解析 copy sc 的下标序列，支持 "2,3,4" 或 "start~end[~step]"
 sc_seq_parse = method(self, function(_seq) {
     var _out,_parts,_from,_to,_step,_last,_i;
     _out=[];
@@ -253,7 +351,6 @@ mouse_light=0;
 
 DIF_CNT=0;
 ONPU_CNT=0;
-//难度 / 音符数统计（见 Alarm_2）：进编辑器后先算一次，之后由它自己续期
 alarm[0]=1;
 alarm[2]=1;
 
@@ -295,10 +392,10 @@ window_set_caption(troom_caption)
 //noteinfo
 now_info=-1;
 
-//chartIO：路径只在这里算一次，写盘实现在 scripts/kakidashi
 SAVE_DURATION=10
 SONGS_SAVE=global.SONG_PATH+global.projectname+"."+string(global.HARD)+".txt";
 BACKUP_SAVE=global.BACKUP_PATH+global.projectname+"."+string(global.HARD)+".txt";
 edit_mode=false;
 
 instance_create_depth(0,0,depth,funcBtnsMenu)
+instance_create_depth(0,0,-2,obj_marquee)

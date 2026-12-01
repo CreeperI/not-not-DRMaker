@@ -257,6 +257,18 @@ lua_api_q_notes = function(_from, _to) {
 	return _out;
 };
 
+lua_api_q_selected = function() {
+	var _check = lua_api_check();
+	if (_check != "") return _check;
+	lua_op_refresh();
+	var _out = [];
+	var _hits = maker.sel_notes();
+	for (var _i = 0; _i < array_length(_hits); _i += 1) {
+		array_push(_out, lua_api_note_struct(_hits[_i]));
+	}
+	return _out;
+};
+
 lua_api_q_table = function(_which) {
 	var _check = lua_api_check();
 	if (_check != "") return _check;

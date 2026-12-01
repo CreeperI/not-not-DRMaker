@@ -25,6 +25,8 @@ if(ui_press(mb_left)){
 
 if (!maker.edit_mode) exit;
 if (ui_press(mb_left)){
+	if (!keyboard_check(vk_control)) maker.sel_clear();
+	maker.drag_origin = undefined;
 	maker.drag_note = noteStruct;
 	maker.drag_mode = mouse_drag_zone();
 }

@@ -47,6 +47,14 @@ if(pn.ichi>noteStruct.ichi && tail(kind))
 }
 
 if (!maker.edit_mode) exit;
+if (maker.sel_has(noteStruct)){
+	draw_thick_rect(x,y-0.5*sprite_height,
+					x+sprite_width,y+0.5*sprite_height,
+					false,
+					2,
+					c_yellow
+	);
+}
 if (mouse_in_self()){
 	var _hw;
 	_hw=drag_edge_w();

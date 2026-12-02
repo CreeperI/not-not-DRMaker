@@ -129,6 +129,7 @@ onpu_sync = method(self, function(_n, _cur_ms) {
 // 框选：sel 以 nid 为键记录选中的音符，属于编辑器状态，不写回 note 数据
 sel = {};
 clipboard = [];
+range_from = undefined;
 
 sel_clear = method(self, function() {
     sel = {};
@@ -191,6 +192,22 @@ sel_box_set = method(self, function(_x0, _y0, _x1, _y1) {
         if(is_struct(noteStruct) && noteStruct.nid >= 0
         && maker.sel_onpu_hit(id, _rx0, _ry0, _rx1, _ry1))
             maker.sel[$ string(noteStruct.nid)] = true;
+    }
+    return variable_struct_names_count(sel);
+});
+
+// 选中 ichi 落在 [_a, _b) 的音符（端点自动交换），替换当前选择
+sel_range_set = method(self, function(_a, _b) {
+    var _lo,_hi,_n;
+    _lo = min(_a,_b);
+    _hi = max(_a,_b);
+    sel = {};
+    for(var i = 0; i < array_length(note_list); i += 1)
+    {
+        _n = note_list[i];
+        if(!is_struct(_n) || _n.nid < 0 || _n.kind < 1) continue;
+        if(_n.ichi < _lo || _n.ichi >= _hi) continue;
+        sel[$ string(_n.nid)] = true;
     }
     return variable_struct_names_count(sel);
 });

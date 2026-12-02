@@ -14,7 +14,7 @@ if (!maker.play && finishedHit){
 
 if(!mouse_in_self() || maker.play) exit;
 
-if(ui_press(mb_left)){
+if(ui_press(mb_left) && !keyboard_check(vk_alt)){
 	if(keyboard_check(vk_control) && is_struct(noteStruct) && !maker.edit_mode)
 	{
 	    maker.drag_note = noteStruct;
@@ -24,7 +24,7 @@ if(ui_press(mb_left)){
 }
 
 if (!maker.edit_mode) exit;
-if (ui_press(mb_left)){
+if (ui_press(mb_left) && !keyboard_check(vk_alt)){
 	if (!keyboard_check(vk_control)) maker.sel_clear();
 	maker.drag_origin = undefined;
 	maker.drag_note = noteStruct;

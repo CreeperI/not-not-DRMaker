@@ -2,6 +2,27 @@ if(maker.play || !maker.edit_mode || ui_blocked())
 {
     grab=false;
     dragging=false;
+    maker.range_from=undefined;
+    exit;
+}
+
+if(!is_undefined(maker.range_from) && mouse_check_button_released(mb_right))
+{
+    maker.range_from=undefined;
+    exit;
+}
+
+if(keyboard_check(vk_alt))
+{
+    if(ui_press(mb_left) && mouse_in(0,0,400,900))
+    {
+        if(is_undefined(maker.range_from)) maker.range_from=maker.current_ichi;
+        else
+        {
+            maker.sel_range_set(maker.range_from,maker.current_ichi);
+            maker.range_from=undefined;
+        }
+    }
     exit;
 }
 

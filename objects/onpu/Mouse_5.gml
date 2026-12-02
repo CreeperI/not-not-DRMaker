@@ -1,4 +1,5 @@
 if (ui_blocked()) exit;
+if (!is_undefined(maker.range_from)) exit;
 
 var n;
 n=noteStruct;

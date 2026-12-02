@@ -1,7 +1,7 @@
 # 谱面脚本 API
 > 最后修订：2026-11-27
 
-脚本由编辑器调用，不会自己运行。脚本在加载时用 `api.register` 注册动作，用户从面板运行动作，动作通过 `api.notes`、`api.bpm`、`api.sc`、`api.chart` 改谱面，通过 `api.query` 读谱面，需要曲线插值时用 `api.ease`。
+脚本由编辑器调用，不会自己运行。脚本在加载时用 `api.register` 注册动作，用户从面板运行动作，动作通过 `api.notes`、`api.bpm`、`api.sc`、`api.chart` 改谱面，通过 `api.query` 读谱面，通过 `api.selection` 读写框选，需要曲线插值时用 `api.ease`。
 
 ## 脚本模板
 
@@ -31,7 +31,7 @@ end)
 
 音符用 `nid` 标识，int，全局唯一但不保证连续。空谱面里第一个音符的 `nid` 是 0，判断创建是否成功要用 `~= nil`。
 
-`api.query.single_note`、`api.query.notes` 和 `api.query.selected` 返回下列结构：
+`api.query.single_note`、`api.query.notes` 和 `api.selection.get` 返回下列结构：
 
 | 字段 | 类型 | 定义 |
 |---|---|---|
@@ -180,13 +180,28 @@ Lua 的键值表不保存书写顺序，所以想固定面板里的排列就用�
 | `api.query.chart():table` | 取谱面概况 | 字段见下 |
 | `api.query.single_note(nid):table` | 取单个音符 | 不存在返回 `nil` |
 | `api.query.notes(from, to):array` | 取区间内的有效音符 | `[from, to)`，省略参数表示全谱 |
-| `api.query.selected():array` | 取框选中的音符 | 按谱面顺序，无选中时为空数组 |
 | `api.query.bpm():array` | 取 BPM 段 | 元素为 `{ time, val }` |
 | `api.query.sc():array` | 取变速段 | 元素为 `{ time, val }` |
 | `api.query.undo():table` | 取撤销栈状态 | `depth` 可撤销步数、`redo` 可重做步数、`label` 栈顶标签 |
 | `api.query.is_tail(nid)` | 判断note是不是可以作为尾部 |  |
 
 `api.query.chart()` 的字段：`offset`、`beat`、`bpmn`、`scn`、`notes`、`nextnid`、`cursor`、`lane`、`wari`、`playing`、`oya`。
+
+## 选择接口
+
+> 使用 `api.selection` 访问
+
+只改编辑器里框选中的音符，不改谱面，也不进撤销栈。选择只在编辑模式（F 键）下显示；修改后下一次绘制就会更新高亮。
+
+| lua 函数 | 定义 | 备注 |
+|---|---|---|
+| `api.selection.get():array` | 取当前选中的音符 | 结构见前文，按谱面顺序 |
+| `api.selection.set(nids)` | 用 `nids` 替换当前选择 | 传空表等于取消选择 |
+| `api.selection.add(nids)` | 把 `nids` 加进选择 | 已选中的不会重复 |
+| `api.selection.remove(nids)` | 把 `nids` 移出选择 | 未选中的忽略 |
+| `api.selection.clear()` | 取消全部选择 |  |
+
+`nids` 是音符 id 的数组，nid 不存在时会报错，整个调用不生效。
 
 ## 缓动接口
 

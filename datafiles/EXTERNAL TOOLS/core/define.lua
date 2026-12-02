@@ -197,9 +197,6 @@ function api.query.single_note(nid) end
 ---@return Note[]
 function api.query.notes(from, to) end
 
----@return Note[]
-function api.query.selected() end
-
 ---@return TablePoint[]
 function api.query.bpm() end
 
@@ -208,3 +205,23 @@ function api.query.sc() end
 
 ---@return UndoInfo
 function api.query.undo() end
+
+api.selection = {}
+
+---@return Note[]
+function api.selection.get() end
+
+---@param nids integer[]
+---@return boolean
+function api.selection.set(nids) end
+
+---@param nids integer[]
+---@return boolean
+function api.selection.add(nids) end
+
+---@param nids integer[]
+---@return boolean
+function api.selection.remove(nids) end
+
+---@return boolean
+function api.selection.clear() end

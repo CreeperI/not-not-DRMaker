@@ -257,7 +257,27 @@ lua_api_q_notes = function(_from, _to) {
 	return _out;
 };
 
-lua_api_q_selected = function() {
+//api_selection
+// 把 Lua 传来的 nid 表读成音符数组；参数不合法时返回以 "!" 开头的错误字符串
+lua_api_sel_nids = function(_nids) {
+	var _is_lua,_len,_i,_v,_n;
+	_is_lua = is_lua_ref(_nids) && _nids.type() == "table";
+	if (_is_lua) _len = _nids.length();
+	else if (is_array(_nids)) _len = array_length(_nids);
+	else return lua_api_err("EARG", "nids must be an array of note ids");
+
+	var _out = [];
+	for (_i = 1; _i <= _len; _i += 1) {
+		_v = _is_lua ? _nids.get(_i) : _nids[_i-1];
+		if (!lua_api_isnum(_v)) return lua_api_err("EARG", "nids[" + string(_i-1) + "] must be a number");
+		_n = lua_op_find(_v);
+		if (!is_struct(_n) || _n.nid < 0 || _n.kind < 1) return lua_api_err("ENID", "note " + string(_v) + " does not exist");
+		array_push(_out, _n);
+	}
+	return _out;
+};
+
+lua_api_selection_get = function() {
 	var _check = lua_api_check();
 	if (_check != "") return _check;
 	lua_op_refresh();
@@ -267,6 +287,45 @@ lua_api_q_selected = function() {
 		array_push(_out, lua_api_note_struct(_hits[_i]));
 	}
 	return _out;
+};
+
+/// @param _mode 0 替换，1 追加，2 移除
+lua_api_selection_edit = function(_mode, _nids) {
+	var _check = lua_api_check();
+	if (_check != "") return _check;
+	var _hits = lua_api_sel_nids(_nids);
+	if (is_string(_hits)) return _hits;
+	with (maker) {
+		if (_mode == 0) sel = {};
+		for (var _i = 0; _i < array_length(_hits); _i += 1) {
+			var _key = string(_hits[_i].nid);
+			if (_mode == 2) {
+				if (variable_struct_exists(sel, _key)) variable_struct_remove(sel, _key);
+			} else {
+				sel[$ _key] = true;
+			}
+		}
+	}
+	return true;
+};
+
+lua_api_selection_set = function(_nids) {
+	return lua_api_selection_edit(0, _nids);
+};
+
+lua_api_selection_add = function(_nids) {
+	return lua_api_selection_edit(1, _nids);
+};
+
+lua_api_selection_remove = function(_nids) {
+	return lua_api_selection_edit(2, _nids);
+};
+
+lua_api_selection_clear = function() {
+	var _check = lua_api_check();
+	if (_check != "") return _check;
+	maker.sel = {};
+	return true;
 };
 
 lua_api_q_table = function(_which) {

@@ -97,11 +97,17 @@ lua_apis = {
 		chart: method(self, lua_api_q_chart),
 		single_note: method(self, lua_api_q_note),
 		notes: method(self, lua_api_q_notes),
-		selected: method(self, lua_api_q_selected),
 		bpm: method(self, lua_api_q_bpm),
 		sc: method(self, lua_api_q_sc),
 		undo: method(self, lua_api_q_undo),
         is_tail: method(self, lua_api_q_is_tail),
+	},
+	selection: {
+		get: method(self, lua_api_selection_get),
+		set: method(self, lua_api_selection_set),
+		add: method(self, lua_api_selection_add),
+		remove: method(self, lua_api_selection_remove),
+		clear: method(self, lua_api_selection_clear),
 	},
 	
 };

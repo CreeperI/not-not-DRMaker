@@ -1,6 +1,6 @@
-// 有弹窗打开时，编辑器主界面屏蔽输入
+// 有弹窗打开或正在拾取时，编辑器主界面屏蔽输入
 function ui_blocked() {
-	return !is_undefined(global.ui_modal) && instance_exists(global.ui_modal);
+	return pick_active() || (!is_undefined(global.ui_modal) && instance_exists(global.ui_modal));
 }
 
 function ui_open(_inst) {

@@ -47,7 +47,7 @@ if(keyboard_check_pressed(ord("B")))
 }
 
 //MAKE ONPU
-if(mouse_check_button_pressed(mb_left) && naka() && !keyboard_check(vk_control)&& !play)
+if(ui_press(mb_left) && naka() && !keyboard_check(vk_control)&& !play)
 {
     undo_begin("Add note");
     var n_ms;

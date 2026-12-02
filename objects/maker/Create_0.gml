@@ -500,3 +500,4 @@ edit_mode=false;
 
 instance_create_depth(0,0,depth,funcBtnsMenu)
 instance_create_depth(0,0,-2,obj_marquee)
+instance_create_depth(0,0,-3,obj_picker)

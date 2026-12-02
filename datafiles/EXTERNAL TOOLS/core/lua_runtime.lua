@@ -61,7 +61,7 @@ end
 local function _check_param(key, d)
 	if type(d) ~= "table" then error("api.register param definition must be a table: " .. _s(key), 2) end
 	local t = d.type or "any"
-	if t ~= "int" and t ~= "number" and t ~= "range" and t ~= "bool" and t ~= "string" and t ~= "enum" and t ~= "any" then
+	if t ~= "int" and t ~= "number" and t ~= "range" and t ~= "bool" and t ~= "string" and t ~= "enum" and t ~= "beat" and t ~= "nid" and t ~= "any" then
 		error("api.register unknown param type: " .. _s(t), 2)
 	end
 	if t == "enum" and (type(d.values) ~= "table" or #d.values == 0) then
@@ -114,8 +114,11 @@ local function _resolve(schema, raw)
 		if t == "int" then
 			v = math.floor(_number_or(want, def.default))
 			v = _clamp(v, def.min, def.max)
-		elseif t == "number" then
+		elseif t == "number" or t == "beat" then
 			v = _number_or(want, def.default)
+			v = _clamp(v, def.min, def.max)
+		elseif t == "nid" then
+			v = math.floor(_number_or(want, def.default))
 			v = _clamp(v, def.min, def.max)
 		elseif t == "range" then
 			local base = tonumber(def.min) or 0

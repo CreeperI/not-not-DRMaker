@@ -166,6 +166,9 @@ draw_rectangle(1100,550,1150,570,true);//str
 
 draw_set_valign(fa_middle);
 draw_set_halign(fa_center);
+draw_line(1035,602,1035,618);
+draw_line(1135,602,1135,618);
+draw_line(1035,652,1035,668);
 draw_text_shadow( 975,610,"b_from");
 draw_text_shadow(1025,610,f_s);
 draw_text_shadow(1075,610,"b_to");
@@ -174,6 +177,9 @@ draw_text_shadow( 975,660,"id");
 draw_text_shadow(1025,660,t_s);
 draw_text_shadow(1075,660,"val");
 draw_text_shadow(1125,660,t_e);
+draw_text_shadow(1042,610,"+");
+draw_text_shadow(1142,610,"+");
+draw_text_shadow(1042,660,"+");
 draw_text_shadow(1075,560,"str");
 draw_text_shadow(1125,560,"...");
 if(mouse_in(1100,550,1150,570)){draw_text_shadow(1065,530,str_input);}//c_nsc text display

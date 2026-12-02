@@ -49,6 +49,8 @@ focus = -1;
 dragging = -1;
 open_enum = -1;
 enum_first = 0;
+picking = false;
+pick_fi = -1;
 mouse_guard = mouse_check_button(mb_left);
 keyboard_string = "";
 
@@ -186,10 +188,12 @@ field_make = function(_p) {
 	if (_raw == undefined) _raw = _p.def;
 	switch (_f.kind) {
 		case "int":
+		case "nid":
 			_f.te = new TextEdit(false);
 			_f.te.set_text(string(floor(real(_raw))));
 			break;
 		case "number":
+		case "beat":
 			_f.te = new TextEdit(false);
 			_f.te.set_text(num_text(real(_raw)));
 			break;
@@ -245,9 +249,11 @@ apply_field = function(_f) {
 	var _aid = _s.actions[cur_action].aid;
 	switch (_f.kind) {
 		case "int":
+		case "nid":
 			core.set_param(_s.id, _aid, _f.key, floor(field_number(_f)));
 			break;
 		case "number":
+		case "beat":
 			core.set_param(_s.id, _aid, _f.key, field_number(_f));
 			break;
 		case "range":
@@ -278,6 +284,27 @@ flush_fields = function() {
 	if (cur_action < 0) return;
 	if (!scripts[cur_script].ok) return;
 	apply_fields();
+}
+
+// 拾取时先把面板藏起来，点完（或取消）再显回来
+pick_field = function(_fi) {
+	if (_fi < 0 || _fi >= array_length(fields)) return;
+	var _f = fields[_fi];
+	if (_f.kind != "beat" && _f.kind != "nid") return;
+	drop_focus();
+	picking = true;
+	pick_fi = _fi;
+	visible = false;
+	pick_begin((_f.kind == "nid") ? PICK_NID : PICK_BEAT, method(self, function(_v) {
+		var _g = fields[pick_fi];
+		if (is_struct(_g) && is_struct(_g.te)) {
+			_g.te.set_text(num_text(_v));
+			apply_field(_g);
+		}
+		pick_fi = -1;
+		visible = true;
+		picking = false;
+	}));
 }
 
 ctx_build = function() {

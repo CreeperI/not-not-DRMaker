@@ -86,17 +86,22 @@ for (var _fi = 0; _fi < array_length(fields); _fi++) {
 		case "number":
 		case "string":
 		case "any":
+		case "beat":
+		case "nid":
 		{
-			var _thot = point_in_rectangle(mouse_x, mouse_y, ctrl_x, _fy+12, ctrl_x+340, _fy+44);
+			var _pick = (_fd.kind == "beat" || _fd.kind == "nid");
+			var _fr = _pick ? ctrl_x+310 : ctrl_x+340;
+			var _cxmax = _pick ? ctrl_x+302 : ctrl_x+332;
+			var _thot = point_in_rectangle(mouse_x, mouse_y, ctrl_x, _fy+12, _fr, _fy+44);
 			draw_set_color((focus == _fi) ? $2a2a2a : (_thot ? $242424 : $1a1a1a));
-			draw_rectangle(ctrl_x, _fy+12, ctrl_x+340, _fy+44, false);
+			draw_rectangle(ctrl_x, _fy+12, _fr, _fy+44, false);
 			draw_set_color((focus == _fi) ? $cccccc : $555555);
-			draw_rectangle(ctrl_x, _fy+12, ctrl_x+340, _fy+44, true);
+			draw_rectangle(ctrl_x, _fy+12, _fr, _fy+44, true);
 			if (focus == _fi && _fd.te.sel_on()) {
 				var _sel_a = _fd.te.sel_from();
 				var _sel_b = _fd.te.sel_to();
-				var _sel_x0 = clamp(ctrl_x+8+_fd.te.col_x(0, _sel_a[1]), ctrl_x+8, ctrl_x+332);
-				var _sel_x1 = clamp(ctrl_x+8+_fd.te.col_x(0, _sel_b[1]), ctrl_x+8, ctrl_x+332);
+				var _sel_x0 = clamp(ctrl_x+8+_fd.te.col_x(0, _sel_a[1]), ctrl_x+8, _cxmax);
+				var _sel_x1 = clamp(ctrl_x+8+_fd.te.col_x(0, _sel_b[1]), ctrl_x+8, _cxmax);
 				draw_set_color(make_color_rgb(90, 140, 220));
 				draw_set_alpha(0.45);
 				draw_rectangle(_sel_x0, _fy+16, _sel_x1, _fy+40, false);
@@ -105,11 +110,20 @@ for (var _fi = 0; _fi < array_length(fields); _fi++) {
 			draw_set_color($e0e0e0);
 			draw_set_halign(fa_left);
 			draw_set_valign(fa_middle);
-			draw_text(ctrl_x+8, _mid, fit_text(_fd.te.get_text(), 324));
+			draw_text(ctrl_x+8, _mid, fit_text(_fd.te.get_text(), _pick ? 292 : 324));
 			if (focus == _fi) {
-				var _cx = min(ctrl_x+8+_fd.te.col_x(0, _fd.te.caret_col), ctrl_x+332);
+				var _cx = min(ctrl_x+8+_fd.te.col_x(0, _fd.te.caret_col), _cxmax);
 				draw_set_color(c_white);
 				draw_line(_cx, _fy+16, _cx, _fy+40);
+			}
+			if (_pick) {
+				var _phot = point_in_rectangle(mouse_x, mouse_y, ctrl_x+310, _fy+12, ctrl_x+340, _fy+44);
+				draw_set_color($555555);
+				draw_line(ctrl_x+310, _fy+14, ctrl_x+310, _fy+42);
+				draw_set_color(_phot ? $FF9922 : $999999);
+				draw_set_halign(fa_center);
+				draw_set_valign(fa_middle);
+				draw_text(ctrl_x+325, _mid, "+");
 			}
 			break;
 		}

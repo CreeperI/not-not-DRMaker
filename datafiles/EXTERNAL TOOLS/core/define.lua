@@ -38,7 +38,7 @@
 ---@field action string
 ---@field params table
 
----@alias ParamType "int"|"number"|"range"|"bool"|"string"|"enum"|"any"
+---@alias ParamType "int"|"number"|"range"|"bool"|"string"|"enum"|"beat"|"nid"|"any"
 
 ---@class ParamDef
 ---@field type? ParamType

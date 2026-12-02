@@ -1,5 +1,13 @@
 var _ctrl = keyboard_check(vk_control);
 
+if (picking) {
+	if (!pick_active()) {
+		visible = true;
+		picking = false;
+	}
+	exit;
+}
+
 if (keyboard_check_pressed(vk_escape)) {
 	if (open_enum >= 0) {
 		open_enum = -1;
@@ -89,6 +97,18 @@ if (_press) {
 			case "number":
 			case "string":
 			case "any":
+				if (point_in_rectangle(mouse_x, mouse_y, ctrl_x, _fy+12, ctrl_x+340, _fy+44)) {
+					focus = _fi;
+					_fd.te.set_caret(0, string_length(_fd.te.get_text()));
+					exit;
+				}
+				break;
+			case "beat":
+			case "nid":
+				if (point_in_rectangle(mouse_x, mouse_y, ctrl_x+310, _fy+12, ctrl_x+340, _fy+44)) {
+					pick_field(_fi);
+					exit;
+				}
 				if (point_in_rectangle(mouse_x, mouse_y, ctrl_x, _fy+12, ctrl_x+340, _fy+44)) {
 					focus = _fi;
 					_fd.te.set_caret(0, string_length(_fd.te.get_text()));

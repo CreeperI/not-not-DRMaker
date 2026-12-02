@@ -14,6 +14,21 @@ if(keyboard_check_pressed(vk_escape))
     exit;
 }
 
+// 取拍时允许滚动谱面，方便点到视窗外的时间
+if(global.pick.mode == PICK_BEAT)
+{
+    var _up,_down;
+    _up = mouse_wheel_up();
+    _down = mouse_wheel_down();
+    if(_up || _down)
+    {
+        if(keyboard_check(vk_control))
+            maker.viewy = clamp(maker.viewy + (_up ? 1 : -1)*(keyboard_check(vk_shift) ? 0.01 : 0.1), 0.1, 4);
+        else
+            maker.current_ss += (_up ? 1 : -1)*(keyboard_check(vk_shift) ? 1 : 1/maker.current_wari);
+    }
+}
+
 if(!mouse_check_button_pressed(mb_left)) exit;
 
 var _v,_nid,_cb;

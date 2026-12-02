@@ -10,6 +10,7 @@ function undo_init() {
 		stack : [],
 		redo  : [],
 		serial : 0,
+		frame : 0,
 	};
 }
 
@@ -20,7 +21,7 @@ function undo_begin(_label = "", _force = false) {
 	if (!is_struct(_u) || !instance_exists(maker)) return;
 	if (is_struct(_u.txn))
 	{
-		if (!_force && _u.txn.frame == current_time)
+		if (!_force && _u.txn.frame == _u.frame)
 		{
 			if (_label != "" && _u.txn.label == "") _u.txn.label = _label;
 			return;
@@ -31,7 +32,7 @@ function undo_begin(_label = "", _force = false) {
 	_u.txn = {
 		serial : _u.serial,
 		label  : _label,
-		frame  : current_time,
+		frame  : _u.frame,
 		nhit   : [],
 		nold   : [],
 		nnew   : [],
@@ -51,7 +52,7 @@ function undo_begin(_label = "", _force = false) {
 function undo_scope() {
 	var _u = global.undo;
 	if (!is_struct(_u)) return undefined;
-	if (!is_struct(_u.txn) || _u.txn.frame != current_time) undo_begin("Edit");
+	if (!is_struct(_u.txn) || _u.txn.frame != _u.frame) undo_begin("Edit");
 	return _u.txn;
 }
 

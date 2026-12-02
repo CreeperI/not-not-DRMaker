@@ -5,7 +5,16 @@ if(maker.play || !maker.edit_mode || ui_blocked())
     exit;
 }
 
-if(ui_key_press(vk_delete) && !is_struct(maker.drag_note) && !grab) maker.sel_delete();
+if(!is_struct(maker.drag_note) && !grab)
+{
+    if(ui_key_press(vk_delete)) maker.sel_delete();
+    if(keyboard_check(vk_control))
+    {
+        if(ui_key_press(ord("C"))) maker.sel_copy();
+        else if(ui_key_press(ord("X"))) maker.sel_cut();
+        else if(ui_key_press(ord("V"))) maker.sel_paste();
+    }
+}
 
 if(ui_press(mb_left) && !note_under_mouse())
 {

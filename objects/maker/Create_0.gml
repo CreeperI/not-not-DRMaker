@@ -128,6 +128,7 @@ onpu_sync = method(self, function(_n, _cur_ms) {
 
 // 框选：sel 以 nid 为键记录选中的音符，属于编辑器状态，不写回 note 数据
 sel = {};
+clipboard = [];
 
 sel_clear = method(self, function() {
     sel = {};
@@ -195,14 +196,97 @@ sel_box_set = method(self, function(_x0, _y0, _x1, _y1) {
 });
 
 // 删除选中的音符，返回删除数量
-sel_delete = method(self, function() {
+sel_delete = method(self, function(_label) {
     var _list,_len,_i;
+    if(!is_string(_label) || _label == "") _label = "Delete notes";
     _list = sel_notes();
     _len = array_length(_list);
     if(_len <= 0) return 0;
-    undo_begin("Delete notes");
+    undo_begin(_label);
     for(_i = 0; _i < _len; _i += 1) note_kill(_list[_i]);
     chart_refresh(false);
+    return _len;
+});
+
+// 把选中的音符存成剪贴板快照，返回复制的数量
+sel_copy = method(self, function() {
+    var _list,_len,_i,_n;
+    _list = sel_notes();
+    _len = array_length(_list);
+    if(_len <= 0) return 0;
+    clipboard = [];
+    for(_i = 0; _i < _len; _i += 1)
+    {
+        _n = _list[_i];
+        array_push(clipboard, {
+            kind  : _n.kind,
+            ichi  : _n.ichi,
+            pos   : _n.pos,
+            width : _n.width,
+            up    : _n.up,
+            dndir : _n.dndir,
+            oya   : tail(_n.kind) ? _n.oya : 0,
+            src   : _n.nid
+        });
+    }
+    return _len;
+});
+
+// 剪切选中的音符，返回剪切的数量
+sel_cut = method(self, function() {
+    var _len;
+    _len = sel_copy();
+    if(_len <= 0) return 0;
+    sel_delete("Cut notes");
+    return _len;
+});
+
+// 把剪贴板贴到 current_ss（横向不动），粘出的音符成为新的选择
+sel_paste = method(self, function() {
+    var _len,_i,_it,_n,_p,_min,_delta,_ichi,_ms,_by_src,_fresh;
+    _len = array_length(clipboard);
+    if(_len <= 0) return 0;
+
+    _min = clipboard[0].ichi;
+    for(_i = 1; _i < _len; _i += 1) _min = min(_min, clipboard[_i].ichi);
+    _delta = current_ss - _min;
+
+    undo_begin("Paste notes");
+    _by_src = {};
+    _fresh = [];
+    for(_i = 0; _i < _len; _i += 1)
+    {
+        _it = clipboard[_i];
+        _ichi = _it.ichi + _delta;
+        _ms = (current_ss_to_realtime(_ichi) - OFFSET) * 1000;
+        _n = new note(next_nid, _it.kind, _ichi, _it.pos, _it.width, _it.up, 0, _ms,
+            scr_SHINDO_to_DSHINDO(_ms+OFFSET*1000), _it.dndir, 0, nsc_parser(_it.up));
+        array_push(note_list, _n);
+        note_bin_add(note_bins, _n);
+        undo_touch_new(_n);
+        _by_src[$ string(_it.src)] = _n;
+        array_push(_fresh, _n);
+        next_nid += 1;
+    }
+
+    // oya 只对长条尾部有效：父音符在剪贴板里就指向新副本，否则挂到还存在的原父音符
+    for(_i = 0; _i < _len; _i += 1)
+    {
+        _it = clipboard[_i];
+        _n  = _fresh[_i];
+        if(!tail(_n.kind)) continue;
+        _p = undefined;
+        if(_it.oya > 0)
+        {
+            _p = _by_src[$ string(_it.oya)];
+            if(!is_struct(_p)) _p = note_by_nid(note_list, _it.oya);
+        }
+        _n.oya = is_struct(_p) ? _p.nid : 0;
+        _n.oya_ref = _p;
+    }
+
+    sel = {};
+    for(_i = 0; _i < _len; _i += 1) sel[$ string(_fresh[_i].nid)] = true;
     return _len;
 });
 

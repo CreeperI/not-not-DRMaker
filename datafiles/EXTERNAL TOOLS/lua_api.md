@@ -1,7 +1,7 @@
 # 谱面脚本 API
 > 最后修订：2026-11-27
 
-脚本由编辑器调用，不会自己运行。脚本在加载时用 `api.register` 注册动作，用户从面板运行动作，动作通过 `api.notes`、`api.bpm`、`api.sc`、`api.chart` 改谱面，通过 `api.query` 读谱面，通过 `api.selection` 读写框选，需要曲线插值时用 `api.ease`。
+脚本由编辑器调用，不会自己运行。脚本在加载时用 `api.register` 注册动作，用户从面板运行动作，动作通过 `api.notes`、`api.bpm`、`api.sc`、`api.chart` 改谱面，用同类的 `get` 方法读谱面，通过 `api.selection` 读写框选，需要曲线插值时用 `api.ease`。
 
 ## 脚本模板
 
@@ -31,7 +31,7 @@ end)
 
 音符用 `nid` 标识，int，全局唯一但不保证连续。空谱面里第一个音符的 `nid` 是 0，判断创建是否成功要用 `~= nil`。
 
-`api.query.single_note`、`api.query.notes` 和 `api.selection.get` 返回下列结构：
+`api.notes.get`、`api.notes.get_range` 和 `api.selection.get` 返回下列结构：
 
 | 字段 | 类型 | 定义 |
 |---|---|---|
@@ -45,6 +45,7 @@ end)
 | `dndir` | string | 滚动方向，见枚举 |
 | `ms` | number | 原始音频时间轴毫秒，派生值 |
 | `dms` | number | 变速后时间轴毫秒，派生值 |
+| `is_tail` | bool | 该种类能否作为长条尾部，派生值 |
 
 ### NSC（up）
 
@@ -144,8 +145,13 @@ Lua 的键值表不保存书写顺序，所以想固定面板里的排列就用�
 | `ctx.lane` | number | 光标所在轨道 |
 | `ctx.wari` | number | 当前纵向吸附分母 |
 | `ctx.offset` | number | 当前 OFFSET，单位：秒 |
+| `ctx.beat` | number | 当前 BEAT |
+| `ctx.bpmn` | number | BPM 段数 |
+| `ctx.scn` | number | 变速段数 |
+| `ctx.nextnid` | int | 下一个可用音符 id |
+| `ctx.oya` | int | 当前默认父音符 id，0 表示无 |
 | `ctx.playing` | number | 是否正在播放，`0` 或 `1` |
-| `ctx.notes` | number | 音符数组长度，包含已删除的墓碑；有效音符数用 `api.query.chart().notes` |
+| `ctx.notes` | number | 音符数组长度，包含已删除的墓碑；有效音符数用 `#api.notes.get_range()` |
 | `ctx.script` | string | 脚本 id |
 | `ctx.action` | string | 动作 id |
 | `ctx.params` | table | 与 `cfg` 是同一张表 |
@@ -171,21 +177,17 @@ Lua 的键值表不保存书写顺序，所以想固定面板里的排列就用�
 
 ## 查询接口
 
-> 使用 `api.query` 访问
-
-只读，不改谱面，也不进撤销栈。返回值可以直接当表用：`#array`、`array[i]`、`table.field`，数组下标从 1 开始；改动这些表不会影响谱面。
+`get` 方法与同类写接口挂在一起。只读，不改谱面，也不进撤销栈。返回值可以直接当表用：`#array`、`array[i]`、`table.field`，数组下标从 1 开始；改动这些表不会影响谱面。
 
 | lua 函数 | 定义 | 备注 |
 |---|---|---|
-| `api.query.chart():table` | 取谱面概况 | 字段见下 |
-| `api.query.single_note(nid):table` | 取单个音符 | 不存在返回 `nil` |
-| `api.query.notes(from, to):array` | 取区间内的有效音符 | `[from, to)`，省略参数表示全谱 |
-| `api.query.bpm():array` | 取 BPM 段 | 元素为 `{ time, val }` |
-| `api.query.sc():array` | 取变速段 | 元素为 `{ time, val }` |
-| `api.query.undo():table` | 取撤销栈状态 | `depth` 可撤销步数、`redo` 可重做步数、`label` 栈顶标签 |
-| `api.query.is_tail(nid)` | 判断note是不是可以作为尾部 |  |
+| `api.notes.get(nid):table` | 取单个音符 | 不存在返回 `nil` |
+| `api.notes.get_range(from, to):array` | 取区间内的有效音符 | `[from, to)`，省略参数表示全谱 |
+| `api.bpm.get():array` | 取 BPM 段 | 元素为 `{ time, val }` |
+| `api.sc.get():array` | 取变速段 | 元素为 `{ time, val }` |
+| `api.undo.get():table` | 取撤销栈状态 | `depth` 可撤销步数、`redo` 可重做步数、`label` 栈顶标签 |
 
-`api.query.chart()` 的字段：`offset`、`beat`、`bpmn`、`scn`、`notes`、`nextnid`、`cursor`、`lane`、`wari`、`playing`、`oya`。
+谱面概况（OFFSET、BEAT、BPM/变速段数、光标位置、默认父音符等）从动作入口的 `ctx` 取，字段见「运行上下文」。
 
 ## 选择接口
 
@@ -335,7 +337,7 @@ api.register("fill", "填空拍", "在指定小节区间内按拍放 Tap", {
 	end
 	api.batch.finish()
 
-	api.log(string.format("填充 %d 个音符，当前共 %d 个", n, api.query.chart().notes))
+	api.log(string.format("填充 %d 个音符，当前共 %d 个", n, #api.notes.get_range()))
 	return n .. " 个音符"
 end)
 ```

@@ -73,34 +73,32 @@ lua_apis = {
 		add: method(self, lua_api_note_add),
 		set: method(self, lua_api_note_set),
 		del: method(self, lua_api_note_del),
+		get: method(self, lua_api_note_get),
+		get_range: method(self, lua_api_note_get_range),
 	},
 	bpm: {
 		add: method(self, lua_api_bpm_add),
 		del: method(self, lua_api_bpm_del),
+		get: method(self, lua_api_bpm_get),
 	},
 	sc: {
 		add: method(self, lua_api_sc_add),
 		del: method(self, lua_api_sc_del),
+		get: method(self, lua_api_sc_get),
 	},
 	chart: {
 		offset: method(self, lua_api_chart_offset),
 		beat: method(self, lua_api_chart_beat),
 		oya: method(self, lua_api_chart_oya),
-		set_cursor:method(self, lua_api_chart_ss)
+		set_cursor: method(self, lua_api_chart_ss),
+	},
+	undo: {
+		get: method(self, lua_api_undo_get),
 	},
 	batch: {
 		start: method(self, lua_api_batch_begin),
 		finish: method(self, lua_api_batch_commit),
 		cancel: method(self, lua_api_batch_cancel),
-	},
-	query: {
-		chart: method(self, lua_api_q_chart),
-		single_note: method(self, lua_api_q_note),
-		notes: method(self, lua_api_q_notes),
-		bpm: method(self, lua_api_q_bpm),
-		sc: method(self, lua_api_q_sc),
-		undo: method(self, lua_api_q_undo),
-        is_tail: method(self, lua_api_q_is_tail),
 	},
 	selection: {
 		get: method(self, lua_api_selection_get),

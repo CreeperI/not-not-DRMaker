@@ -11,19 +11,7 @@
 ---@field dndir string
 ---@field ms number
 ---@field dms number
-
----@class ChartInfo
----@field offset number
----@field beat number
----@field bpmn integer
----@field scn integer
----@field notes integer
----@field nextnid integer
----@field cursor number
----@field lane number
----@field wari number
----@field playing integer
----@field oya integer
+---@field is_tail boolean
 
 ---@class TablePoint
 ---@field time number
@@ -39,6 +27,11 @@
 ---@field lane number
 ---@field wari number
 ---@field offset number
+---@field beat number
+---@field bpmn integer
+---@field scn integer
+---@field nextnid integer
+---@field oya integer
 ---@field playing integer
 ---@field notes integer
 ---@field script string
@@ -131,6 +124,15 @@ function api.notes.set(nid, key, value) end
 ---@return boolean
 function api.notes.del(nid) end
 
+---@param nid integer
+---@return Note|nil
+function api.notes.get(nid) end
+
+---@param from? number
+---@param to? number
+---@return Note[]
+function api.notes.get_range(from, to) end
+
 api.bpm = {}
 
 ---@param time number
@@ -142,6 +144,9 @@ function api.bpm.add(time, val) end
 ---@return boolean
 function api.bpm.del(time) end
 
+---@return TablePoint[]
+function api.bpm.get() end
+
 api.sc = {}
 
 ---@param time number
@@ -152,6 +157,9 @@ function api.sc.add(time, val) end
 ---@param time number
 ---@return boolean
 function api.sc.del(time) end
+
+---@return TablePoint[]
+function api.sc.get() end
 
 api.chart = {}
 
@@ -171,6 +179,11 @@ function api.chart.oya(nid) end
 ---@return boolean
 function api.chart.set_cursor(bar) end
 
+api.undo = {}
+
+---@return UndoInfo
+function api.undo.get() end
+
 api.batch = {}
 
 ---@param label? string
@@ -182,29 +195,6 @@ function api.batch.finish() end
 
 ---@return boolean
 function api.batch.cancel() end
-
-api.query = {}
-
----@return ChartInfo
-function api.query.chart() end
-
----@param nid integer
----@return Note|nil
-function api.query.single_note(nid) end
-
----@param from? number
----@param to? number
----@return Note[]
-function api.query.notes(from, to) end
-
----@return TablePoint[]
-function api.query.bpm() end
-
----@return TablePoint[]
-function api.query.sc() end
-
----@return UndoInfo
-function api.query.undo() end
 
 api.selection = {}
 

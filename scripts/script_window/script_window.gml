@@ -21,6 +21,11 @@ function script_ui_ctx() {
 		_ctx.lane = maker.current_pos;
 		_ctx.wari = maker.current_wari;
 		_ctx.offset = maker.OFFSET;
+		_ctx.beat = maker.BEAT;
+		_ctx.bpmn = array_length(maker.bpm_list);
+		_ctx.scn = array_length(maker.sc_list);
+		_ctx.nextnid = maker.next_nid;
+		_ctx.oya = maker.current_oya;
 		_ctx.playing = maker.play;
 		_ctx.notes = array_length(maker.note_list);
 	}

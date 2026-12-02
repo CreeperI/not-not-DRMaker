@@ -85,3 +85,53 @@ lua_api_note_del = function(_nid) {
 	lua_op_touch(1);
 	return true;
 };
+
+lua_api_note_struct = function(_n) {
+	return {
+		nid: _n.nid,
+		ichi: _n.ichi,
+		pos: _n.pos,
+		width: _n.width,
+		kind: _n.kind,
+		up: string(_n.up),
+		oya: _n.oya,
+		dndir: string(_n.dndir),
+		ms: _n.ms,
+		dms: _n.dms,
+		is_tail: tail(_n.kind),
+	};
+};
+
+lua_api_note_get = function(_nid) {
+	var _check = lua_api_check();
+	if (_check != "") return _check;
+	if (!lua_api_isnum(_nid)) return lua_api_err("EARG", "nid must be a number");
+	lua_op_refresh();
+	var _n = lua_op_find(_nid);
+	if (!is_struct(_n)) return undefined;
+	return lua_api_note_struct(_n);
+};
+
+lua_api_note_get_range = function(_from, _to) {
+	var _check = lua_api_check();
+	if (_check != "") return _check;
+	if (is_undefined(_from)) _from = -infinity;
+	if (is_undefined(_to)) _to = infinity;
+	if (!lua_api_isnum(_from) || !lua_api_isnum(_to)) return lua_api_err("EARG", "from/to must be numbers");
+	lua_op_refresh();
+	var _hits = [];
+	with (maker) {
+		for (var _i = 0; _i < array_length(note_list); _i += 1) {
+			var _n = note_list[_i];
+			if (!is_struct(_n) || _n.nid < 0 || _n.kind < 1) continue;
+			if (_n.ichi < _from || _n.ichi >= _to) continue;
+			array_push(_hits, _n);
+		}
+	}
+	var _out = [];
+	for (var _j = 0; _j < array_length(_hits); _j += 1) {
+		array_push(_out, lua_api_note_struct(_hits[_j]));
+	}
+	return _out;
+};
+

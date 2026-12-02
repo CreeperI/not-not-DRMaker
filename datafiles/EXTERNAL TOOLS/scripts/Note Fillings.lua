@@ -44,11 +44,16 @@ local function note_by_edges(div, i, cfg, b0, b1, l0, l1, r0, r1, kind, oya)
 end
 
 local function note_by_nid(nid, role)
-    local n = api.query.single_note(nid)
+    local n = api.notes.get(nid)
     if n == nil then
         api.error(role .. "note 不存在:nid=" .. tostring(nid))
     end
     return n
+end
+
+local function nid_is_tail(nid)
+    local n = api.notes.get(nid)
+    return n ~= nil and n.is_tail
 end
 
 local function endpoints(cfg)
@@ -106,10 +111,10 @@ local function fill_hold_manual(ctx, cfg)
     end
     local tail_nid = api.notes.add(cfg.endBeat,
         left_edge(cfg.epos, cfg.ewidth, cfg.anchor), cfg.ewidth, cfg.tailKind, "1", prev)
-    if first_center ~= nil and not api.query.is_tail(first_center) then
+    if first_center ~= nil and not nid_is_tail(first_center) then
         api.error("中间类型必须是长条类型")
     end
-    if not api.query.is_tail(tail_nid) then
+    if not nid_is_tail(tail_nid) then
         api.error("尾部类型必须是长条类型")
     end
     api.batch.finish()
@@ -118,7 +123,7 @@ end
 
 local function fill_hold_from_notes(ctx, cfg)
     local head, tail = endpoints(cfg)
-    if not api.query.is_tail(tail.nid) then
+    if not tail.is_tail then
         api.error("尾部 note 不是长条类型")
     end
     local center_kind = cfg.centerKind
@@ -139,7 +144,7 @@ local function fill_hold_from_notes(ctx, cfg)
         if first_center == nil then first_center = nid end
         prev = nid
     end
-    if first_center ~= nil and not api.query.is_tail(first_center) then
+    if first_center ~= nil and not nid_is_tail(first_center) then
         api.error("中间类型必须是长条类型")
     end
     api.notes.set(tail.nid, "oya", prev)

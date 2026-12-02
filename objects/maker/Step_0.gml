@@ -35,29 +35,29 @@ if(ui_release(mb_left) || (ui_press(mb_left) && !keyboard_check(vk_control)))
 }
 
 
-if(ui_press(mb_left)&&mouse_in(1036,600,1050,620))
-{
-    pick_begin(PICK_BEAT,method(self,function(_v){ f_s=_v; }));
-}
-else if(ui_press(mb_left)&&mouse_in(1000,600,1050,620))
+if(ui_press(mb_left)&&mouse_in(1000,600,1050,620))
 {
     f_s=real(get_string("Input from start:",string(f_s)));
 }
-if(ui_press(mb_left)&&mouse_in(1136,600,1150,620))
-{
-    pick_begin(PICK_BEAT,method(self,function(_v){ f_e=_v; }));
-}
-else if(ui_press(mb_left)&&mouse_in(1100,600,1150,620))
+if(ui_press(mb_left)&&mouse_in(1100,600,1150,620))
 {
     f_e=real(get_string("Input from end:",string(f_e)));
 }
-if(ui_press(mb_left)&&mouse_in(1036,650,1050,670))
-{
-    pick_begin(PICK_NID,method(self,function(_v){ t_s=_v; }));
-}
-else if(ui_press(mb_left)&&mouse_in(1000,650,1050,670))
+if(ui_press(mb_left)&&mouse_in(1000,650,1050,670))
 {
     t_s=real(get_string("Input to:",string(t_s)));
+}
+if(ui_press(mb_right)&&mouse_in(1000,600,1050,620))
+{
+    pick_begin(PICK_BEAT,method(self,function(_v){ f_s=_v; }));
+}
+if(ui_press(mb_right)&&mouse_in(1100,600,1150,620))
+{
+    pick_begin(PICK_BEAT,method(self,function(_v){ f_e=_v; }));
+}
+if(ui_press(mb_right)&&mouse_in(1000,650,1050,670))
+{
+    pick_begin(PICK_NID,method(self,function(_v){ t_s=_v; }));
 }
 if(ui_press(mb_left)&&mouse_in(1100,650,1150,670))
 {

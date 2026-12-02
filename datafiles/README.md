@@ -28,7 +28,7 @@
 | 编辑模式下 Ctrl+拖动音符 | 平移整组选中的音符 |
 | Delete | 删除选中的音符 |
 | Ctrl+C / Ctrl+X / Ctrl+V | 复制 / 剪切 / 粘贴选中的音符 |
-| 输入框右侧的 + | 拾取：b_from/b_to 取拍位置，id 取音符 nid（Esc 取消） |
+| 右键 b_from/b_to/id 框 | 拾取：b_from/b_to 取拍位置，id 取音符 nid（Esc 取消） |
 
 
 

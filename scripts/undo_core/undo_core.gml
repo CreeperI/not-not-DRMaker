@@ -49,14 +49,6 @@ function undo_begin(_label = "", _force = false) {
 	};
 }
 
-/// @description 每帧末尾推进帧号并收口本帧的撤销记录（由 maker_controller 的 Step 调用）
-function undo_tick() {
-	var _u = global.undo;
-	if (!is_struct(_u)) return;
-	_u.frame += 1;
-	if (instance_exists(maker) && !is_struct(maker.drag_note)) undo_commit();
-}
-
 function undo_scope() {
 	var _u = global.undo;
 	if (!is_struct(_u)) return undefined;

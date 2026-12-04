@@ -21,7 +21,7 @@
 - `lua_script_core` 的 `Other_10..13.gml` 对应 User Event 0..3，在 `Create_0.gml` 中按顺序调用初始化。
 
 ## 代码结构
-- 主要对象分工：`maker` 存放谱面数据（`note_list`、`bpm_list`、`sc_list`、OFFSET、BEAT、视窗和网格配置）；`maker_controller` 处理键盘鼠标输入，并在每帧末尾调用 `undo_tick()` 推进帧号、用 `undo_commit()` 保存上一步撤销记录；`onpu` 负责单个音符的绘制和鼠标点击；`obj_narabi` 负责保存并重排音符 ID；`lua_script_core` 负责 Lua 脚本运行。修改功能时先找对应的 Object，不要都塞进 script。
+- 主要对象分工：`maker` 存放谱面数据（`note_list`、`bpm_list`、`sc_list`、OFFSET、BEAT、视窗和网格配置）；`maker_controller` 处理键盘鼠标输入，并在每帧开始时调用 `undo_commit()` 保存上一步撤销记录；`onpu` 负责单个音符的绘制和鼠标点击；`obj_narabi` 负责保存并重排音符 ID；`lua_script_core` 负责 Lua 脚本运行。修改功能时先找对应的 Object，不要都塞进 script。
 - 音符靠 `nid` 区分，数组 `note_list` 的下标不一定等于 `nid`。删除音符只是把它的 `nid` 设为 `-1`、`kind` 设为 `0`，不会从数组里删掉元素，也不会移动其它元素的位置。
 - 任何修改谱面数据的操作都要接入撤销系统（`undo_begin`、`undo_touch*`、`undo_tbl_*`），改完调用 `chart_refresh(timing)` 更新缓存，不要自己重算 `ms`、`dms`、小节分段、`up_arr` 或 `oya_ref`。
 - 手写 `.yy` 文件的 `eventList` 时注意 `eventType` 编号：`0` 是 Create，`2` 是 Alarm，`3` 是 Step，`6` 是 Mouse，`7` 是 Other；`eventNum` 对应文件名里的数字（比如 `Other_10` 到 `Other_13` 对应 User Event 0 到 3）。

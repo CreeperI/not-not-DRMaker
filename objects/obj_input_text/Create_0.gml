@@ -19,23 +19,11 @@ btn_ok = {x:panel_x+panel_w-24-btn_w, y:panel_y+panel_h-24-btn_h, w:btn_w, h:btn
 btn_cancel = {x:btn_ok.x-btn_w-10, y:btn_ok.y, w:btn_w, h:btn_h};
 
 edit = new TextEdit(false);
-active = false;
 cfg = undefined;
-queue = [];
-visible = false;
 view_px = 0;
 
-if (!is_undefined(global.ui_modal) && global.ui_modal == id) ui_close();
-
-ask = function(_cfg) {
-	if (active) {
-		array_push(queue, _cfg);
-		return;
-	}
-	if (ui_blocked()) return;
+setup = function(_cfg) {
 	cfg = _cfg;
-	active = true;
-	visible = true;
 	if (variable_struct_exists(_cfg, "title") && !is_undefined(_cfg.title)) title = _cfg.title;
 	var _val = "";
 	if (variable_struct_exists(_cfg, "value") && !is_undefined(_cfg.value)) _val = string(_cfg.value);
@@ -44,7 +32,6 @@ ask = function(_cfg) {
 	view_px = 0;
 	ensure_caret();
 	keyboard_string = "";
-	ui_open(self);
 }
 
 ensure_caret = function() {
@@ -80,11 +67,9 @@ cancel = function() {
 finish = function(_ok) {
 	var _c = cfg;
 	var _s = edit.get_text();
-	active = false;
-	visible = false;
 	cfg = undefined;
 	keyboard_string = "";
-	if (!is_undefined(global.ui_modal) && global.ui_modal == id) ui_close();
+	ui_close();
 	if (is_struct(_c)) {
 		if (_ok) {
 			if (!is_undefined(_c.on_confirm)) _c.on_confirm(_s);
@@ -92,5 +77,5 @@ finish = function(_ok) {
 			_c.on_cancel();
 		}
 	}
-	if (!active && array_length(queue) > 0) ask(array_shift(queue));
+	instance_destroy();
 }

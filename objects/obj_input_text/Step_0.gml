@@ -1,5 +1,3 @@
-if (!active) exit;
-
 var _typed = keyboard_string;
 keyboard_string = "";
 

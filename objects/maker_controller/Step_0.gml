@@ -165,3 +165,5 @@ with(maker)
 if (!maker.edit_mode){
 	event_user(0);
 }
+
+undo_tick();

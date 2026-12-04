@@ -113,12 +113,30 @@ range_snap = function(_f, _v) {
 	return clamp(_lo+_n*_st, _lo, _hi);
 }
 
-field_number = function(_f) {
-    var itext=string_trim(_f.te.get_text())
-	var _v = (itext=="")?0:real(itext);
-	if (_f.lo != "" && _v < real(_f.lo)) _v = real(_f.lo);
-	if (_f.hi != "" && _v > real(_f.hi)) _v = real(_f.hi);
-	return _v;
+text_is_number = function(_text) {
+	_text = string_trim(_text);
+	if (_text == "") return false;
+	var _dot = false;
+	var _digit = false;
+	var _len = string_length(_text);
+	for (var _i = 1; _i <= _len; _i++) {
+		var _ch = string_char_at(_text, _i);
+		if ((_ch == "+" || _ch == "-") && _i == 1) continue;
+		if (_ch == "." && !_dot) {
+			_dot = true;
+			continue;
+		}
+		var _ord = ord(_ch);
+		if (_ord < 48 || _ord > 57) return false;
+		_digit = true;
+	}
+	return _digit && string_char_at(_text, _len) != ".";
+}
+
+text_to_num = function(_text, _fallback) {
+	if (is_numeric(_text)) return _text;
+	if (text_is_number(string(_text))) return real(string_trim(string(_text)));
+	return _fallback;
 }
 
 field_y = function(_i) {
@@ -189,16 +207,13 @@ field_make = function(_p) {
 	switch (_f.kind) {
 		case "int":
 		case "nid":
-			_f.te = new TextEdit(false);
-			_f.te.set_text(string(floor(real(_raw))));
-			break;
 		case "number":
 		case "beat":
 			_f.te = new TextEdit(false);
-			_f.te.set_text(num_text(real(_raw)));
+			_f.te.set_text(string(_raw));
 			break;
 		case "range":
-			_f.num = range_snap(_f, real(_raw));
+			_f.num = range_snap(_f, text_to_num(_raw, 0));
 			break;
 		case "bool":
 			_f.on = (_raw == true || string(_raw) == "true" || string(_raw) == "1");
@@ -250,11 +265,9 @@ apply_field = function(_f) {
 	switch (_f.kind) {
 		case "int":
 		case "nid":
-			core.set_param(_s.id, _aid, _f.key, floor(field_number(_f)));
-			break;
 		case "number":
 		case "beat":
-			core.set_param(_s.id, _aid, _f.key, field_number(_f));
+			core.set_param(_s.id, _aid, _f.key, _f.te.get_text());
 			break;
 		case "range":
 			core.set_param(_s.id, _aid, _f.key, _f.num);

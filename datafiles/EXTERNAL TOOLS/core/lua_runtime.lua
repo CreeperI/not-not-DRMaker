@@ -58,6 +58,17 @@ local function _number_or(value, fallback)
 	return n
 end
 
+local function _param_number(value, fallback, label, strict)
+	if value == nil then return _number_or(value, fallback) end
+	local n = tonumber(value)
+	if n ~= nil then return n end
+	if not strict then return _number_or(value, fallback) end
+	if type(value) == "string" and string.match(value, "^%s*$") then
+		return _number_or(value, fallback)
+	end
+	error("parameter \"" .. label .. "\" is not a number: " .. _s(value), 0)
+end
+
 local function _check_param(key, d)
 	if type(d) ~= "table" then error("api.register param definition must be a table: " .. _s(key), 2) end
 	local t = d.type or "any"
@@ -104,26 +115,27 @@ local function _param_keys(schema)
 	return keys
 end
 
-local function _resolve(schema, raw)
+local function _resolve(schema, raw, strict)
 	local cfg = {}
 	raw = raw or {}
 	for key, def in pairs(schema or {}) do
 		local t = def.type or "any"
 		local want = raw[key]
+		local label = _s(def.label or key)
 		local v
 		if t == "int" then
-			v = math.floor(_number_or(want, def.default))
+			v = math.floor(_param_number(want, def.default, label, strict))
 			v = _clamp(v, def.min, def.max)
 		elseif t == "number" or t == "beat" then
-			v = _number_or(want, def.default)
+			v = _param_number(want, def.default, label, strict)
 			v = _clamp(v, def.min, def.max)
 		elseif t == "nid" then
-			v = math.floor(_number_or(want, def.default))
+			v = math.floor(_param_number(want, def.default, label, strict))
 			v = _clamp(v, def.min, def.max)
 		elseif t == "range" then
 			local base = tonumber(def.min) or 0
 			local step = tonumber(def.step) or 1
-			v = _clamp(_number_or(want, def.default), def.min, def.max)
+			v = _clamp(_param_number(want, def.default, label, strict), def.min, def.max)
 			if step > 0 then
 				v = base + math.floor((v - base) / step + 0.5) * step
 			end
@@ -208,12 +220,15 @@ function __register(id, label, desc, params, func_run)
 	local schema = params or {}
 	local keys = _param_keys(schema)
 
-	local cfg = _resolve(schema, p.saved[id])
+	local raw = p.saved[id]
+	local cfg = _resolve(schema, raw)
 	p.bucket[id] = {
 		id = id,
 		label = label or id,
 		desc = desc or "",
 		run = func_run,
+		schema = schema,
+		raw = raw,
 		cfg = cfg,
 	}
 
@@ -256,11 +271,13 @@ function __run(script_id, action_id, ctx_text)
 	if bucket == nil then return "0\nscript is not loaded: " .. _s(script_id) end
 	local act = bucket[action_id]
 	if act == nil then return "0\naction not found: " .. _s(action_id) end
+	local okc, cfg = pcall(_resolve, act.schema, act.raw, true)
+	if not okc then return "0\n" .. tostring(cfg) end
 	local ctx = _kv(ctx_text)
 	ctx.script = script_id
 	ctx.action = action_id
-	ctx.params = act.cfg
-	local ok, res = _guarded(act.run, ctx, act.cfg)
+	ctx.params = cfg
+	local ok, res = _guarded(act.run, ctx, cfg)
 	if not ok then return "0\n" .. tostring(res) end
 	return "1\n" .. _s(res)
 end

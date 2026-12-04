@@ -5,6 +5,12 @@ btn_trigger = function() {
 	return ui_press(mb_any);
 }
 btn_activate = function() {
-	undo_begin("Change OFFSET");
-	maker.OFFSET = real(get_string("Change the OFFSET to :", string(maker.OFFSET)));
+	input_box_open({
+		title: "Change the OFFSET to :",
+		value: string(maker.OFFSET),
+		on_confirm: method(self, function(_s) {
+			undo_begin("Change OFFSET");
+			maker.OFFSET = real(_s);
+		})
+	});
 }

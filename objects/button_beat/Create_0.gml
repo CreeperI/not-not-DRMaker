@@ -5,6 +5,12 @@ btn_trigger = function() {
 	return ui_press(mb_any);
 }
 btn_activate = function() {
-	undo_begin("Change BEAT");
-	maker.BEAT = real(get_string("Change the global BEAT to :", string(maker.BEAT)));
+	input_box_open({
+		title: "Change the global BEAT to :",
+		value: string(maker.BEAT),
+		on_confirm: method(self, function(_s) {
+			undo_begin("Change BEAT");
+			maker.BEAT = real(_s);
+		})
+	});
 }

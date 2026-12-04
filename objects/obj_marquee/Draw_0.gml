@@ -11,8 +11,8 @@ if(!is_undefined(maker.range_from))
     draw_set_alpha(fill_alpha);
     draw_rectangle(0,_a,400,_b,false);
     draw_set_alpha(1);
-    draw_line(0,_y0,400,_y0);
-    if(_y1 != _y0) draw_line(0,_y1,400,_y1);
+    draw_line_width(0,_y0,400,_y0,4);
+    if(_y1 != _y0) draw_line_width(0,_y1,400,_y1,4);
 }
 
 if(!grab || !dragging) exit;

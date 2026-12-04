@@ -213,7 +213,7 @@ sel_range_set = method(self, function(_a, _b) {
 });
 
 // 删除选中的音符，返回删除数量
-sel_delete = method(self, function(_label) {
+sel_delete = method(self, function(_label="") {
     var _list,_len,_i;
     if(!is_string(_label) || _label == "") _label = "Delete notes";
     _list = sel_notes();

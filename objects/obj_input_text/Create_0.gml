@@ -72,8 +72,8 @@ finish = function(_ok) {
 	ui_close();
 	if (is_struct(_c)) {
 		if (_ok) {
-			if (!is_undefined(_c.on_confirm)) _c.on_confirm(_s);
-		} else if (!is_undefined(_c.on_cancel)) {
+			if (variable_struct_exists(_c, "on_confirm") && !is_undefined(_c.on_confirm)) _c.on_confirm(_s);
+		} else if (variable_struct_exists(_c, "on_cancel") && !is_undefined(_c.on_cancel)) {
 			_c.on_cancel();
 		}
 	}

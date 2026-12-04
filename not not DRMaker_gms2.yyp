@@ -30,6 +30,7 @@
     {"$GMIncludedFile":"","%Name":"不要动这里面的文件，除非你知道你在做什么","CopyToMask":-1,"filePath":"datafiles/EXTERNAL TOOLS/core","name":"不要动这里面的文件，除非你知道你在做什么","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
     {"$GMIncludedFile":"","%Name":"lua_api.md","CopyToMask":-1,"filePath":"datafiles/EXTERNAL TOOLS","name":"lua_api.md","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
     {"$GMIncludedFile":"","%Name":"Note Fillings.lua","CopyToMask":-1,"filePath":"datafiles/EXTERNAL TOOLS/scripts","name":"Note Fillings.lua","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
+    {"$GMIncludedFile":"","%Name":"TimingFilling.lua","CopyToMask":-1,"filePath":"datafiles/EXTERNAL TOOLS/scripts","name":"TimingFilling.lua","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
     {"$GMIncludedFile":"","%Name":"README.md","CopyToMask":-1,"filePath":"datafiles","name":"README.md","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
     {"$GMIncludedFile":"","%Name":"Update.md","CopyToMask":-1,"filePath":"datafiles","name":"Update.md","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
   ],

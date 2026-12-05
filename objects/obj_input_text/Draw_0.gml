@@ -12,7 +12,9 @@ draw_set_valign(fa_middle);
 draw_set_alpha(1);
 
 draw_set_color(c_white);
-draw_text(panel_x+24, panel_y+30, title);
+for (var _ti = 0; _ti < array_length(title_lines); _ti += 1) {
+	draw_text(panel_x+24, panel_y+30+_ti*line_h, title_lines[_ti]);
+}
 
 draw_set_color($1a1a1a);
 draw_rectangle(field_x, field_y, field_x+field_w, field_y+field_h, false);
@@ -46,8 +48,6 @@ var _cx = clamp(text_x+edit.col_x(0, edit.caret_col)-view_px, field_x+2, field_x
 draw_set_color(c_white);
 draw_line(_cx, field_y+9, _cx, field_y+field_h-9);
 
-draw_set_color(c_gray);
-draw_text(panel_x+24, btn_ok.y+btn_h*0.5, "Enter confirm    Esc cancel");
 
 var _btns = [{b:btn_ok, label:"OK"}, {b:btn_cancel, label:"Cancel"}];
 for (var _i = 0; _i < array_length(_btns); _i += 1) {

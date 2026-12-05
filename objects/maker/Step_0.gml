@@ -37,15 +37,27 @@ if(ui_release(mb_left) || (ui_press(mb_left) && !keyboard_check(vk_control)))
 
 if(ui_press(mb_left)&&mouse_in(1000,600,1050,620))
 {
-    f_s=real(get_string("Input from start:",string(f_s)));
+    input_box_open({
+        title: "Input from start:",
+        value: string(f_s),
+        on_confirm: method(self, function(_s) { f_s=real(_s); })
+    });
 }
 if(ui_press(mb_left)&&mouse_in(1100,600,1150,620))
 {
-    f_e=real(get_string("Input from end:",string(f_e)));
+    input_box_open({
+        title: "Input from end:",
+        value: string(f_e),
+        on_confirm: method(self, function(_s) { f_e=real(_s); })
+    });
 }
 if(ui_press(mb_left)&&mouse_in(1000,650,1050,670))
 {
-    t_s=real(get_string("Input to:",string(t_s)));
+    input_box_open({
+        title: "Input to:",
+        value: string(t_s),
+        on_confirm: method(self, function(_s) { t_s=real(_s); })
+    });
 }
 if(ui_press(mb_right)&&mouse_in(1000,600,1050,620))
 {
@@ -61,11 +73,19 @@ if(ui_press(mb_right)&&mouse_in(1000,650,1050,670))
 }
 if(ui_press(mb_left)&&mouse_in(1100,650,1150,670))
 {
-    t_e=real(get_string("Input change:",string(t_e)));
+    input_box_open({
+        title: "Input change:",
+        value: string(t_e),
+        on_confirm: method(self, function(_s) { t_e=real(_s); })
+    });
 }
 if(ui_press(mb_left)&&mouse_in(1100,550,1150,570))
 {
-    str_input=get_string("Input a String:",str_input);
+    input_box_open({
+        title: "Input a String:",
+        value: str_input,
+        on_confirm: method(self, function(_s) { str_input=_s; })
+    });
 }
 
 current_sss-=(current_sss-current_ss)/4;
@@ -129,19 +149,34 @@ if(!play && alarm[0]==-1)
 //add bpm
 if(ui_release(mb_left) && mouse_in(1200,60,1250,80))
 {
-    if(show_question("Input miss will freeze soft. Save now?"))
-    {
-        kakidashi(SONGS_SAVE);
-        var bpm_cnt=array_length(bpm_list);
-        b=real(get_string("Where is the BPM ?",string(bpm_list[bpm_cnt-1].time)));
-        a=real(get_string("That BPM is ?"     ,string(bpm_list[bpm_cnt-1].val)));
-        undo_begin("Add BPM");
-        var _bpm_add=new BPM(b,a,0);
-        undo_tbl_add(0,_bpm_add);
-        array_push(bpm_list,_bpm_add);
-        bpm_narabi();
-        bpm_dirty=true;
-    }
+    question_box_open({
+        text: "Input miss will freeze soft. Save now?",
+        on_yes: method(self, function() {
+            kakidashi(SONGS_SAVE);
+            var _bpm_cnt=array_length(bpm_list);
+            input_box_open({
+                title: "Where is the BPM ?",
+                value: string(bpm_list[_bpm_cnt-1].time),
+                on_confirm: method(self, function(_s) {
+                    b=real(_s);
+                    var _bpm_cnt2=array_length(bpm_list);
+                    input_box_open({
+                        title: "That BPM is ?",
+                        value: string(bpm_list[_bpm_cnt2-1].val),
+                        on_confirm: method(self, function(_s2) {
+                            a=real(_s2);
+                            undo_begin("Add BPM");
+                            var _bpm_add=new BPM(b,a,0);
+                            undo_tbl_add(0,_bpm_add);
+                            array_push(bpm_list,_bpm_add);
+                            bpm_narabi();
+                            bpm_dirty=true;
+                        })
+                    });
+                })
+            });
+        })
+    });
 }
 //reset bpm
 if(ui_release(mb_left) && mouse_in(1250,60,1300,80))
@@ -150,14 +185,26 @@ if(ui_release(mb_left) && mouse_in(1250,60,1300,80))
     a=get_integer("Which you want to change ?",string(bpm_cnt-1));
     if(a<bpm_cnt)
     {
-        b=real(get_string("Where is the BPM ?",string(bpm_list[a].time)));
-        c=real(get_string("Change to BPM ?"   ,string(bpm_list[a].val)));
-        undo_begin("Change BPM");
-        undo_tbl_set(0,bpm_list[a]);
-        bpm_list[a].time=b;
-        bpm_list[a].val=c;
-        bpm_narabi();
-        bpm_dirty=true;
+        input_box_open({
+            title: "Where is the BPM ?",
+            value: string(bpm_list[a].time),
+            on_confirm: method(self, function(_s) {
+                b=real(_s);
+                input_box_open({
+                    title: "Change to BPM ?",
+                    value: string(bpm_list[a].val),
+                    on_confirm: method(self, function(_s2) {
+                        c=real(_s2);
+                        undo_begin("Change BPM");
+                        undo_tbl_set(0,bpm_list[a]);
+                        bpm_list[a].time=b;
+                        bpm_list[a].val=c;
+                        bpm_narabi();
+                        bpm_dirty=true;
+                    })
+                });
+            })
+        });
     }
     else
     {
@@ -181,50 +228,78 @@ if(ui_release(mb_left) && mouse_in(1300,60,1350,80) && array_length(bpm_list)>1)
 //copy sc
 if(ui_release(mb_left) && mouse_in(1400,40,1450,60))
 {
-    if(show_question("Input miss will freeze soft. Save now?"))
-    {   
-        kakidashi(SONGS_SAVE);
-        sc_id_seq=get_string(@"Input the SC ID sequence you want to copy. Use comma(,) to seperate each ID or wave(~) to appoint a continuous sequence.
-        i.e. '2,3,4,5,6' appoints the SCs which id are 2,3,4,5,6; 2~7 are 2,3,4,5,6,7; 2~8~2 are 2,4,6,8; ~8 are 0,1,2...8; 2~ are 2,3,4,5,...,SCN-1",sc_id_seq);
-        sc_copy_dest=real(get_string("Where do you want copy to?",string(sc_copy_dest)));
-        var _ids,_n0,_base,_src,_cnt;
-        _ids=sc_seq_parse(sc_id_seq);
-        _n0=array_length(sc_list);
-        _base=0;
-        _cnt=0;
-        undo_begin("Copy SC");
-        for(var i=0;i<array_length(_ids);i+=1)
-        {
-            if(_ids[i]<0 || _ids[i]>=_n0) continue;
-            _src=sc_opt(sc_list,_ids[i]);
-            if(_cnt==0) _base=_src.time;
-            var _sc_add=new SC(sc_copy_dest+_src.time-_base,_src.val,0);
-            undo_tbl_add(1,_sc_add);
-            array_push(sc_list,_sc_add);
-            _cnt+=1;
-        }
-        if(_cnt==0) show_message("Invalid Sequence");
-        sc_narabi();
-        sc_dirty=true;
-    }
+    question_box_open({
+        text: "Input miss will freeze soft. Save now?",
+        on_yes: method(self, function() {
+            kakidashi(SONGS_SAVE);
+            input_box_open({
+                title: "Input the SC ID sequence you want to copy. Use comma(,) to seperate each ID or wave(~) to appoint a continuous sequence.\n        i.e. '2,3,4,5,6' appoints the SCs which id are 2,3,4,5,6; 2~7 are 2,3,4,5,6,7; 2~8~2 are 2,4,6,8; ~8 are 0,1,2...8; 2~ are 2,3,4,5,...,SCN-1",
+                value: sc_id_seq,
+                on_confirm: method(self, function(_s) {
+                    sc_id_seq=_s;
+                    input_box_open({
+                        title: "Where do you want copy to?",
+                        value: string(sc_copy_dest),
+                        on_confirm: method(self, function(_s2) {
+                            sc_copy_dest=real(_s2);
+                            var _ids,_n0,_base,_src,_cnt;
+                            _ids=sc_seq_parse(sc_id_seq);
+                            _n0=array_length(sc_list);
+                            _base=0;
+                            _cnt=0;
+                            undo_begin("Copy SC");
+                            for(var i=0;i<array_length(_ids);i+=1)
+                            {
+                                if(_ids[i]<0 || _ids[i]>=_n0) continue;
+                                _src=sc_opt(sc_list,_ids[i]);
+                                if(_cnt==0) _base=_src.time;
+                                var _sc_add=new SC(sc_copy_dest+_src.time-_base,_src.val,0);
+                                undo_tbl_add(1,_sc_add);
+                                array_push(sc_list,_sc_add);
+                                _cnt+=1;
+                            }
+                            if(_cnt==0) show_message("Invalid Sequence");
+                            sc_narabi();
+                            sc_dirty=true;
+                        })
+                    });
+                })
+            });
+        })
+    });
 }
 
 //add sc
 if(ui_release(mb_left) && mouse_in(1400,60,1450,80))
 {
-    if(show_question("Input miss will freeze soft. Save now?"))
-    {
-        kakidashi(SONGS_SAVE);
-        var sc_cnt=array_length(sc_list);
-        b=real(get_string("Where is the SpeedChange ?"   ,string(sc_list[sc_cnt-1].time)));
-        a=real(get_string("That SpeedChange is ?",string(sc_list[sc_cnt-1].val)));
-        undo_begin("Add SC");
-        var _sc_new=new SC(b,a,0);
-        undo_tbl_add(1,_sc_new);
-        array_push(sc_list,_sc_new);
-        sc_narabi();
-        sc_dirty=true;
-    }
+    question_box_open({
+        text: "Input miss will freeze soft. Save now?",
+        on_yes: method(self, function() {
+            kakidashi(SONGS_SAVE);
+            var _sc_cnt=array_length(sc_list);
+            input_box_open({
+                title: "Where is the SpeedChange ?",
+                value: string(sc_list[_sc_cnt-1].time),
+                on_confirm: method(self, function(_s) {
+                    b=real(_s);
+                    var _sc_cnt2=array_length(sc_list);
+                    input_box_open({
+                        title: "That SpeedChange is ?",
+                        value: string(sc_list[_sc_cnt2-1].val),
+                        on_confirm: method(self, function(_s2) {
+                            a=real(_s2);
+                            undo_begin("Add SC");
+                            var _sc_new=new SC(b,a,0);
+                            undo_tbl_add(1,_sc_new);
+                            array_push(sc_list,_sc_new);
+                            sc_narabi();
+                            sc_dirty=true;
+                        })
+                    });
+                })
+            });
+        })
+    });
 }
 //reset sc
 if(ui_release(mb_left) && mouse_in(1450,60,1500,80))
@@ -233,14 +308,26 @@ if(ui_release(mb_left) && mouse_in(1450,60,1500,80))
     a=get_integer("Which you want to change ?",string(sc_cnt-1));
     if(a<sc_cnt)
     {
-        b=real(get_string("Where is the SC ?",string(sc_list[a].time)));
-        c=real(get_string("Change to SC ?"   ,string(sc_list[a].val)));
-        undo_begin("Change SC");
-        undo_tbl_set(1,sc_list[a]);
-        sc_list[a].time=b;
-        sc_list[a].val=c;
-        bpm_narabi();
-        sc_dirty=true;
+        input_box_open({
+            title: "Where is the SC ?",
+            value: string(sc_list[a].time),
+            on_confirm: method(self, function(_s) {
+                b=real(_s);
+                input_box_open({
+                    title: "Change to SC ?",
+                    value: string(sc_list[a].val),
+                    on_confirm: method(self, function(_s2) {
+                        c=real(_s2);
+                        undo_begin("Change SC");
+                        undo_tbl_set(1,sc_list[a]);
+                        sc_list[a].time=b;
+                        sc_list[a].val=c;
+                        bpm_narabi();
+                        sc_dirty=true;
+                    })
+                });
+            })
+        });
     }
     else
     {

@@ -1,9 +1,14 @@
+if (ui_blocked()) exit;
+
 if(keyboard_check_pressed(vk_escape))
 {
-    if(show_question("Are you sure to EXIT ?"))
-    {
-        game_end();
-    }
+    question_box_open({
+        text: "Are you sure to EXIT ?",
+        on_yes: method(self, function() {
+            game_end();
+        })
+    });
+    exit;
 }
 
 if (keyboard_check_pressed(ord("R"))){

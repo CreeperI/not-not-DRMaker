@@ -59,3 +59,32 @@ function col_to_rgb(col)
 {
     return make_colour_rgb(colour_get_blue(col),colour_get_green(col),colour_get_red(col))
 }
+
+/// @description 按像素宽度换行，保留原有换行；超长单词按字符拆
+function wrap_text(_s, _w) {
+	var _out = [];
+	var _paras = string_split(_s, "\n");
+	for (var _p = 0; _p < array_length(_paras); _p += 1) {
+		var _para = _paras[_p];
+		var _line = "";
+		var _space = 0;
+		for (var _i = 1; _i <= string_length(_para); _i += 1) {
+			var _ch = string_char_at(_para, _i);
+			if (_line != "" && string_width(_line + _ch) > _w) {
+				if (_space > 0) {
+					array_push(_out, string_copy(_line, 1, _space-1));
+					_line = string_copy(_line, _space+1, string_length(_line)-_space);
+				} else {
+					array_push(_out, _line);
+					_line = "";
+				}
+				_space = 0;
+			}
+			_line += _ch;
+			if (_ch == " ") _space = string_length(_line);
+		}
+		array_push(_out, _line);
+	}
+	if (array_length(_out) == 0) _out = [""];
+	return _out;
+}

@@ -1,9 +1,12 @@
 event_inherited();
 panel_w = 720;
-panel_h = 212;
+panel_h = 192;
 panel_x = (room_width-panel_w)*0.5;
 panel_y = (room_height-panel_h)*0.5;
 title = "Input";
+title_lines = [""];
+line_h = 20;
+armed = false;
 
 text_pad = 12;
 field_x = panel_x+24;
@@ -13,10 +16,10 @@ field_h = 44;
 field_text_w = field_w-text_pad*2;
 text_x = field_x+text_pad;
 
-btn_w = 96;
+btn_w = 200;
 btn_h = 34;
-btn_ok = {x:panel_x+panel_w-24-btn_w, y:panel_y+panel_h-24-btn_h, w:btn_w, h:btn_h};
-btn_cancel = {x:btn_ok.x-btn_w-10, y:btn_ok.y, w:btn_w, h:btn_h};
+btn_ok = {x:panel_x+48, y:panel_y+panel_h-24-btn_h, w:btn_w, h:btn_h};
+btn_cancel = {x:panel_x+panel_w-48-btn_w, y:btn_ok.y, w:btn_w, h:btn_h};
 
 edit = new TextEdit(false);
 cfg = undefined;
@@ -27,10 +30,24 @@ setup = function(_cfg) {
 	if (variable_struct_exists(_cfg, "title") && !is_undefined(_cfg.title)) title = _cfg.title;
 	var _val = "";
 	if (variable_struct_exists(_cfg, "value") && !is_undefined(_cfg.value)) _val = string(_cfg.value);
+
+	var _f = draw_get_font();
+	draw_set_font(global.FONT);
+	line_h = string_height("Ag");
+	title_lines = wrap_text(title, panel_w-48);
+	var _extra = (array_length(title_lines)-1)*line_h;
+	panel_h = 192+_extra;
+	panel_y = (room_height-panel_h)*0.5;
+	field_y = panel_y+62+_extra;
+	btn_ok.y = panel_y+panel_h-24-btn_h;
+	btn_cancel.y = btn_ok.y;
+	draw_set_font(_f);
+
 	edit.set_text(_val);
 	edit.select_all();
 	view_px = 0;
 	ensure_caret();
+	armed = false;
 	keyboard_string = "";
 }
 

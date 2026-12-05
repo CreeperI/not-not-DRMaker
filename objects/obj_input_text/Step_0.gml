@@ -1,6 +1,11 @@
 var _typed = keyboard_string;
 keyboard_string = "";
 
+if (!armed) {
+	armed = true;
+	exit;
+}
+
 if (keyboard_check_pressed(vk_escape)) {
 	cancel();
 	exit;

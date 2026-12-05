@@ -58,9 +58,9 @@ setup = function(_cfg) {
 
 	panel_h = 30+array_length(lines)*line_h+24+btn_h+22;
 	panel_y = (room_height-panel_h)*0.5;
-	btn_yes.x = panel_x+panel_w-text_pad-btn_w;
+	btn_yes.x = panel_x+text_pad;
 	btn_yes.y = panel_y+panel_h-22-btn_h;
-	btn_no.x = btn_yes.x-btn_w-10;
+	btn_no.x = panel_x+panel_w-text_pad-btn_w;
 	btn_no.y = btn_yes.y;
 	armed = false;
 	keyboard_string = "";

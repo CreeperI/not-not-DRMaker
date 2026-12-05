@@ -12,9 +12,11 @@ draw_set_valign(fa_top);
 draw_set_alpha(1);
 
 draw_set_color($e8e8e8);
+draw_set_halign(fa_center);
 for (var _i = 0; _i < array_length(lines); _i += 1) {
-	draw_text(panel_x+text_pad, panel_y+30+_i*line_h, lines[_i]);
+	draw_text(panel_x+panel_w*0.5, panel_y+30+_i*line_h, lines[_i]);
 }
+draw_set_halign(fa_left);
 
 var _btns = [btn_yes, btn_no];
 for (var _j = 0; _j < array_length(_btns); _j += 1) {

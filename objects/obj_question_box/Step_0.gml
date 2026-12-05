@@ -1,5 +1,10 @@
 keyboard_string = "";
 
+if (!armed) {
+	armed = true;
+	exit;
+}
+
 if (keyboard_check_pressed(vk_escape)) {
 	finish(false);
 	exit;

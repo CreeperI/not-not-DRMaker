@@ -11,6 +11,7 @@ btn_w = 100;
 btn_h = 34;
 lines = [];
 cfg = undefined;
+armed = false;
 btn_yes = {x:0, y:0, w:btn_w, h:btn_h, label:"Yes"};
 btn_no = {x:0, y:0, w:btn_w, h:btn_h, label:"No"};
 
@@ -61,6 +62,7 @@ setup = function(_cfg) {
 	btn_yes.y = panel_y+panel_h-22-btn_h;
 	btn_no.x = btn_yes.x-btn_w-10;
 	btn_no.y = btn_yes.y;
+	armed = false;
 	keyboard_string = "";
 }
 

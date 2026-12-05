@@ -182,48 +182,62 @@ if(ui_release(mb_left) && mouse_in(1200,60,1250,80))
 if(ui_release(mb_left) && mouse_in(1250,60,1300,80))
 {
     var bpm_cnt=array_length(bpm_list);
-    a=get_integer("Which you want to change ?",string(bpm_cnt-1));
-    if(a<bpm_cnt)
-    {
-        input_box_open({
-            title: "Where is the BPM ?",
-            value: string(bpm_list[a].time),
-            on_confirm: method(self, function(_s) {
-                b=real(_s);
+    input_box_open({
+        title: "Which you want to change ?",
+        value: string(bpm_cnt-1),
+        on_confirm: method(self, function(_s) {
+            a=int(real(_s));
+            var _bpm_n=array_length(bpm_list);
+            if(a>=0 && a<_bpm_n)
+            {
                 input_box_open({
-                    title: "Change to BPM ?",
-                    value: string(bpm_list[a].val),
+                    title: "Where is the BPM ?",
+                    value: string(bpm_list[a].time),
                     on_confirm: method(self, function(_s2) {
-                        c=real(_s2);
-                        undo_begin("Change BPM");
-                        undo_tbl_set(0,bpm_list[a]);
-                        bpm_list[a].time=b;
-                        bpm_list[a].val=c;
-                        bpm_narabi();
-                        bpm_dirty=true;
+                        b=real(_s2);
+                        input_box_open({
+                            title: "Change to BPM ?",
+                            value: string(bpm_list[a].val),
+                            on_confirm: method(self, function(_s3) {
+                                c=real(_s3);
+                                undo_begin("Change BPM");
+                                undo_tbl_set(0,bpm_list[a]);
+                                bpm_list[a].time=b;
+                                bpm_list[a].val=c;
+                                bpm_narabi();
+                                bpm_dirty=true;
+                            })
+                        });
                     })
                 });
-            })
-        });
-    }
-    else
-    {
-        show_message("tan(90)");
-    }
+            }
+            else
+            {
+                show_message("tan(90)");
+            }
+        })
+    });
 }
 //delete bpm
 if(ui_release(mb_left) && mouse_in(1300,60,1350,80) && array_length(bpm_list)>1)
 {
     var bpm_cnt=array_length(bpm_list);
-    a=clamp(get_integer("Which BPM will you want to delete ?",bpm_cnt-1),0,bpm_cnt-1);
-    undo_begin("Delete BPM");
-    undo_tbl_del(0,bpm_list[a],a);
-    array_delete(bpm_list,a,1);
-    if(array_length(bpm_list)>1)
-    {
-        bpm_narabi();
-    }
-    bpm_dirty=true;
+    input_box_open({
+        title: "Which BPM will you want to delete ?",
+        value: string(bpm_cnt-1),
+        on_confirm: method(self, function(_s) {
+            var _bpm_n=array_length(bpm_list);
+            a=clamp(int(real(_s)),0,_bpm_n-1);
+            undo_begin("Delete BPM");
+            undo_tbl_del(0,bpm_list[a],a);
+            array_delete(bpm_list,a,1);
+            if(array_length(bpm_list)>1)
+            {
+                bpm_narabi();
+            }
+            bpm_dirty=true;
+        })
+    });
 }
 //copy sc
 if(ui_release(mb_left) && mouse_in(1400,40,1450,60))
@@ -305,48 +319,62 @@ if(ui_release(mb_left) && mouse_in(1400,60,1450,80))
 if(ui_release(mb_left) && mouse_in(1450,60,1500,80))
 {
     var sc_cnt=array_length(sc_list);
-    a=get_integer("Which you want to change ?",string(sc_cnt-1));
-    if(a<sc_cnt)
-    {
-        input_box_open({
-            title: "Where is the SC ?",
-            value: string(sc_list[a].time),
-            on_confirm: method(self, function(_s) {
-                b=real(_s);
+    input_box_open({
+        title: "Which you want to change ?",
+        value: string(sc_cnt-1),
+        on_confirm: method(self, function(_s) {
+            a=int(real(_s));
+            var _sc_n=array_length(sc_list);
+            if(a>=0 && a<_sc_n)
+            {
                 input_box_open({
-                    title: "Change to SC ?",
-                    value: string(sc_list[a].val),
+                    title: "Where is the SC ?",
+                    value: string(sc_list[a].time),
                     on_confirm: method(self, function(_s2) {
-                        c=real(_s2);
-                        undo_begin("Change SC");
-                        undo_tbl_set(1,sc_list[a]);
-                        sc_list[a].time=b;
-                        sc_list[a].val=c;
-                        bpm_narabi();
-                        sc_dirty=true;
+                        b=real(_s2);
+                        input_box_open({
+                            title: "Change to SC ?",
+                            value: string(sc_list[a].val),
+                            on_confirm: method(self, function(_s3) {
+                                c=real(_s3);
+                                undo_begin("Change SC");
+                                undo_tbl_set(1,sc_list[a]);
+                                sc_list[a].time=b;
+                                sc_list[a].val=c;
+                                bpm_narabi();
+                                sc_dirty=true;
+                            })
+                        });
                     })
                 });
-            })
-        });
-    }
-    else
-    {
-        show_message("tan(90)");
-    }
+            }
+            else
+            {
+                show_message("tan(90)");
+            }
+        })
+    });
 }
 //delete sc
 if(ui_release(mb_left) && mouse_in(1500,60,1550,80) && array_length(sc_list)>1)
 {
     var sc_cnt=array_length(sc_list);
-    a=clamp(get_integer("Which SC will you want to delete ?",sc_cnt-1),0,sc_cnt-1);
-    undo_begin("Delete SC");
-    undo_tbl_del(1,sc_list[a],a);
-    array_delete(sc_list,a,1);
-    if(array_length(sc_list)>1)
-    {
-        sc_narabi();
-    }
-    sc_dirty=true;
+    input_box_open({
+        title: "Which SC will you want to delete ?",
+        value: string(sc_cnt-1),
+        on_confirm: method(self, function(_s) {
+            var _sc_n=array_length(sc_list);
+            a=clamp(int(real(_s)),0,_sc_n-1);
+            undo_begin("Delete SC");
+            undo_tbl_del(1,sc_list[a],a);
+            array_delete(sc_list,a,1);
+            if(array_length(sc_list)>1)
+            {
+                sc_narabi();
+            }
+            sc_dirty=true;
+        })
+    });
 }
 kind_light-=0.02;
 mouse_light-=0.02;

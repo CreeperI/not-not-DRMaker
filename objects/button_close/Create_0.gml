@@ -5,5 +5,10 @@ btn_down = function() {
 	return ui_hold(mb_any);
 }
 btn_activate = function() {
-	if (show_question("Are you sure to EXIT ?")) game_end();
+	question_box_open({
+		text: "Are you sure to EXIT ?",
+		on_yes: method(self, function() {
+			game_end();
+		})
+	});
 }

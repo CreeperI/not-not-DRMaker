@@ -58,7 +58,7 @@ function lrc_yomikomi() {
 	    file_text_readln(f);
 	}
 	file_text_close(f);
-	show_message("Lyric Ready!");
+	obj_log.push("[maker] Lyric Ready!");
 
 
 

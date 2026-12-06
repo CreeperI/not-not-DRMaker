@@ -12,7 +12,7 @@ btn_activate = function() {
 				kakidashi(BACKUP_SAVE);
 				kakidashi(SONGS_SAVE);
 			}
-			show_message("Saved!");
+			obj_log.push("[maker] Chart Backuped.")
 			room_goto(room2);
 		})
 	});

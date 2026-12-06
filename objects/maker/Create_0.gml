@@ -483,7 +483,7 @@ view_updated=true;
 update_view = function(){
 	if (tween_xport != undefined)
 		easyTween.stopTween(tween_xport);
-	tween_xport=easyTween.createTween(self,"dis_xport",dis_xport,cur_xport,0.5,easeOutExpo);
+	tween_xport=easyTween.createTween(self,"dis_xport",dis_xport,cur_xport,0.3,easeOutExpo);
 }
 
 freeze=false

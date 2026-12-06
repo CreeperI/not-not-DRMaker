@@ -56,7 +56,7 @@ with (maker)
             undo_touch(cn);
             cn.width=t_e;
         }
-        show_message("Change "+string(t_s)+" width to "+string(t_e)+" .");
+        obj_log.push("[tools] Change "+string(t_s)+" width to "+string(t_e)+" .");
     }
     btn_click_pos=function()
     {
@@ -68,7 +68,7 @@ with (maker)
             undo_touch(cn);
             cn.pos=t_e;
         }
-        show_message("Change "+string(t_s)+" pos to "+string(t_e)+" .");
+        obj_log.push("[tools] Change "+string(t_s)+" pos to "+string(t_e)+" .");
     }
     btn_click_kind=function()
     {
@@ -80,7 +80,7 @@ with (maker)
             undo_touch(cn);
             cn.kind=t_e;
         }
-        show_message("Change "+string(t_s)+" kind to "+string(t_e)+" .");
+        obj_log.push("[tools] Change "+string(t_s)+" kind to "+string(t_e)+" .");
     }
     btn_click_cdel=function()
     {
@@ -91,7 +91,7 @@ with (maker)
             undo_begin("Delete note");
             note_kill(cn);
         }
-        show_message("Delete "+string(t_s)+" .");
+        obj_log.push("[tools] Delete "+string(t_s)+" .");
     }
     btn_click_par=function()
     {
@@ -104,7 +104,7 @@ with (maker)
             cn.oya=t_e;
             cn.oya_ref=note_by_nid(note_list,t_e);
         }
-        show_message("Change "+string(t_s)+" parent to "+string(t_e)+" .");
+        obj_log.push("[tools] Change "+string(t_s)+" parent to "+string(t_e)+" .");
     }
     btn_click_nsc=function()
     {
@@ -117,7 +117,7 @@ with (maker)
             cn.up=str_input;
             cn.up_arr=nsc_parser(cn.up);
         }
-        show_message("Change "+string(t_s)+" NSC to: "+@"
+        obj_log.push("[tools] Change "+string(t_s)+" NSC to: "+@"
         "+str_input);
     }
     btn_click_dndir=function()
@@ -130,7 +130,7 @@ with (maker)
             undo_touch(cn);
             cn.dndir=str_input;
         }
-        show_message("Change "+string(t_s)+" Scroll Direction to: "+@"
+        obj_log.push("[tools] Change "+string(t_s)+" Scroll Direction to: "+@"
         "+str_input);
     }
 	// [x, y, 宽, 文本, 悬停高亮框, 点击回调]

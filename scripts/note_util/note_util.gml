@@ -66,11 +66,11 @@ function onpu_copy(argument0, argument1, argument2) {
 
 	if(cnt>0)
 	{
-	    show_message("Complete to copy "+string(cnt)+" notes.");
+	    obj_log.push("[tools] Complete to copy "+string(cnt)+" notes.");
 	}
 	else
 	{
-	    show_message("There is no notes in "+string(fs)+" to "+string(fe)+" .");
+	    obj_log.push("[tools] There is no notes in "+string(fs)+" to "+string(fe)+" .");
 	}
 
 }
@@ -114,7 +114,7 @@ function onpu_delete(argument0, argument1) {
 	}
 	else
 	{
-	    show_message("There is no notes in "+string(fs)+" to "+string(fe)+" .");
+	    obj_log.push("[tools] There is no notes in "+string(fs)+" to "+string(fe)+" .");
 	}
 
 
@@ -182,11 +182,11 @@ function onpu_mirror(argument0, argument1) {
 	}
 	if(cnt>0)
 	{
-	    show_message("Complite to mirror "+string(cnt)+" notes.");
+	    obj_log.push("[tools] Complete to mirror "+string(cnt)+" notes.");
 	}
 	else
 	{
-	    show_message("There is no notes in "+string(fs)+" to "+string(fe)+" .");
+	    obj_log.push("[tools] There is no notes in "+string(fs)+" to "+string(fe)+" .");
 	}
 }
 
@@ -254,11 +254,11 @@ function onpu_move(argument0, argument1, argument2) {
 
 	if(cnt>0)
 	{
-	    show_message("Complite to move "+string(cnt)+" notes.");
+	    obj_log.push("[tools] Complite to move "+string(cnt)+" notes.");
 	}
 	else
 	{
-	    show_message("There is no notes in "+string(fs)+" to "+string(fe)+" .");
+	    obj_log.push("[tools] There is no notes in "+string(fs)+" to "+string(fe)+" .");
 	}
 }
 
@@ -327,11 +327,11 @@ function onpu_x(argument0, argument1, argument2) {
 
 	if(cnt>0)
 	{
-	    show_message("Complite to x "+string(cnt)+" notes.");
+	    obj_log.push("[tools] Complete to x "+string(cnt)+" notes.");
 	}
 	else
 	{
-	    show_message("There is no notes in "+string(fs)+" to "+string(fe)+" .");
+	    obj_log.push("[tools] There is no notes in "+string(fs)+" to "+string(fe)+" .");
 	}
 
 

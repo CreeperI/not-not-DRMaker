@@ -84,7 +84,7 @@ function timing_table_metrics() {
 	global.timing_table_cache = {
 		font: global.FONT,
 		col_w: _cw,
-		row_h: _text_h + 6,
+		row_h: _text_h + 8,
 		text_off: _text_off,
 		bpm_x: 1200,
 		bpm_y: 80,

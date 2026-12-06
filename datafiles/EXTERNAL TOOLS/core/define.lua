@@ -69,6 +69,18 @@ function api.warn(text) end
 ---@param ... any
 function api.print(...) end
 
+---@class MessageOptions
+---@field color? string
+---@field fade_in? number
+---@field hold? number
+---@field fade_out? number
+---@field keep? boolean
+
+---@param text string
+---@param opts? MessageOptions
+---@return boolean
+function api.message(text, opts) end
+
 ---@param mode "op"|"run"
 ---@return "op"|"run"
 function api.mode(mode) end

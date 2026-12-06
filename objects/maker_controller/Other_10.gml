@@ -9,7 +9,7 @@ if(keyboard_check_pressed(ord("K")))
             current_kindmax=0;
         }
         current_kind=1;
-        show_message("KindMax change to 1~" + string(kind_max[current_kindmax]));
+        obj_log.push("[maker] KindMax change to 1~" + string(kind_max[current_kindmax]));
 }
 
 if(keyboard_check_pressed(ord("A")))

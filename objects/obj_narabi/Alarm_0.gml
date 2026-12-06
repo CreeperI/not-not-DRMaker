@@ -170,7 +170,7 @@ for(var i=0;i<onpu_last_ss;i+=1)
 }
 
 kakidashi_org(global.SONG_PATH+global.projectname+"."+string(global.HARD)+".txt");
-show_message("Successed!!");
+obj_log.push("[maker] Success!!");
 game_restart();
 
 /* */

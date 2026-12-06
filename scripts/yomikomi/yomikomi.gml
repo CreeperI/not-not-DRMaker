@@ -191,7 +191,7 @@ function yomikomi() {
 
 	if(c)
 	{
-	    show_message("There are "+string(c)+" long note will back...")
+	    obj_log.push("[maker] There are "+string(c)+" long note will back...",{ color:c_orange });
 	}
 	beat_to_realtime();
 	scr_get_scr();

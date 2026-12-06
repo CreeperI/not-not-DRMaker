@@ -36,7 +36,7 @@ with(maker)
 		if(keyboard_check_pressed(ord("S")))
 	    {
 	        kakidashi(SONGS_SAVE);
-	        show_message("Saved!");
+	        obj_log.push("[maker] Chart Saved.")
 	    }
 	}
 	else{
@@ -162,6 +162,12 @@ with(maker)
 	if (keyboard_check_pressed(ord("T"))){
 		debugger.enabled=!debugger.enabled;
 	}
+    if (ui_key_press(vk_left)){
+        button_left.btn_activate()
+    }
+    if (ui_key_press(vk_right)){
+        button_right.btn_activate()
+    }
 }
 
 if (!maker.edit_mode){

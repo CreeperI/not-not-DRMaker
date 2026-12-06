@@ -119,8 +119,6 @@ if (!edit_mode)
 	}
 }
 
-//draw air up
-
 //draw oya
 draw_text_shadow(600,600,"Current PARENT : "+string(current_oya));
 
@@ -208,7 +206,7 @@ draw_text_shadow(1200+_tbl_cw*1.5,83-_tbl.text_off,"SS");
 draw_text_shadow(1200+_tbl_cw*2.5,83-_tbl.text_off,"BPM");
 for(var i=dBPM;i<_bpm_last;i+=1)
 {
-    var _ty=80+_tbl_ch*(i-dBPM+1)+3-_tbl.text_off;
+    var _ty=80+_tbl_ch*(i-dBPM+1)+4-_tbl.text_off;
     draw_text_shadow(1200+_tbl_cw*0.5,_ty,num_table(i));
     draw_text_shadow(1200+_tbl_cw*1.5,_ty,num_table(bpm_list[i].time));
     draw_text_shadow(1200+_tbl_cw*2.5,_ty,num_table(bpm_list[i].val));
@@ -220,7 +218,7 @@ draw_text_shadow(_tbl_sx+_tbl_cw*1.5,83-_tbl.text_off,"SCI");
 draw_text_shadow(_tbl_sx+_tbl_cw*2.5,83-_tbl.text_off,"SC");
 for(var i=dSC;i<_sc_last;i+=1)
 {
-    var _ty=80+_tbl_ch*(i-dSC+1)+3-_tbl.text_off;
+    var _ty=80+_tbl_ch*(i-dSC+1)+4-_tbl.text_off;
     draw_text_shadow(_tbl_sx+_tbl_cw*0.5,_ty,num_table(i));
     draw_text_shadow(_tbl_sx+_tbl_cw*1.5,_ty,num_table(sc_list[i].time));
     draw_text_shadow(_tbl_sx+_tbl_cw*2.5,_ty,num_table(sc_list[i].val));

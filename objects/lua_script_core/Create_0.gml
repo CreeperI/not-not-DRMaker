@@ -13,11 +13,17 @@ lua_saved = {};
 lua_meta = {};
 global.lua_scripts = self;
 
-lua_push_log = function(_text, _is_error = false) {
+lua_push_log = function(_text, _is_error = false, _keep = undefined) {
+	if (is_undefined(_keep)) _keep = _is_error;
 	array_push(lua_log, string(_text));
 	if (array_length(lua_log) > 200) array_delete(lua_log, 0, 1);
 	lua_log_error = _is_error;
 	show_debug_message("[lua] " + string(_text));
+	log_push(string(_text), {
+		color: _is_error ? make_colour_rgb(255, 110, 95) : c_white,
+		keep: _keep,
+		hold: _is_error ? 8 : 4,
+	});
 };
 
 lua_push_warn = function(_text) {

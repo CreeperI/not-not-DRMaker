@@ -13,7 +13,7 @@ if(keyboard_check_pressed(vk_escape))
 
 if (keyboard_check_pressed(ord("R"))){
     search();
-    show_message("SEARCHED")
+    obj_log.push("[selecter] Reloaded.");
 }
 
 y-=(y-ytgt)*0.2;

@@ -215,9 +215,7 @@ if(ui_release(mb_left) && mouse_in(1200+_tbl_cw,60,1200+_tbl_cw*2,80))
                 });
             }
             else
-            {
-                show_message("tan(90)");
-            }
+                obj_log.push("[bpm.reset] tan(90)",{ color:c_orange });
         })
     });
 }
@@ -275,7 +273,7 @@ if(ui_release(mb_left) && mouse_in(_tbl_sx,40,_tbl_sx+_tbl_cw,60))
                                 array_push(sc_list,_sc_add);
                                 _cnt+=1;
                             }
-                            if(_cnt==0) show_message("Invalid Sequence");
+                            if(_cnt==0) obj_log.push("[sc.copy] Invalid Sequence",{ color:c_orange });
                             sc_narabi();
                             sc_dirty=true;
                         })
@@ -353,7 +351,7 @@ if(ui_release(mb_left) && mouse_in(_tbl_sx+_tbl_cw,60,_tbl_sx+_tbl_cw*2,80))
             }
             else
             {
-                show_message("tan(90)");
+                obj_log.push("[sc.reset] tan(90)",{ color:c_orange });
             }
         })
     });

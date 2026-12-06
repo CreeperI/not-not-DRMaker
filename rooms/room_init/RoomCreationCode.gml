@@ -1,5 +1,6 @@
-global.text_base_ao = 4;
+global.text_base_ao = 6;
 global.text_y_shift = 0;
+instance_create_depth(0, 0, -100000, obj_log);
 var _init = lua_init();
 if (!_init) {
     show_debug_message("Apollo init failed: " + string(lua_init_error));

@@ -25,9 +25,9 @@ if(list_num>0)
         
         draw_roundrect(x,y+50*i,x+500,y+40+50*i,true);
         draw_set_color(c_black);
-        draw_text(x+21,y+21+50*i,list_key[i]);
+        ui_text(x+21,y+21+50*i,list_key[i]);
         draw_set_color(c_white);
-        draw_text(x+20,y+20+50*i,list_key[i]);
+        ui_text(x+20,y+20+50*i,list_key[i]);
     }
     draw_set_valign(fa_middle);
     draw_set_halign(fa_center);
@@ -70,9 +70,9 @@ if(list_num>0)
             draw_set_alpha(1);
             draw_roundrect(x+550+50*(i mod 10),y+50*select+50*(i div 10),x+590+50*(i mod 10),y+40+50*select+50*(i div 10),true);
             draw_set_color(c_black);
-            draw_text(x+571+50*(i mod 10),y+21+50*select+50*(i div 10),string(i));
+            ui_text(x+571+50*(i mod 10),y+21+50*select+50*(i div 10),string(i));
             draw_set_color(c_white);
-            draw_text(x+570+50*(i mod 10),y+20+50*select+50*(i div 10),string(i));
+            ui_text(x+570+50*(i mod 10),y+20+50*select+50*(i div 10),string(i));
         }
         if(select2!=-1)
         {
@@ -83,9 +83,9 @@ if(list_num>0)
             draw_line(x+1075,25,x+1075,room_height-25);
             //DEVELOPER OPTION
             draw_set_color(c_black);
-            draw_text(x+1251,y- 9+50*select,"- DEVELOPER OPTION -");
+            ui_text(x+1251,y- 9+50*select,"- DEVELOPER OPTION -");
             draw_set_color(c_white);
-            draw_text(x+1250,y-10+50*select,"- DEVELOPER OPTION -");
+            ui_text(x+1250,y-10+50*select,"- DEVELOPER OPTION -");
             
             //Select One Number
             if(select2==select3)
@@ -117,9 +117,9 @@ if(list_num>0)
                     }
                     draw_set_alpha(1);
                     
-                    draw_text(x+1250,y+70+50*select,"OPEN <"+keyword+"."+string(select2)+">");
-                    draw_text(x+1250,y+120+50*select,"DELETE FILE");
-                    draw_text(x+1250,y+170+50*select,"BACK");
+                    ui_text(x+1250,y+70+50*select,"OPEN <"+keyword+"."+string(select2)+">");
+                    ui_text(x+1250,y+120+50*select,"DELETE FILE");
+                    ui_text(x+1250,y+170+50*select,"BACK");
                 }
                 else
                 {
@@ -141,8 +141,8 @@ if(list_num>0)
                     }
                     draw_set_alpha(1);
                     
-                    draw_text(x+1250,y+70+50*select,"NEW PROJECT");
-                    draw_text(x+1250,y+120+50*select,"CANCEL");
+                    ui_text(x+1250,y+70+50*select,"NEW PROJECT");
+                    ui_text(x+1250,y+120+50*select,"CANCEL");
                     
                 }
             }
@@ -166,8 +166,8 @@ if(list_num>0)
                     }
                     draw_set_alpha(1);
                     
-                    draw_text(x+1250,y+70+50*select,"COPY FILE "+string(select2)+" to "+string(select3));
-                    draw_text(x+1250,y+120+50*select,"CANCEL");
+                    ui_text(x+1250,y+70+50*select,"COPY FILE "+string(select2)+" to "+string(select3));
+                    ui_text(x+1250,y+120+50*select,"CANCEL");
             }
         }
     }

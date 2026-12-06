@@ -13,7 +13,7 @@ draw_set_alpha(1);
 
 draw_set_color(c_white);
 for (var _ti = 0; _ti < array_length(title_lines); _ti += 1) {
-	draw_text(panel_x+24, panel_y+30+_ti*line_h, title_lines[_ti]);
+	ui_text(panel_x+24, panel_y+30+_ti*line_h, title_lines[_ti]);
 }
 
 draw_set_color($1a1a1a);
@@ -42,7 +42,7 @@ if (edit.sel_on()) {
 }
 
 draw_set_color($e8e8e8);
-draw_text(text_x+edit.col_x(0, _start)-view_px, field_y+field_h*0.5, string_copy(_line, _start+1, _end-_start));
+ui_text(text_x+edit.col_x(0, _start)-view_px, field_y+field_h*0.5, string_copy(_line, _start+1, _end-_start));
 
 var _cx = clamp(text_x+edit.col_x(0, edit.caret_col)-view_px, field_x+2, field_x+field_w-3);
 draw_set_color(c_white);
@@ -57,7 +57,7 @@ for (var _i = 0; _i < array_length(_btns); _i += 1) {
 	draw_rectangle(_b.x, _b.y, _b.x+_b.w, _b.y+_b.h, false);
 	draw_set_color(c_white);
 	draw_set_halign(fa_center);
-	draw_text(_b.x+_b.w*0.5, _b.y+_b.h*0.5, _btns[_i].label);
+	ui_text(_b.x+_b.w*0.5, _b.y+_b.h*0.5, _btns[_i].label);
 	draw_set_halign(fa_left);
 }
 

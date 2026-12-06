@@ -6,6 +6,7 @@ with(maker)
     {
         var changingWidth;
         changingWidth=false
+        var _sc_x=timing_table_metrics().sc_x;
         if ((keyboard_check(ord("E")) || keyboard_check(ord("Q"))) ){
             width_step(1);
             changingWidth=true
@@ -38,7 +39,7 @@ with(maker)
                 }
             }
         }
-        else if(mouse_x<1400)
+        else if(mouse_x<_sc_x)
         {
             dBPM-=1;
             dBPM=max(dBPM,0);

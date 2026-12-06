@@ -15,10 +15,20 @@ function draw_text_shadow(x, y, text){
 	t=string_hash_to_newline(text);
 	draw_set_alpha(0.5);
 	draw_set_color(c_black);
-	draw_text(x+1,y+1,t);
+	draw_text(x+1,y+1+global.text_y_shift,t);
 	draw_set_alpha(a);
 	draw_set_color(c);
-	draw_text(x,y,t);
+	draw_text(x,y+global.text_y_shift,t);
+}
+
+/// @description 按 UI 字体基准的垂直位置绘制文字
+function ui_text(x, y, s) {
+	draw_text(x, y + global.text_y_shift, s);
+}
+
+/// @description 按 UI 字体基准的垂直位置绘制变换文字
+function ui_text_transformed(x, y, s, xs, ys, ang) {
+	draw_text_transformed(x, y + global.text_y_shift, s, xs, ys, ang);
 }
 
 function draw_thick_rect(ltx,lty,rbx,rby,filled,ln_thick=1,color_ln=c_white,color_fil=c_black,alp_fil=0.5){
@@ -53,6 +63,45 @@ function draw_texture(texid, x1, x2, x3, x4, y1, y2, _ytop=VIEW_BAND_TOP, _ybot=
 	draw_vertex_texture_color(lerp(x1,x3,_tb),_yb,0,_tb,c_white,1);
 	draw_vertex_texture_color(lerp(x2,x4,_tb),_yb,1,_tb,c_white,1);
 	draw_primitive_end();
+}
+
+/// @description 按当前字体计算右上角 BPM/SC 表格的列宽、行高与位置
+function timing_table_metrics() {
+	if (variable_global_exists("timing_table_cache") && global.timing_table_cache.font == global.FONT) {
+		return global.timing_table_cache;
+	}
+	var _old_font = draw_get_font();
+	draw_set_font(global.FONT);
+	var _info = font_get_info(global.FONT);
+	var _text_h = is_struct(_info) ? max(1, round(_info.size)) : 9;
+	var _text_off = 0;
+	if (is_struct(_info)) {
+		var _base_ao = variable_global_exists("text_base_ao") ? global.text_base_ao : 4;
+		_text_off = round(_info.ascender - _base_ao - _text_h);
+	}
+	var _cw = string_width("000000") + 4;
+	draw_set_font(_old_font);
+	global.timing_table_cache = {
+		font: global.FONT,
+		col_w: _cw,
+		row_h: _text_h + 6,
+		text_off: _text_off,
+		bpm_x: 1200,
+		bpm_y: 80,
+		sc_x: max(1400, 1200 + _cw * 3 + 50),
+		sc_y: 80
+	};
+	return global.timing_table_cache;
+}
+
+/// @description 绘制表格网格，相邻单元格共用同一条边
+function draw_table_grid(_x, _y, _cw, _ch, _cols, _rows) {
+	for (var _i = 0; _i <= _cols; _i += 1) {
+		draw_line(_x + _i * _cw, _y, _x + _i * _cw, _y + _rows * _ch);
+	}
+	for (var _j = 0; _j <= _rows; _j += 1) {
+		draw_line(_x, _y + _j * _ch, _x + _cols * _cw, _y + _j * _ch);
+	}
 }
 
 function col_to_rgb(col)

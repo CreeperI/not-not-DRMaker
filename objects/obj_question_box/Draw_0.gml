@@ -14,7 +14,7 @@ draw_set_alpha(1);
 draw_set_color($e8e8e8);
 draw_set_halign(fa_center);
 for (var _i = 0; _i < array_length(lines); _i += 1) {
-	draw_text(panel_x+panel_w*0.5, panel_y+30+_i*line_h, lines[_i]);
+	ui_text(panel_x+panel_w*0.5, panel_y+30+_i*line_h, lines[_i]);
 }
 draw_set_halign(fa_left);
 
@@ -27,7 +27,7 @@ for (var _j = 0; _j < array_length(_btns); _j += 1) {
 	draw_set_color(c_white);
 	draw_set_halign(fa_center);
 	draw_set_valign(fa_middle);
-	draw_text(_b.x+_b.w*0.5, _b.y+_b.h*0.5, _b.label);
+	ui_text(_b.x+_b.w*0.5, _b.y+_b.h*0.5, _b.label);
 	draw_set_halign(fa_left);
 	draw_set_valign(fa_top);
 }

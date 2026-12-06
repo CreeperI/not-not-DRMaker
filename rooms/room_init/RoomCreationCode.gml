@@ -1,3 +1,5 @@
+global.text_base_ao = 4;
+global.text_y_shift = 0;
 var _init = lua_init();
 if (!_init) {
     show_debug_message("Apollo init failed: " + string(lua_init_error));
@@ -33,6 +35,10 @@ draw_set_font(fnt_noto);
 
 global.FONT   = fnt_noto;
 global.FONT_M = global.FONT;
+var _fi = font_get_info(global.FONT);
+if (is_struct(_fi) && variable_struct_exists(_fi, "ascenderOffset")) {
+    global.text_y_shift = _fi.ascenderOffset - global.text_base_ao;
+}
 
 ini_open(global.QUICK_START_PATH);
 global.HARDSAVE=ini_read_real("HARDSAVE","HARDSAVE",0);

@@ -11,11 +11,11 @@ draw_set_alpha(1);
 draw_set_valign(fa_top);
 draw_set_halign(fa_left);
 draw_set_color(c_white);
-draw_text(panel_x+18, panel_y+16, title);
+ui_text(panel_x+18, panel_y+16, title);
 
 draw_set_halign(fa_right);
 draw_set_color(c_gray);
-draw_text(panel_x+panel_w-18, panel_y+16, "F2 / Esc close    Ctrl+Enter run    wheel scrolls");
+ui_text(panel_x+panel_w-18, panel_y+16, "F2 / Esc close    Ctrl+Enter run    wheel scrolls");
 
 draw_set_halign(fa_left);
 draw_set_color($161616);
@@ -31,13 +31,13 @@ for (var _li = list_scroll; _li < _last_row; _li++) {
 	}
 	draw_set_color(scripts[_li].ok ? $d0d0d0 : c_red);
 	draw_set_valign(fa_middle);
-	draw_text(list_x+12, _ry+row_h*0.5, scripts[_li].id);
+	ui_text(list_x+12, _ry+row_h*0.5, scripts[_li].id);
 	draw_set_valign(fa_top);
 }
 if (array_length(scripts) == 0) {
 	draw_set_color(c_gray);
 	draw_set_valign(fa_top);
-	draw_text(list_x+12, list_y+12, "no scripts found");
+	ui_text(list_x+12, list_y+12, "no scripts found");
 }
 
 for (var _ai = 0; _ai < array_length(action_rects); _ai++) {
@@ -51,7 +51,7 @@ for (var _ai = 0; _ai < array_length(action_rects); _ai++) {
 	draw_set_valign(fa_middle);
 	var _alabel = scripts[cur_script].actions[_ar.index].label;
 	if (_alabel == "") _alabel = scripts[cur_script].actions[_ar.index].aid;
-	draw_text(_ar.x+_ar.w*0.5, _ar.y+_ar.h*0.5, _alabel);
+	ui_text(_ar.x+_ar.w*0.5, _ar.y+_ar.h*0.5, _alabel);
 	draw_set_halign(fa_left);
 	draw_set_valign(fa_top);
 }
@@ -59,7 +59,7 @@ for (var _ai = 0; _ai < array_length(action_rects); _ai++) {
 if (cur_script >= 0 && cur_action >= 0) {
 	draw_set_color(c_gray);
 	draw_set_valign(fa_top);
-	draw_text(main_x, desc_y, fit_text(scripts[cur_script].actions[cur_action].desc, main_w));
+	ui_text(main_x, desc_y, fit_text(scripts[cur_script].actions[cur_action].desc, main_w));
 }
 
 draw_set_color($141414);
@@ -79,7 +79,7 @@ for (var _fi = 0; _fi < array_length(fields); _fi++) {
 	draw_set_color(c_gray);
 	draw_set_halign(fa_left);
 	draw_set_valign(fa_middle);
-	draw_text(main_x, _mid, fit_text(_label, ctrl_x-main_x-16));
+	ui_text(main_x, _mid, fit_text(_label, ctrl_x-main_x-16));
 
 	switch (_fd.kind) {
 		case "int":
@@ -110,7 +110,7 @@ for (var _fi = 0; _fi < array_length(fields); _fi++) {
 			draw_set_color($e0e0e0);
 			draw_set_halign(fa_left);
 			draw_set_valign(fa_middle);
-			draw_text(ctrl_x+8, _mid, fit_text(_fd.te.get_text(), _pick ? 292 : 324));
+			ui_text(ctrl_x+8, _mid, fit_text(_fd.te.get_text(), _pick ? 292 : 324));
 			if (focus == _fi) {
 				var _cx = min(ctrl_x+8+_fd.te.col_x(0, _fd.te.caret_col), _cxmax);
 				draw_set_color(c_white);
@@ -123,7 +123,7 @@ for (var _fi = 0; _fi < array_length(fields); _fi++) {
 				draw_set_color(_phot ? $FF9922 : $999999);
 				draw_set_halign(fa_center);
 				draw_set_valign(fa_middle);
-				draw_text(ctrl_x+325, _mid, "+");
+				ui_text(ctrl_x+325, _mid, "+");
 			}
 			break;
 		}
@@ -142,7 +142,7 @@ for (var _fi = 0; _fi < array_length(fields); _fi++) {
 			draw_set_color($d0d0d0);
 			draw_set_halign(fa_left);
 			draw_set_valign(fa_middle);
-			draw_text(ctrl_x+470, _mid, num_text(_fd.num));
+			ui_text(ctrl_x+470, _mid, num_text(_fd.num));
 			break;
 		}
 		case "bool":
@@ -159,7 +159,7 @@ for (var _fi = 0; _fi < array_length(fields); _fi++) {
 			}
 			draw_set_color(c_gray);
 			draw_set_valign(fa_middle);
-			draw_text(ctrl_x+38, _mid, _fd.on ? "on" : "off");
+			ui_text(ctrl_x+38, _mid, _fd.on ? "on" : "off");
 			break;
 		}
 		case "enum":
@@ -172,10 +172,10 @@ for (var _fi = 0; _fi < array_length(fields); _fi++) {
 			draw_set_color($e0e0e0);
 			draw_set_valign(fa_middle);
 			draw_set_halign(fa_left);
-			if (array_length(_fd.values) > 0) draw_text(ctrl_x+8, _mid, _fd.values[_fd.sel]);
+			if (array_length(_fd.values) > 0) ui_text(ctrl_x+8, _mid, _fd.values[_fd.sel]);
 			draw_set_halign(fa_right);
 			draw_set_color(c_gray);
-			draw_text(ctrl_x+330, _mid, "v");
+			ui_text(ctrl_x+330, _mid, "v");
 			draw_set_halign(fa_left);
 			break;
 		}
@@ -187,14 +187,14 @@ gpu_set_scissor(0, 0, room_width, room_height);
 draw_set_valign(fa_top);
 draw_set_halign(fa_left);
 draw_set_color(status_ok ? c_green : c_red);
-draw_text(main_x, status_y, fit_text(status, main_w));
+ui_text(main_x, status_y, fit_text(status, main_w));
 
 if (!is_undefined(core) && instance_exists(core) && variable_instance_exists(core, "lua_log")) {
 	var _log = core.lua_log;
 	var _start = max(0, array_length(_log)-log_lines);
 	for (var _gi = _start; _gi < array_length(_log); _gi++) {
 		draw_set_color(c_gray);
-		draw_text(main_x, log_y+(_gi-_start)*20, fit_text(_log[_gi], main_w));
+		ui_text(main_x, log_y+(_gi-_start)*20, fit_text(_log[_gi], main_w));
 	}
 }
 
@@ -206,7 +206,7 @@ for (var _bi = 0; _bi < array_length(_btns); _bi++) {
 	draw_set_color(c_white);
 	draw_set_halign(fa_center);
 	draw_set_valign(fa_middle);
-	draw_text(_r.x+_r.w*0.5, _r.y+_r.h*0.5, _btns[_bi][1]);
+	ui_text(_r.x+_r.w*0.5, _r.y+_r.h*0.5, _btns[_bi][1]);
 }
 
 var _eb = enum_box();
@@ -226,7 +226,7 @@ if (!is_undefined(_eb)) {
 		draw_set_color(_vhot ? $3a3a3a : ((_vi == _ef.sel) ? $242424 : $0b0b0b));
 		draw_rectangle(_eb.x+1, _viy+1, _eb.x+_eb.w-1, _viy+_eb.row-1, false);
 		draw_set_color((_vi == _ef.sel) ? $FF9922 : c_white);
-		draw_text(_eb.x+10, _viy+_eb.row*0.5, fit_text(_ef.values[_vi], _eb.w-24));
+		ui_text(_eb.x+10, _viy+_eb.row*0.5, fit_text(_ef.values[_vi], _eb.w-24));
 	}
 	if (_eb.count > _eb.rows) {
 		var _track = _eb.h-6;

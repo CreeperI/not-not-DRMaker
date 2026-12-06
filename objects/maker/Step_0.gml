@@ -147,7 +147,10 @@ if(!play && alarm[0]==-1)
     alarm[0]=fps*SAVE_DURATION;
 }
 //add bpm
-if(ui_release(mb_left) && mouse_in(1200,60,1250,80))
+var _tbl=timing_table_metrics();
+var _tbl_cw=_tbl.col_w;
+var _tbl_sx=_tbl.sc_x;
+if(ui_release(mb_left) && mouse_in(1200,60,1200+_tbl_cw,80))
 {
     question_box_open({
         text: "Input miss will freeze soft. Save now?",
@@ -179,7 +182,7 @@ if(ui_release(mb_left) && mouse_in(1200,60,1250,80))
     });
 }
 //reset bpm
-if(ui_release(mb_left) && mouse_in(1250,60,1300,80))
+if(ui_release(mb_left) && mouse_in(1200+_tbl_cw,60,1200+_tbl_cw*2,80))
 {
     var bpm_cnt=array_length(bpm_list);
     input_box_open({
@@ -219,7 +222,7 @@ if(ui_release(mb_left) && mouse_in(1250,60,1300,80))
     });
 }
 //delete bpm
-if(ui_release(mb_left) && mouse_in(1300,60,1350,80) && array_length(bpm_list)>1)
+if(ui_release(mb_left) && mouse_in(1200+_tbl_cw*2,60,1200+_tbl_cw*3,80) && array_length(bpm_list)>1)
 {
     var bpm_cnt=array_length(bpm_list);
     input_box_open({
@@ -240,7 +243,7 @@ if(ui_release(mb_left) && mouse_in(1300,60,1350,80) && array_length(bpm_list)>1)
     });
 }
 //copy sc
-if(ui_release(mb_left) && mouse_in(1400,40,1450,60))
+if(ui_release(mb_left) && mouse_in(_tbl_sx,40,_tbl_sx+_tbl_cw,60))
 {
     question_box_open({
         text: "Input miss will freeze soft. Save now?",
@@ -284,7 +287,7 @@ if(ui_release(mb_left) && mouse_in(1400,40,1450,60))
 }
 
 //add sc
-if(ui_release(mb_left) && mouse_in(1400,60,1450,80))
+if(ui_release(mb_left) && mouse_in(_tbl_sx,60,_tbl_sx+_tbl_cw,80))
 {
     question_box_open({
         text: "Input miss will freeze soft. Save now?",
@@ -316,7 +319,7 @@ if(ui_release(mb_left) && mouse_in(1400,60,1450,80))
     });
 }
 //reset sc
-if(ui_release(mb_left) && mouse_in(1450,60,1500,80))
+if(ui_release(mb_left) && mouse_in(_tbl_sx+_tbl_cw,60,_tbl_sx+_tbl_cw*2,80))
 {
     var sc_cnt=array_length(sc_list);
     input_box_open({
@@ -356,7 +359,7 @@ if(ui_release(mb_left) && mouse_in(1450,60,1500,80))
     });
 }
 //delete sc
-if(ui_release(mb_left) && mouse_in(1500,60,1550,80) && array_length(sc_list)>1)
+if(ui_release(mb_left) && mouse_in(_tbl_sx+_tbl_cw*2,60,_tbl_sx+_tbl_cw*3,80) && array_length(sc_list)>1)
 {
     var sc_cnt=array_length(sc_list);
     input_box_open({

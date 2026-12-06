@@ -184,44 +184,46 @@ draw_set_valign(fa_top);
 //draw bpm
 draw_set_valign(fa_middle);
 draw_set_halign(fa_center);
+draw_set_font(global.FONT);
+var _tbl=timing_table_metrics();
+var _tbl_cw=_tbl.col_w;
+var _tbl_ch=_tbl.row_h;
+var _tbl_sx=_tbl.sc_x;
+
 //draw bpm
-draw_text_shadow(1225,70,"add");
-draw_text_shadow(1275,70,"reset");
-draw_text_shadow(1325,70,"del");
-draw_rectangle(1200,80,1250,100,true);
-draw_text_shadow(1225,90,"ID");
-draw_rectangle(1250,80,1300,100,true);
-draw_text_shadow(1275,90,"SS");
-draw_rectangle(1300,80,1350,100,true);
-draw_text_shadow(1325,90,"BPM");
-for(var i=dBPM;i<min(dBPM+maxDisplay,array_length(bpm_list));i+=1)
-{
-    draw_rectangle(1200,100+(i-dBPM)*20,1250,120+(i-dBPM)*20,true);
-    draw_text_shadow(1225,110+(i-dBPM)*20,i);
-    draw_rectangle(1250,100+(i-dBPM)*20,1300,120+(i-dBPM)*20,true);
-    draw_text_shadow(1275,110+(i-dBPM)*20,bpm_list[i].time);
-    draw_rectangle(1300,100+(i-dBPM)*20,1350,120+(i-dBPM)*20,true);
-    draw_text_shadow(1325,110+(i-dBPM)*20,bpm_list[i].val);
-}
+draw_text_shadow(1200+_tbl_cw*0.5,70,"add");
+draw_text_shadow(1200+_tbl_cw*1.5,70,"reset");
+draw_text_shadow(1200+_tbl_cw*2.5,70,"del");
 //draw speed change
-draw_text_shadow(1425,50,"copy");//new
-draw_text_shadow(1425,70,"add");
-draw_text_shadow(1475,70,"reset");
-draw_text_shadow(1525,70,"del");
-draw_rectangle(1400,80,1450,100,true);
-draw_text_shadow(1425,90,"ID");
-draw_rectangle(1450,80,1500,100,true);
-draw_text_shadow(1475,90,"SCI");
-draw_rectangle(1500,80,1550,100,true);
-draw_text_shadow(1525,90,"SC");
-for(var i=dSC;i<min(dSC+maxDisplay,array_length(sc_list));i+=1)
+draw_text_shadow(_tbl_sx+_tbl_cw*0.5,50,"copy");//new
+draw_text_shadow(_tbl_sx+_tbl_cw*0.5,70,"add");
+draw_text_shadow(_tbl_sx+_tbl_cw*1.5,70,"reset");
+draw_text_shadow(_tbl_sx+_tbl_cw*2.5,70,"del");
+
+draw_set_valign(fa_top);
+var _bpm_last=min(dBPM+maxDisplay,array_length(bpm_list));
+draw_table_grid(1200,80,_tbl_cw,_tbl_ch,3,1+max(_bpm_last-dBPM,0));
+draw_text_shadow(1200+_tbl_cw*0.5,83-_tbl.text_off,"ID");
+draw_text_shadow(1200+_tbl_cw*1.5,83-_tbl.text_off,"SS");
+draw_text_shadow(1200+_tbl_cw*2.5,83-_tbl.text_off,"BPM");
+for(var i=dBPM;i<_bpm_last;i+=1)
 {
-    draw_rectangle(1400,100+(i-dSC)*20,1450,120+(i-dSC)*20,true);
-    draw_text_shadow(1425,110+(i-dSC)*20,i);
-    draw_rectangle(1450,100+(i-dSC)*20,1500,120+(i-dSC)*20,true);
-    draw_text_shadow(1475,110+(i-dSC)*20,string_format(sc_list[i].time,-1,3));
-    draw_rectangle(1500,100+(i-dSC)*20,1550,120+(i-dSC)*20,true);
-    draw_text_shadow(1525,110+(i-dSC)*20,sc_list[i].val);
+    var _ty=80+_tbl_ch*(i-dBPM+1)+3-_tbl.text_off;
+    draw_text_shadow(1200+_tbl_cw*0.5,_ty,num_table(i));
+    draw_text_shadow(1200+_tbl_cw*1.5,_ty,num_table(bpm_list[i].time));
+    draw_text_shadow(1200+_tbl_cw*2.5,_ty,num_table(bpm_list[i].val));
+}
+var _sc_last=min(dSC+maxDisplay,array_length(sc_list));
+draw_table_grid(_tbl_sx,80,_tbl_cw,_tbl_ch,3,1+max(_sc_last-dSC,0));
+draw_text_shadow(_tbl_sx+_tbl_cw*0.5,83-_tbl.text_off,"ID");
+draw_text_shadow(_tbl_sx+_tbl_cw*1.5,83-_tbl.text_off,"SCI");
+draw_text_shadow(_tbl_sx+_tbl_cw*2.5,83-_tbl.text_off,"SC");
+for(var i=dSC;i<_sc_last;i+=1)
+{
+    var _ty=80+_tbl_ch*(i-dSC+1)+3-_tbl.text_off;
+    draw_text_shadow(_tbl_sx+_tbl_cw*0.5,_ty,num_table(i));
+    draw_text_shadow(_tbl_sx+_tbl_cw*1.5,_ty,num_table(sc_list[i].time));
+    draw_text_shadow(_tbl_sx+_tbl_cw*2.5,_ty,num_table(sc_list[i].val));
 }
 draw_set_valign(fa_top);
 //
@@ -236,7 +238,7 @@ if(global.LRC)
         draw_set_alpha(0.2);
         draw_rectangle(402,750-(realtime_to_current_ss(lrc_ed[i]*1000)-current_sss)*600*viewy,416,750-(realtime_to_current_ss(lrc_st[i]*1000)-current_sss)*600*viewy,0);
         draw_set_alpha(1);
-        draw_text(402,725-(realtime_to_current_ss(lrc_st[i]*1000)-current_sss)*600*viewy,lrc_tx[i]);
+        ui_text(402,725-(realtime_to_current_ss(lrc_st[i]*1000)-current_sss)*600*viewy,lrc_tx[i]);
     }
     
     draw_set_color(specialcolor);
@@ -252,9 +254,9 @@ if(global.LRC)
             {
                 h=max((string_width(lrc_tx[i])/1600),1);
                 draw_set_color(c_black);
-                draw_text_transformed(room_width/2+2,room_height-64+2,lrc_tx[i],1/h,1,0);
+                ui_text_transformed(room_width/2+2,room_height-64+2,lrc_tx[i],1/h,1,0);
                 draw_set_color(c_red);
-                draw_text_transformed(room_width/2,room_height-64,lrc_tx[i],1/h,1,0);
+                ui_text_transformed(room_width/2,room_height-64,lrc_tx[i],1/h,1,0);
             }
         }
         draw_set_halign(fa_left);

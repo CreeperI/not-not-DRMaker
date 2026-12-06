@@ -11,10 +11,10 @@ draw_set_halign(fa_left);
 draw_set_valign(fa_top);
 draw_set_alpha(1);
 draw_set_color(c_white);
-draw_text(panel_x+20, panel_y+14, title);
+ui_text(panel_x+20, panel_y+14, title);
 draw_set_halign(fa_right);
 draw_set_color(c_gray);
-draw_text(panel_x+panel_w-20, panel_y+14, "F1/Esc close    Ctrl+Enter run    Ctrl+A/C/V    Shift+arrows");
+ui_text(panel_x+panel_w-20, panel_y+14, "F1/Esc close    Ctrl+Enter run    Ctrl+A/C/V    Shift+arrows");
 
 draw_set_halign(fa_left);
 draw_set_color(c_black);
@@ -75,12 +75,12 @@ for (var _oi = 0; _oi < array_length(output_lines); _oi += 1) {
 	var _ol = output_lines[_oi];
 	if (string_length(_ol) > 150) _ol = string_copy(_ol, 1, 147) + "...";
 	draw_set_color(output_ok ? c_green : c_red);
-	draw_text(output_x, output_y+_oi*20, _ol);
+	ui_text(output_x, output_y+_oi*20, _ol);
 }
 
 draw_set_color(c_gray);
 var _ctx_now = script_ui_ctx();
-draw_text(panel_x+20, btn_y+12, "Ln "+string(edit.caret_line+1)+", Col "+string(edit.caret_col+1)
+ui_text(panel_x+20, btn_y+12, "Ln "+string(edit.caret_line+1)+", Col "+string(edit.caret_col+1)
 	+ "    ctx: cursor="+string(_ctx_now.cursor)+" lane="+string(_ctx_now.lane)+" notes="+string(_ctx_now.notes));
 
 draw_set_valign(fa_middle);
@@ -91,7 +91,7 @@ for (var _di = 0; _di < array_length(buttons); _di += 1) {
 	draw_set_color(_db.hover ? $FF9922 : $3a3a3a);
 	draw_rectangle(_db.x, _db.y, _db.x+_db.w, _db.y+btn_h, false);
 	draw_set_color(c_white);
-	draw_text(_db.x+_db.w*0.5, _db.y+btn_h*0.5, _db.label);
+	ui_text(_db.x+_db.w*0.5, _db.y+btn_h*0.5, _db.label);
 }
 
 draw_set_font(_old_font);

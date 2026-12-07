@@ -1,7 +1,6 @@
-if (!ui_modal_open()){
-	var _cam=view_get_camera(0);
-	camera_set_view_pos(_cam,-dis_xport,camera_get_view_y(_cam));
-}
+matrix_set(matrix_world, matrix_build_identity());
+var _cam=view_get_camera(0);
+camera_set_view_pos(_cam,-dis_xport,camera_get_view_y(_cam));
 if(bpm_dirty)
 {
     beat_to_realtime();

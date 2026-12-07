@@ -47,7 +47,7 @@ if (_press) {
 				var _vi = _box.first+_ri;
 				if (_vi >= _box.count) break;
 				var _iy = _box.y+2+_ri*_box.row;
-				if (point_in_rectangle(mouse_x, mouse_y, _box.x, _iy, _box.x+_box.w, _iy+_box.row)) {
+				if (point_in_rectangle(ui_mouse_x(), mouse_y, _box.x, _iy, _box.x+_box.w, _iy+_box.row)) {
 					fields[_was_enum].sel = _vi;
 					apply_field(fields[_was_enum]);
 					open_enum = -1;
@@ -80,7 +80,7 @@ if (_press) {
 		}
 	}
 
-	if (point_in_rectangle(mouse_x, mouse_y, list_x, list_y, list_x+list_w, list_y+list_h)) {
+	if (point_in_rectangle(ui_mouse_x(), mouse_y, list_x, list_y, list_x+list_w, list_y+list_h)) {
 		var _row = list_scroll+floor((mouse_y-list_y)/row_h);
 		if (_row >= 0 && _row < array_length(scripts)) {
 			if (_row != cur_script) select_script(_row);
@@ -97,7 +97,7 @@ if (_press) {
 			case "number":
 			case "string":
 			case "any":
-				if (point_in_rectangle(mouse_x, mouse_y, ctrl_x, _fy+12, ctrl_x+340, _fy+44)) {
+				if (point_in_rectangle(ui_mouse_x(), mouse_y, ctrl_x, _fy+12, ctrl_x+340, _fy+44)) {
 					focus = _fi;
 					_fd.te.set_caret(0, string_length(_fd.te.get_text()));
 					exit;
@@ -105,27 +105,27 @@ if (_press) {
 				break;
 			case "beat":
 			case "nid":
-				if (point_in_rectangle(mouse_x, mouse_y, ctrl_x+310, _fy+12, ctrl_x+340, _fy+44)) {
+				if (point_in_rectangle(ui_mouse_x(), mouse_y, ctrl_x+310, _fy+12, ctrl_x+340, _fy+44)) {
 					pick_field(_fi);
 					exit;
 				}
-				if (point_in_rectangle(mouse_x, mouse_y, ctrl_x, _fy+12, ctrl_x+340, _fy+44)) {
+				if (point_in_rectangle(ui_mouse_x(), mouse_y, ctrl_x, _fy+12, ctrl_x+340, _fy+44)) {
 					focus = _fi;
 					_fd.te.set_caret(0, string_length(_fd.te.get_text()));
 					exit;
 				}
 				break;
 			case "range":
-				if (point_in_rectangle(mouse_x, mouse_y, ctrl_x, _fy+12, ctrl_x+460, _fy+44)) {
+				if (point_in_rectangle(ui_mouse_x(), mouse_y, ctrl_x, _fy+12, ctrl_x+460, _fy+44)) {
 					dragging = _fi;
 					drop_focus();
-					slide_to(_fd, mouse_x);
+					slide_to(_fd, ui_mouse_x());
 					apply_field(_fd);
 					exit;
 				}
 				break;
 			case "bool":
-				if (point_in_rectangle(mouse_x, mouse_y, ctrl_x, _fy+12, ctrl_x+30, _fy+42)) {
+				if (point_in_rectangle(ui_mouse_x(), mouse_y, ctrl_x, _fy+12, ctrl_x+30, _fy+42)) {
 					_fd.on = !_fd.on;
 					apply_field(_fd);
 					drop_focus();
@@ -133,7 +133,7 @@ if (_press) {
 				}
 				break;
 			case "enum":
-				if (point_in_rectangle(mouse_x, mouse_y, ctrl_x, _fy+12, ctrl_x+340, _fy+44)) {
+				if (point_in_rectangle(ui_mouse_x(), mouse_y, ctrl_x, _fy+12, ctrl_x+340, _fy+44)) {
 					open_enum = (_was_enum == _fi) ? -1 : _fi;
 					enum_first = 0;
 					if (open_enum == _fi) {
@@ -154,7 +154,7 @@ if (_press) {
 
 if (dragging >= 0) {
 	if (_held && dragging < array_length(fields)) {
-		slide_to(fields[dragging], mouse_x);
+		slide_to(fields[dragging], ui_mouse_x());
 		apply_field(fields[dragging]);
 	} else {
 		if (dragging < array_length(fields)) apply_field(fields[dragging]);
@@ -168,12 +168,12 @@ else if (mouse_wheel_down()) _wheel = 1;
 if (_wheel != 0) {
 	var _wb = enum_box();
 	if (!is_undefined(_wb)) {
-		if (point_in_rectangle(mouse_x, mouse_y, _wb.x, _wb.y, _wb.x+_wb.w, _wb.y+_wb.h)) {
+		if (point_in_rectangle(ui_mouse_x(), mouse_y, _wb.x, _wb.y, _wb.x+_wb.w, _wb.y+_wb.h)) {
 			enum_first = clamp(enum_first+_wheel, 0, max(0, _wb.count-_wb.rows));
 		}
-	} else if (point_in_rectangle(mouse_x, mouse_y, list_x, list_y, list_x+list_w, list_y+list_h)) {
+	} else if (point_in_rectangle(ui_mouse_x(), mouse_y, list_x, list_y, list_x+list_w, list_y+list_h)) {
 		list_scroll += _wheel*2;
-	} else if (point_in_rectangle(mouse_x, mouse_y, main_x, param_y, main_x+main_w, param_y+param_h)) {
+	} else if (point_in_rectangle(ui_mouse_x(), mouse_y, main_x, param_y, main_x+main_w, param_y+param_h)) {
 		param_scroll += _wheel;
 	}
 }

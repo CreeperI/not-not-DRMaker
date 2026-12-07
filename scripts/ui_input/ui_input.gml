@@ -7,36 +7,30 @@ function ui_modal_open() {
 	return variable_global_exists("ui_modal") && !is_undefined(global.ui_modal) && instance_exists(global.ui_modal);
 }
 
-function ui_camera_reset() {
-	if (!instance_exists(maker)) return;
-	var _cam = view_get_camera(0);
-	camera_set_view_pos(_cam, 0, camera_get_view_y(_cam));
+function ui_offset_begin() {
+	if (!instance_exists(maker)) {
+		matrix_set(matrix_world, matrix_build_identity());
+		return;
+	}
+	var _vx = camera_get_view_x(view_get_camera(0));
+	matrix_set(matrix_world, matrix_build(_vx, 0, 0, 0, 0, 0, 1, 1, 1));
 }
 
-function ui_camera_pan_begin() {
-	if (!instance_exists(maker)) return 0;
-	var _cam = view_get_camera(0);
-	var _x = camera_get_view_x(_cam);
-	camera_set_view_pos(_cam, 0, camera_get_view_y(_cam));
-	return _x;
+function ui_offset_end() {
+	matrix_set(matrix_world, matrix_build_identity());
 }
 
-function ui_camera_pan_end(_x) {
-	if (!instance_exists(maker)) return;
-	var _cam = view_get_camera(0);
-	camera_set_view_pos(_cam, _x, camera_get_view_y(_cam));
+function ui_mouse_x() {
+	if (!instance_exists(maker)) return mouse_x;
+	return mouse_x - camera_get_view_x(view_get_camera(0));
 }
 
 function ui_open(_inst) {
 	global.ui_modal = _inst;
-	ui_camera_reset();
 }
 
 function ui_close() {
 	global.ui_modal = undefined;
-	if (!instance_exists(maker)) return;
-	var _cam = view_get_camera(0);
-	camera_set_view_pos(_cam, -maker.dis_xport, camera_get_view_y(_cam));
 }
 
 function ui_press(_b = mb_left) {

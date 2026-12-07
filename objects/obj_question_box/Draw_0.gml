@@ -21,7 +21,7 @@ draw_set_halign(fa_left);
 var _btns = [btn_yes, btn_no];
 for (var _j = 0; _j < array_length(_btns); _j += 1) {
 	var _b = _btns[_j];
-	var _hover = point_in_rectangle(mouse_x, mouse_y, _b.x, _b.y, _b.x+_b.w, _b.y+_b.h);
+	var _hover = point_in_rectangle(ui_mouse_x(), mouse_y, _b.x, _b.y, _b.x+_b.w, _b.y+_b.h);
 	draw_set_color(_hover ? $FF9922 : $3a3a3a);
 	draw_rectangle(_b.x, _b.y, _b.x+_b.w, _b.y+_b.h, false);
 	draw_set_color(c_white);

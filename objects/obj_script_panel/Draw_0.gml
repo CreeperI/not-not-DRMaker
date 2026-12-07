@@ -92,7 +92,7 @@ for (var _fi = 0; _fi < array_length(fields); _fi++) {
 			var _pick = (_fd.kind == "beat" || _fd.kind == "nid");
 			var _fr = _pick ? ctrl_x+310 : ctrl_x+340;
 			var _cxmax = _pick ? ctrl_x+302 : ctrl_x+332;
-			var _thot = point_in_rectangle(mouse_x, mouse_y, ctrl_x, _fy+12, _fr, _fy+44);
+			var _thot = point_in_rectangle(ui_mouse_x(), mouse_y, ctrl_x, _fy+12, _fr, _fy+44);
 			draw_set_color((focus == _fi) ? $2a2a2a : (_thot ? $242424 : $1a1a1a));
 			draw_rectangle(ctrl_x, _fy+12, _fr, _fy+44, false);
 			draw_set_color((focus == _fi) ? $cccccc : $555555);
@@ -117,7 +117,7 @@ for (var _fi = 0; _fi < array_length(fields); _fi++) {
 				draw_line(_cx, _fy+16, _cx, _fy+40);
 			}
 			if (_pick) {
-				var _phot = point_in_rectangle(mouse_x, mouse_y, ctrl_x+310, _fy+12, ctrl_x+340, _fy+44);
+				var _phot = point_in_rectangle(ui_mouse_x(), mouse_y, ctrl_x+310, _fy+12, ctrl_x+340, _fy+44);
 				draw_set_color($555555);
 				draw_line(ctrl_x+310, _fy+14, ctrl_x+310, _fy+42);
 				draw_set_color(_phot ? $FF9922 : $999999);
@@ -147,7 +147,7 @@ for (var _fi = 0; _fi < array_length(fields); _fi++) {
 		}
 		case "bool":
 		{
-			var _bhot = point_in_rectangle(mouse_x, mouse_y, ctrl_x, _fy+12, ctrl_x+30, _fy+42);
+			var _bhot = point_in_rectangle(ui_mouse_x(), mouse_y, ctrl_x, _fy+12, ctrl_x+30, _fy+42);
 			draw_set_color(_fd.on ? $FF9922 : (_bhot ? $3a3a3a : $242424));
 			draw_rectangle(ctrl_x, _fy+14, ctrl_x+28, _fy+42, false);
 			draw_set_color($888888);
@@ -164,7 +164,7 @@ for (var _fi = 0; _fi < array_length(fields); _fi++) {
 		}
 		case "enum":
 		{
-			var _ehot = point_in_rectangle(mouse_x, mouse_y, ctrl_x, _fy+12, ctrl_x+340, _fy+44);
+			var _ehot = point_in_rectangle(ui_mouse_x(), mouse_y, ctrl_x, _fy+12, ctrl_x+340, _fy+44);
 			draw_set_color((_ehot || open_enum == _fi) ? $2a2a2a : $1a1a1a);
 			draw_rectangle(ctrl_x, _fy+12, ctrl_x+340, _fy+44, false);
 			draw_set_color($555555);
@@ -222,7 +222,7 @@ if (!is_undefined(_eb)) {
 		var _vi = _eb.first+_ri;
 		if (_vi >= _eb.count) break;
 		var _viy = _eb.y+2+_ri*_eb.row;
-		var _vhot = point_in_rectangle(mouse_x, mouse_y, _eb.x, _viy, _eb.x+_eb.w, _viy+_eb.row);
+		var _vhot = point_in_rectangle(ui_mouse_x(), mouse_y, _eb.x, _viy, _eb.x+_eb.w, _viy+_eb.row);
 		draw_set_color(_vhot ? $3a3a3a : ((_vi == _ef.sel) ? $242424 : $0b0b0b));
 		draw_rectangle(_eb.x+1, _viy+1, _eb.x+_eb.w-1, _viy+_eb.row-1, false);
 		draw_set_color((_vi == _ef.sel) ? $FF9922 : c_white);

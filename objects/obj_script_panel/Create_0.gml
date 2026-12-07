@@ -168,7 +168,7 @@ enum_box = function() {
 }
 
 rect_hit = function(_r) {
-	return point_in_rectangle(mouse_x, mouse_y, _r.x, _r.y, _r.x+_r.w, _r.y+_r.h);
+	return point_in_rectangle(ui_mouse_x(), mouse_y, _r.x, _r.y, _r.x+_r.w, _r.y+_r.h);
 }
 
 fit_text = function(_s, _w) {

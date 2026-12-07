@@ -52,7 +52,7 @@ draw_line(_cx, field_y+9, _cx, field_y+field_h-9);
 var _btns = [{b:btn_ok, label:"OK"}, {b:btn_cancel, label:"Cancel"}];
 for (var _i = 0; _i < array_length(_btns); _i += 1) {
 	var _b = _btns[_i].b;
-	var _hover = point_in_rectangle(mouse_x, mouse_y, _b.x, _b.y, _b.x+_b.w, _b.y+_b.h);
+	var _hover = point_in_rectangle(ui_mouse_x(), mouse_y, _b.x, _b.y, _b.x+_b.w, _b.y+_b.h);
 	draw_set_color(_hover ? $FF9922 : $3a3a3a);
 	draw_rectangle(_b.x, _b.y, _b.x+_b.w, _b.y+_b.h, false);
 	draw_set_color(c_white);

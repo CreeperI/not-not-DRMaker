@@ -15,7 +15,7 @@ if (mouse_guard && !mouse_check_button(mb_left)) mouse_guard = false;
 
 for (var _bi = 0; _bi < array_length(buttons); _bi += 1) {
 	var _btn = buttons[_bi];
-	_btn.hover = point_in_rectangle(mouse_x, mouse_y, _btn.x, _btn.y, _btn.x+_btn.w, _btn.y+btn_h);
+	_btn.hover = point_in_rectangle(ui_mouse_x(), mouse_y, _btn.x, _btn.y, _btn.x+_btn.w, _btn.y+btn_h);
 	if (!mouse_guard && _btn.hover && mouse_check_button_pressed(mb_left)) {
 		switch (_btn.action) {
 			case "run":   run_script(); break;
@@ -26,11 +26,11 @@ for (var _bi = 0; _bi < array_length(buttons); _bi += 1) {
 }
 
 if (!mouse_guard && mouse_check_button_pressed(mb_left)
-	&& point_in_rectangle(mouse_x, mouse_y, edit_x, edit_y, edit_x+edit_w, edit_y+edit_h)) {
-	edit.set_caret(edit.scroll_y+floor((mouse_y-edit_y-5)/line_h), edit.scroll_x+floor((mouse_x-text_x)/char_w), _shift);
+	&& point_in_rectangle(ui_mouse_x(), mouse_y, edit_x, edit_y, edit_x+edit_w, edit_y+edit_h)) {
+	edit.set_caret(edit.scroll_y+floor((mouse_y-edit_y-5)/line_h), edit.scroll_x+floor((ui_mouse_x()-text_x)/char_w), _shift);
 }
 
-if (point_in_rectangle(mouse_x, mouse_y, edit_x, edit_y, edit_x+edit_w, edit_y+edit_h)) {
+if (point_in_rectangle(ui_mouse_x(), mouse_y, edit_x, edit_y, edit_x+edit_w, edit_y+edit_h)) {
 	if (mouse_wheel_up()) edit.scroll_y -= 3;
 	if (mouse_wheel_down()) edit.scroll_y += 3;
 }

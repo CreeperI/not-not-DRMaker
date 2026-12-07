@@ -1,3 +1,4 @@
+global.MAKER_VERSION="1.2.1"
 global.text_base_ao = 6;
 global.text_y_shift = 0;
 instance_create_depth(0, 0, -100000, obj_log);
@@ -7,7 +8,7 @@ if (!_init) {
 }
 keyboard_virtual_hide()
 var path_prefix=program_directory
-if (1) { path_prefix = "D:/rg/not not DRMaker v1.1/"}
+if (1) { path_prefix = "D:/rg/nnDRMAKER/"}
 global.AUTOSAVE_PATH=path_prefix+"AUTOSAVE/";
 global.SONG_PATH=path_prefix+"SONGS/";
 global.BACKUP_PATH=path_prefix+"BACKUP/";

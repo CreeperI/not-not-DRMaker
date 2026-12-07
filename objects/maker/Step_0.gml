@@ -1,5 +1,6 @@
-if (cur_xport!=dis_xport){
-	view_xport[0]=dis_xport
+if (!ui_modal_open()){
+	var _cam=view_get_camera(0);
+	camera_set_view_pos(_cam,-dis_xport,camera_get_view_y(_cam));
 }
 if(bpm_dirty)
 {
@@ -189,7 +190,7 @@ if(ui_release(mb_left) && mouse_in(1200+_tbl_cw,60,1200+_tbl_cw*2,80))
         title: "Which you want to change ?",
         value: string(bpm_cnt-1),
         on_confirm: method(self, function(_s) {
-            a=int(real(_s));
+            a=int64(real(_s));
             var _bpm_n=array_length(bpm_list);
             if(a>=0 && a<_bpm_n)
             {
@@ -228,7 +229,7 @@ if(ui_release(mb_left) && mouse_in(1200+_tbl_cw*2,60,1200+_tbl_cw*3,80) && array
         value: string(bpm_cnt-1),
         on_confirm: method(self, function(_s) {
             var _bpm_n=array_length(bpm_list);
-            a=clamp(int(real(_s)),0,_bpm_n-1);
+            a=clamp(int64(real(_s)),0,_bpm_n-1);
             undo_begin("Delete BPM");
             undo_tbl_del(0,bpm_list[a],a);
             array_delete(bpm_list,a,1);
@@ -324,7 +325,7 @@ if(ui_release(mb_left) && mouse_in(_tbl_sx+_tbl_cw,60,_tbl_sx+_tbl_cw*2,80))
         title: "Which you want to change ?",
         value: string(sc_cnt-1),
         on_confirm: method(self, function(_s) {
-            a=int(real(_s));
+            a=int64(real(_s));
             var _sc_n=array_length(sc_list);
             if(a>=0 && a<_sc_n)
             {
@@ -365,7 +366,7 @@ if(ui_release(mb_left) && mouse_in(_tbl_sx+_tbl_cw*2,60,_tbl_sx+_tbl_cw*3,80) &&
         value: string(sc_cnt-1),
         on_confirm: method(self, function(_s) {
             var _sc_n=array_length(sc_list);
-            a=clamp(int(real(_s)),0,_sc_n-1);
+            a=clamp(int64(real(_s)),0,_sc_n-1);
             undo_begin("Delete SC");
             undo_tbl_del(1,sc_list[a],a);
             array_delete(sc_list,a,1);

@@ -15,7 +15,7 @@ if(keyboard_check_pressed(vk_escape))
     question_box_open({
         text: "Are you sure to EXIT ?",
         on_yes: method(self, function() {
-            game_restart();
+            room_goto(room_select);
         })
     });
 }

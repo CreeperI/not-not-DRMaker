@@ -487,7 +487,7 @@ update_view = function(){
 }
 
 freeze=false
-troom_caption="not not DR-MAKER ver.1.1 < "+global.projectname+"."+string(global.HARD)+".txt >";
+troom_caption=$"not not DRmaker v{global.MAKER_VERSION} < {global.projectname}.{global.HARD} >";
 window_set_caption(troom_caption)
 
 //noteinfo

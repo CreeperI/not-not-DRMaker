@@ -1,3 +1,5 @@
+var _ui_cam_x = ui_camera_pan_begin();
+
 var _old_font = draw_get_font();
 var _old_col = draw_get_color();
 var _old_alpha = draw_get_alpha();
@@ -98,3 +100,5 @@ draw_set_color(_old_col);
 draw_set_alpha(_old_alpha);
 draw_set_halign(_old_ha);
 draw_set_valign(_old_va);
+
+ui_camera_pan_end(_ui_cam_x);

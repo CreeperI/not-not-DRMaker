@@ -148,8 +148,8 @@ with (maker)
 	    [1100,750,50,"c_nsc",  [_num3,_str],  btn_click_nsc],
 	    [1000,750,50,"c_dndir",[_num3,_str],  btn_click_dndir],
 	];
-	if (current_day==1 && current_month==4)
-		array_push(_btns,[900,750,50,"???",[],  btn_apr_fool])
+	//if (current_day==1 && current_month==4)
+		//array_push(_btns,[900,750,50,"???",[],  btn_apr_fool])
 	var _btn_depth=depth-1;
 	var _hl_cb=btn_draw_hl;
 	var _col=specialcolor;

@@ -9,7 +9,7 @@ btn_activate = function() {
 		title: "Change the PARENT to :",
 		value: string(maker.current_oya),
 		on_confirm: method(self, function(_s) {
-			maker.current_oya = int(real(_s));
+			maker.current_oya = int64(real(_s));
 			maker.current_oya_ref = note_by_nid(maker.note_list, maker.current_oya);
 		})
 	});

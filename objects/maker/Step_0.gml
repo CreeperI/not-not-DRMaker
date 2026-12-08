@@ -342,7 +342,7 @@ if(ui_release(mb_left) && mouse_in(_tbl_sx+_tbl_cw,60,_tbl_sx+_tbl_cw*2,80))
                                 undo_tbl_set(1,sc_list[a]);
                                 sc_list[a].time=b;
                                 sc_list[a].val=c;
-                                bpm_narabi();
+                                sc_narabi();
                                 sc_dirty=true;
                             })
                         });

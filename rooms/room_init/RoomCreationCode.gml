@@ -7,8 +7,8 @@ if (!_init) {
     show_debug_message("Apollo init failed: " + string(lua_init_error));
 }
 keyboard_virtual_hide()
-var path_prefix=program_directory
-if (1) { path_prefix = "D:/rg/nnDRMAKER/"}
+var path_prefix=(GM_build_type == "exe")? program_directory : working_directory;
+
 global.AUTOSAVE_PATH=path_prefix+"AUTOSAVE/";
 global.SONG_PATH=path_prefix+"SONGS/";
 global.BACKUP_PATH=path_prefix+"BACKUP/";

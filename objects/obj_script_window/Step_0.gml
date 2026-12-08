@@ -2,7 +2,7 @@ var _ctrl = keyboard_check(vk_control);
 var _shift = keyboard_check(vk_shift);
 
 if (keyboard_check_pressed(vk_escape)) {
-	close();
+	save_and_close();
 	exit;
 }
 
@@ -20,7 +20,7 @@ for (var _bi = 0; _bi < array_length(buttons); _bi += 1) {
 		switch (_btn.action) {
 			case "run":   run_script(); break;
 			case "clear": clear_all(); break;
-			case "close": close(); exit;
+			case "close": save_and_close(); exit;
 		}
 	}
 }

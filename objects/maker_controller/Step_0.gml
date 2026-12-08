@@ -22,7 +22,8 @@ if(keyboard_check_pressed(vk_escape))
 
 if (ui_key_press(vk_f1))
 {
-    script_window_open();
+    with (maker)
+        script_window_open(last_lua_panel_script,[self,"last_lua_panel_script"]);
 }
 
 if (ui_key_press(vk_f2))

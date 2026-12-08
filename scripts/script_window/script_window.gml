@@ -1,9 +1,11 @@
-function script_window_open(_text = "") {
+function script_window_open(_text = "",save_addr=undefined) {
 	var _win = instance_find(obj_script_window, 0);
 	if (_win != noone) return _win;
 	if (ui_blocked()) return noone;
 	_win = instance_create_depth(0, 0, -9999, obj_script_window);
-	if (is_string(_text) && _text != "") _win.set_text(_text);
+	if (is_string(_text) && _text != "") 
+        _win.set_text(_text);
+    _win.set_save_addr(save_addr);
 	return _win;
 }
 

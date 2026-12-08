@@ -443,6 +443,7 @@ t_e=0;
 str_input="1";
 sc_id_seq=0;
 sc_copy_dest=0;
+last_lua_panel_script="";
 
 AUTOSAVE=0;
 SOUND=1;

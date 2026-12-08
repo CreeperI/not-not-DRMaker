@@ -40,6 +40,12 @@ keyboard_string = "";
 edit = new TextEdit(true);
 edit.char_w = char_w;
 
+save_addr=undefined;
+
+set_save_addr= function (addr=undefined){
+    save_addr=addr;
+}
+
 set_text = function(_t) {
 	edit.set_text(_t);
 }
@@ -49,6 +55,26 @@ clear_all = function() {
 	output_lines = [];
 	output_ok = true;
 }
+
+save_script = function(){
+    var ref=save_addr[0];
+    var refIdx=save_addr[1];
+    if (is_array(ref)){
+        ref[refIdx]=edit.get_text();
+    }
+    if(is_struct(ref)){
+        struct_set(ref,refIdx,edit.get_text());
+    }
+    if(instance_exists(ref)){
+        variable_instance_set(ref,refIdx,edit.get_text());
+    }
+}
+
+save_and_close=function(){
+    save_script();
+    close();
+}
+
 
 output_add = function(_line, _ok) {
 	array_push(output_lines, _line);

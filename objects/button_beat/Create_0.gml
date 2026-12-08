@@ -7,10 +7,10 @@ btn_trigger = function() {
 btn_activate = function() {
 	input_box_open({
 		title: "Change the global BEAT to :",
-		value: string(maker.BEAT),
-		on_confirm: method(self, function(_s) {
-			undo_begin("Change BEAT");
-			maker.BEAT = real(_s);
-		})
-	});
+		value: string(maker.BEAT)
+	})
+	.Then(method(self, function(_s) {
+		undo_begin("Change BEAT");
+		maker.BEAT = real(_s);
+	}));
 }

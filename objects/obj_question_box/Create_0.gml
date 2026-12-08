@@ -11,12 +11,14 @@ btn_w = 200;
 btn_h = 34;
 lines = [];
 cfg = undefined;
+promise = undefined;
 armed = false;
 btn_yes = {x:0, y:0, w:btn_w, h:btn_h, label:"Yes"};
 btn_no = {x:0, y:0, w:btn_w, h:btn_h, label:"No"};
 
 setup = function(_cfg) {
 	cfg = _cfg;
+	promise = new UiPromise();
 	var _text = "";
 	if (variable_struct_exists(_cfg, "text") && !is_undefined(_cfg.text)) _text = string(_cfg.text);
 	if (variable_struct_exists(_cfg, "yes") && !is_undefined(_cfg.yes)) btn_yes.label = string(_cfg.yes);
@@ -36,19 +38,17 @@ setup = function(_cfg) {
 	btn_no.y = btn_yes.y;
 	armed = false;
 	keyboard_string = "";
+	return promise;
 }
 
 finish = function(_yes) {
-	var _c = cfg;
+	var _p = promise;
+	promise = undefined;
 	cfg = undefined;
 	keyboard_string = "";
 	ui_close();
-	if (is_struct(_c)) {
-		if (_yes) {
-			if (variable_struct_exists(_c, "on_yes") && !is_undefined(_c.on_yes)) _c.on_yes();
-		} else if (variable_struct_exists(_c, "on_no") && !is_undefined(_c.on_no)) {
-			_c.on_no();
-		}
-	}
 	instance_destroy();
+	if (is_undefined(_p)) return;
+	if (_yes) _p.resolve(true);
+	else _p.reject(global.ui_cancel);
 }

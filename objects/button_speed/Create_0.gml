@@ -7,13 +7,13 @@ btn_trigger = function() {
 btn_activate = function() {
 	input_box_open({
 		title: "Change the PLAYSPEED to :",
-		value: string(maker.PLAYSPEED),
-		on_confirm: method(self, function(_s) {
-			maker.PLAYSPEED = real(_s);
-			if (maker.PLAYSPEED < 0.1) {
-				maker.PLAYSPEED = 0.1;
-			}
-			if (maker.play) audio_sound_pitch(maker.musicID, maker.PLAYSPEED);
-		})
-	});
+		value: string(maker.PLAYSPEED)
+	})
+	.Then(method(self, function(_s) {
+		maker.PLAYSPEED = real(_s);
+		if (maker.PLAYSPEED < 0.1) {
+			maker.PLAYSPEED = 0.1;
+		}
+		if (maker.play) audio_sound_pitch(maker.musicID, maker.PLAYSPEED);
+	}));
 }

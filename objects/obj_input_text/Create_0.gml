@@ -23,10 +23,12 @@ btn_cancel = {x:panel_x+panel_w-48-btn_w, y:btn_ok.y, w:btn_w, h:btn_h};
 
 edit = new TextEdit(false);
 cfg = undefined;
+promise = undefined;
 view_px = 0;
 
 setup = function(_cfg) {
 	cfg = _cfg;
+	promise = new UiPromise();
 	if (variable_struct_exists(_cfg, "title") && !is_undefined(_cfg.title)) title = _cfg.title;
 	var _val = "";
 	if (variable_struct_exists(_cfg, "value") && !is_undefined(_cfg.value)) _val = string(_cfg.value);
@@ -49,6 +51,7 @@ setup = function(_cfg) {
 	ensure_caret();
 	armed = false;
 	keyboard_string = "";
+	return promise;
 }
 
 ensure_caret = function() {
@@ -82,17 +85,14 @@ cancel = function() {
 }
 
 finish = function(_ok) {
-	var _c = cfg;
+	var _p = promise;
 	var _s = edit.get_text();
+	promise = undefined;
 	cfg = undefined;
 	keyboard_string = "";
 	ui_close();
-	if (is_struct(_c)) {
-		if (_ok) {
-			if (variable_struct_exists(_c, "on_confirm") && !is_undefined(_c.on_confirm)) _c.on_confirm(_s);
-		} else if (variable_struct_exists(_c, "on_cancel") && !is_undefined(_c.on_cancel)) {
-			_c.on_cancel();
-		}
-	}
 	instance_destroy();
+	if (is_undefined(_p)) return;
+	if (_ok) _p.resolve(_s);
+	else _p.reject(global.ui_cancel);
 }

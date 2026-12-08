@@ -3,11 +3,11 @@ if (ui_blocked()) exit;
 if(keyboard_check_pressed(vk_escape))
 {
     question_box_open({
-        text: "Are you sure to EXIT ?",
-        on_yes: method(self, function() {
-            game_end();
-        })
-    });
+        text: "Are you sure to EXIT ?"
+    })
+    .Then(method(self, function() {
+        game_end();
+    }));
     exit;
 }
 

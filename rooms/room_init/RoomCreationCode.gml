@@ -32,6 +32,7 @@ global.LRCFLAG=1;
 global.CHUNITHM=0;
 global.DRBREAD=0;
 global.ui_modal=undefined;
+global.ui_cancel = {};
 instance_create_depth(0,0,0,lua_script_core);
 draw_set_font(fnt_noto);
 

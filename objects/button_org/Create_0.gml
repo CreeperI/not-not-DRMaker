@@ -6,14 +6,14 @@ btn_trigger = function() {
 }
 btn_activate = function() {
 	question_box_open({
-		text: "This is a very dangerous option . I will save the data at BACKUP folder and do it . Are you sure ?",
-		on_yes: method(self, function() {
-			with (maker) {
-				kakidashi(BACKUP_SAVE);
-				kakidashi(SONGS_SAVE);
-			}
-			obj_log.push("[maker] Chart Backuped.")
-			room_goto(room2);
-		})
-	});
+		text: "This is a very dangerous option . I will save the data at BACKUP folder and do it . Are you sure ?"
+	})
+	.Then(method(self, function() {
+		with (maker) {
+			kakidashi(BACKUP_SAVE);
+			kakidashi(SONGS_SAVE);
+		}
+		obj_log.push("[maker] Chart Backuped.")
+		room_goto(room2);
+	}));
 }

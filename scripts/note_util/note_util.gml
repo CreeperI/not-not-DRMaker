@@ -92,25 +92,25 @@ function onpu_delete(argument0, argument1) {
 	{
 	    var _ctx={fs:fs, fe:fe};
 	    question_box_open({
-	        text: "It will delete "+string(cnt)+" notes, are you sure?",
-	        on_yes: method(_ctx, function() {
-	            var _fs=self.fs;
-	            var _fe=self.fe;
-	            with (maker)
+	        text: "It will delete "+string(cnt)+" notes, are you sure?"
+	    })
+	    .Then(method(_ctx, function() {
+	        var _fs=self.fs;
+	        var _fe=self.fe;
+	        with (maker)
+	        {
+	            undo_begin("Delete range");
+	            for(var i=0;i<array_length(note_list);i+=1)
 	            {
-	                undo_begin("Delete range");
-	                for(var i=0;i<array_length(note_list);i+=1)
+	                var _n=note_list[i];
+	                if(is_struct(_n) && _n.nid>=0 && _n.ichi>=_fs && _n.ichi<_fe)
 	                {
-	                    var _n=note_list[i];
-	                    if(is_struct(_n) && _n.nid>=0 && _n.ichi>=_fs && _n.ichi<_fe)
-	                    {
-	                        note_kill(_n);
-	                    }
+	                    note_kill(_n);
 	                }
-	                note_bins_build(note_bins,note_list);
 	            }
-	        })
-	    });
+	            note_bins_build(note_bins,note_list);
+	        }
+	    }));
 	}
 	else
 	{

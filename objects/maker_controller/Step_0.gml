@@ -13,11 +13,11 @@ else if (keyboard_check(vk_control) && ui_key_press(ord("Y")))
 if(keyboard_check_pressed(vk_escape))
 {
     question_box_open({
-        text: "Are you sure to EXIT ?",
-        on_yes: method(self, function() {
-            room_goto(room_select);
-        })
-    });
+        text: "Are you sure to EXIT ?"
+    })
+    .Then(method(self, function() {
+        room_goto(room_select);
+    }));
 }
 
 if (ui_key_press(vk_f1))

@@ -7,10 +7,10 @@ btn_trigger = function() {
 btn_activate = function() {
 	input_box_open({
 		title: "Change the OFFSET to :",
-		value: string(maker.OFFSET),
-		on_confirm: method(self, function(_s) {
-			undo_begin("Change OFFSET");
-			maker.OFFSET = real(_s);
-		})
-	});
+		value: string(maker.OFFSET)
+	})
+	.Then(method(self, function(_s) {
+		undo_begin("Change OFFSET");
+		maker.OFFSET = real(_s);
+	}));
 }

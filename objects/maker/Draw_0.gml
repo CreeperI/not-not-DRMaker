@@ -8,9 +8,6 @@ if (!view_updated){
 		M[mx+4*my]+=random_range(0.1,-0.1);
 	}
 	camera_set_view_mat(view_camera[0],M);
-	show_debug_message(M)
-	show_debug_message(defaultvmat)
-	show_debug_message("")
 }
 
 var ichi_exact_display;
@@ -112,7 +109,7 @@ if (!edit_mode)
 	draw_sprite_ext(sprite23,cpre,550,550,0.8,0.8,0,c_white,kind_light);
 	draw_sprite(sprite23,current_kind-1,650,550);
 	draw_sprite_ext(sprite23,cnxt,750,550,0.8,0.8,0,c_white,kind_light);
-	if(naka())
+	if(in_track() && drag_note==undefined)
 	{
     draw_sprite_ext(sprite5,0,current_pos*25,750-jy*600*viewy,current_width/100*25,1,0,c_white,1);
     draw_sprite_ext(sprite5,1,current_pos*25,750-jy*600*viewy,current_width/100*25,1,0,c_white,mouse_light);
@@ -127,7 +124,7 @@ draw_text_shadow(600,300,"OFFSET : "+string(OFFSET));
 //draw BPM
 draw_text_shadow(800,300,"BPM : "+string(bpm_list[0].val));
 //draw BEAT
-//draw_text_shadow(1000,300,"BEAT : "+string(BEAT));
+draw_text_shadow(1000,300,"BEAT : "+string(BEAT));
 //draw SPEED
 draw_text_shadow(800,600,"SPEED : "+string(PLAYSPEED));
 

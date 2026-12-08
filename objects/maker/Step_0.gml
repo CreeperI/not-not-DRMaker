@@ -28,6 +28,11 @@ else{
 	_cell=floor(mouse_x*256/(16*25));
 	current_pos= _cell * 16 / 256
 }
+
+if (drag_note == undefined && !edit_mode)
+    current_pos=clamp(current_pos,0,16-current_width)
+    
+
 if(ui_release(mb_left) || (ui_press(mb_left) && !keyboard_check(vk_control)))
 {
     drag_note=undefined;
@@ -192,7 +197,7 @@ if(ui_release(mb_left) && mouse_in(1200+_tbl_cw,60,1200+_tbl_cw*2,80))
     .Then(method(self, function(_s) {
         a=int64(real(_s));
         var _bpm_n=array_length(bpm_list);
-        if(a<0 || a>=_bpm_n) throw("[bpm.reset] tan(90)");
+        if(a<0 || a>=_bpm_n) throw("[bpm.reset] ID out of range.");
         return input_box_open({
             title: "Where is the BPM ?",
             value: string(bpm_list[a].time)
@@ -327,7 +332,7 @@ if(ui_release(mb_left) && mouse_in(_tbl_sx+_tbl_cw,60,_tbl_sx+_tbl_cw*2,80))
     .Then(method(self, function(_s) {
         a=int64(real(_s));
         var _sc_n=array_length(sc_list);
-        if(a<0 || a>=_sc_n) throw("[sc.reset] tan(90)");
+        if(a<0 || a>=_sc_n) throw("[sc.reset] ID out of range.");
         return input_box_open({
             title: "Where is the SC ?",
             value: string(sc_list[a].time)

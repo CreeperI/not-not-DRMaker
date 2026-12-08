@@ -19,8 +19,11 @@ if(ui_press(mb_left) && !keyboard_check(vk_alt)){
 	{
 	    maker.drag_note = noteStruct;
 	}
-	maker.current_oya=noteStruct.nid;
-	maker.current_oya_ref=noteStruct;
+    if (maker.edit_mode){
+        maker.current_oya=noteStruct.nid;
+	    maker.current_oya_ref=noteStruct;
+    }
+	
 }
 
 if (!maker.edit_mode) exit;

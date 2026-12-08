@@ -118,7 +118,6 @@
     {"id":{"name":"LuaState","path":"scripts/LuaState/LuaState.yy",},},
     {"id":{"name":"merge_sort","path":"scripts/merge_sort/merge_sort.yy",},},
     {"id":{"name":"mouse_in","path":"scripts/mouse_in/mouse_in.yy",},},
-    {"id":{"name":"naka","path":"scripts/naka/naka.yy",},},
     {"id":{"name":"note_struct","path":"scripts/note_struct/note_struct.yy",},},
     {"id":{"name":"note_util","path":"scripts/note_util/note_util.yy",},},
     {"id":{"name":"notePosCalc","path":"scripts/notePosCalc/notePosCalc.yy",},},

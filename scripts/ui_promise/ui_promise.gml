@@ -4,7 +4,7 @@ function UiPromise() constructor {
 	error = undefined;
 	reactions = [];
 
-	Then = function(_ok, _err) {
+	Then = function(_ok=undefined, _err=undefined) {
 		var _next = new UiPromise();
 		array_push(reactions, { ok: _ok, err: _err, next: _next });
 		if (state != 0) flush();

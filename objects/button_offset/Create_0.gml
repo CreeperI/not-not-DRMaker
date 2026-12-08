@@ -12,5 +12,6 @@ btn_activate = function() {
 	.Then(method(self, function(_s) {
 		undo_begin("Change OFFSET");
 		maker.OFFSET = real(_s);
+		maker.bpm_dirty = true;
 	}));
 }

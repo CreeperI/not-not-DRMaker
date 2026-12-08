@@ -12,5 +12,6 @@ btn_activate = function() {
 	.Then(method(self, function(_s) {
 		undo_begin("Change BEAT");
 		maker.BEAT = real(_s);
+		maker.bpm_dirty = true;
 	}));
 }

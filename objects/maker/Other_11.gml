@@ -51,7 +51,7 @@ drag_apply = method(self, function(_n) {
     _o = drag_origin;
 
     _cell = keyboard_check(vk_shift) ? 16/256 : 16/pos_grid;
-    _d    = round((mouse_x - _o.grab_x)/(25*_cell))*_cell;
+    _d    = round((mouse_x - _o.grab_x)/(track_unit*_cell))*_cell;
 
     if(_o.group)
     {

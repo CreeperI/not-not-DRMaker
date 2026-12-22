@@ -14,7 +14,8 @@ if(!is_undefined(maker.range_from) && mouse_check_button_released(mb_right))
 
 if(keyboard_check(vk_alt))
 {
-    if(ui_press(mb_left) && mouse_in(0,0,400,900))
+    if(ui_press(mb_left) && mouse_in(maker.track_x,0,maker.track_x+maker.track_w,900)
+    && !track_edge_at(mouse_x) && maker.track_drag == 0)
     {
         if(is_undefined(maker.range_from)) maker.range_from=maker.current_ichi;
         else
@@ -37,7 +38,8 @@ if(!is_struct(maker.drag_note) && !grab)
     }
 }
 
-if(ui_press(mb_left) && !note_under_mouse())
+if(ui_press(mb_left) && !note_under_mouse()
+&& !track_edge_at(mouse_x) && maker.track_drag == 0)
 {
     // 空白处双击取消选择，位置相近且间隔 250ms 内算双击
     if(current_time - last_click <= 250 && abs(mouse_x - last_x) <= 20 && abs(mouse_y - last_y) <= 20)

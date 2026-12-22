@@ -13,6 +13,7 @@ if (!maker.play && finishedHit){
 }
 
 if(!mouse_in_self() || maker.play) exit;
+if(maker.track_drag != 0 || track_edge_at(mouse_x)) exit;
 
 if(ui_press(mb_left) && !keyboard_check(vk_alt)){
 	if(keyboard_check(vk_control) && is_struct(noteStruct) && !maker.edit_mode)

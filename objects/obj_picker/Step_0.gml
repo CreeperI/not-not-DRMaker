@@ -31,7 +31,7 @@ if(!mouse_check_button_pressed(mb_left)) exit;
 var _v,_nid,_cb;
 if(global.pick.mode == PICK_BEAT)
 {
-    if(!mouse_in(0,0,400,900)) exit;
+    if(!mouse_in(maker.track_x,0,maker.track_x+maker.track_w,900)) exit;
     _v = maker.current_ichi;
     _cb = global.pick.cb;
     pick_cancel();

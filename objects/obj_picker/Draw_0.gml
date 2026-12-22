@@ -17,7 +17,7 @@ if(global.pick.mode == PICK_BEAT)
     var _y;
     _y = 750 - (maker.current_ichi - maker.current_sss)*600*maker.viewy;
     draw_set_color(c_orange);
-    draw_line_width(0,_y,400,_y,4);
+    draw_line_width(maker.track_x,_y,maker.track_x+maker.track_w,_y,4);
 }
 else if(global.pick.mode == PICK_NID && _nid >= 0)
 {

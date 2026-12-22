@@ -1,3 +1,27 @@
+#macro TRACK_MIN_W 100
+#macro TRACK_EDGE_HIT 6
+
+function track_pos_to_x(_pos) {
+    return maker.track_x + _pos*maker.track_unit;
+}
+
+function track_width_to_px(_width) {
+    return _width*maker.track_unit;
+}
+
+function track_x_to_pos(_x) {
+    return (_x - maker.track_x)/maker.track_unit;
+}
+
+function track_edge_at(_mx) {
+    if (!instance_exists(maker)) return 0;
+    var _l = maker.track_x;
+    var _r = _l + maker.track_w;
+    if (_mx >= _r - TRACK_EDGE_HIT && _mx <= _r + TRACK_EDGE_HIT) return 1;
+    if (_mx >= _l - TRACK_EDGE_HIT && _mx <= _l + TRACK_EDGE_HIT) return -1;
+    return 0;
+}
+
 function NotePosY(dist){
     return 750-dist*600*maker.viewy;
 }

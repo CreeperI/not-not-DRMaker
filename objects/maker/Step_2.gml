@@ -13,3 +13,5 @@ with(onpu)
     
     onpu_refresh_self(cur_ms);
 }
+
+if(track_drag!=0 && (!mouse_check_button(mb_left) || play)) track_drag=0;

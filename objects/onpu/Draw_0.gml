@@ -55,7 +55,7 @@ if (maker.sel_has(noteStruct)){
 					c_yellow
 	);
 }
-if (mouse_in_self()){
+if (mouse_in_self() && maker.track_drag == 0 && track_edge_at(mouse_x) == 0){
 	var _hw;
 	_hw=drag_edge_w();
 	draw_thick_rect(x,y-0.5*sprite_height,

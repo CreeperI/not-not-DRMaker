@@ -22,6 +22,17 @@ next_nid=0;
 current_pos=0;
 current_ichi=0
 current_width=4;
+track_x=0;
+track_w=400;
+track_unit=25;
+track_drag=0;
+track_grab=0;
+track_hover=0;
+track_set=function(_x,_w){
+    track_x=_x;
+    track_w=max(_w,TRACK_MIN_W);
+    track_unit=track_w/16;
+}
 current_kind=1;
 current_up="1";
 current_oya=0;
@@ -168,7 +179,7 @@ ini_write_real("HARDSAVE","HARDSAVE",global.HARD);
 ini_close();
 
 in_track=function(){
-    return mouse_x>=0 && mouse_x<=400;
+    return mouse_x>=track_x && mouse_x<=track_x+track_w;
 }
 
 //other

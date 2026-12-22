@@ -47,7 +47,7 @@ if(keyboard_check_pressed(ord("B")))
 }
 
 //MAKE ONPU
-if(ui_press(mb_left) && in_track() && !keyboard_check(vk_control)&& !play)
+if(ui_press(mb_left) && in_track() && !track_edge_at(mouse_x) && track_drag == 0 && !keyboard_check(vk_control)&& !play)
 {
     undo_begin("Add note");
     var n_ms;

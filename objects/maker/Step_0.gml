@@ -20,13 +20,50 @@ current_ichi=current_ss+jy;
 
 
 
+track_hover=0;
+if(play || ui_blocked())
+{
+    if(play) track_drag=0;
+}
+else
+{
+    if(track_drag==0)
+    {
+        var _edge=track_edge_at(mouse_x);
+        if(ui_press(mb_left) && _edge!=0)
+        {
+            track_drag=_edge;
+            track_grab=mouse_x-((_edge<0) ? track_x : track_x+track_w);
+        }
+        track_hover=(track_drag!=0) ? track_drag : _edge;
+    }
+    else
+    {
+        track_hover=track_drag;
+    }
+
+    if(track_drag!=0 && mouse_check_button(mb_left))
+    {
+        if(track_drag<0)
+        {
+            var _right=track_x+track_w;
+            var _new_x=min(mouse_x-track_grab,_right-TRACK_MIN_W);
+            track_set(_new_x,_right-_new_x);
+        }
+        else
+        {
+            track_set(track_x,max(mouse_x-track_grab-track_x,TRACK_MIN_W));
+        }
+    }
+}
+window_set_cursor(track_hover!=0 ? cr_size_we : cr_default);
+
+var _mpos=track_x_to_pos(mouse_x);
 if (!keyboard_check(vk_shift)){
-	_cell=floor(mouse_x*pos_grid/(16*25));
-	current_pos= _cell * 16 / pos_grid;
+	current_pos=floor(_mpos*pos_grid/16)*16/pos_grid;
 }
 else{
-	_cell=floor(mouse_x*256/(16*25));
-	current_pos= _cell * 16 / 256
+	current_pos=floor(_mpos*256)*16/256;
 }
 
 if (drag_note == undefined && !edit_mode)

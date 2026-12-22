@@ -43,10 +43,10 @@ sel_onpu_hit = method(self, function(_o, _rx0, _ry0, _rx1, _ry1) {
     var _yb = min(max(_y1,_y2), _ry1);
     if(_ya > _yb) return false;
 
-    var _x1 = _n.pos*25;
-    var _x2 = _x1 + _n.width*25;
-    var _x3 = _p.pos*25;
-    var _x4 = _x3 + _p.width*25;
+    var _x1 = track_pos_to_x(_n.pos);
+    var _x2 = _x1 + track_width_to_px(_n.width);
+    var _x3 = track_pos_to_x(_p.pos);
+    var _x4 = _x3 + track_width_to_px(_p.width);
     var _ta = (_ya - _y1)/(_y2 - _y1);
     var _tb = (_yb - _y1)/(_y2 - _y1);
     return (min(lerp(_x1,_x3,_ta), lerp(_x1,_x3,_tb)) <= _rx1

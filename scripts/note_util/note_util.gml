@@ -387,19 +387,20 @@ function onpu_refresh_self(_cur_ms) {
         instance_destroy();
         exit;
     }
-    x = noteStruct.pos*25
+    x = track_pos_to_x(noteStruct.pos)
     image_yscale=1;
-    image_xscale = noteStruct.width*0.25;
+    image_xscale = track_width_to_px(noteStruct.width)/100;
     var _y;
     _y = note_screen_y(noteStruct);
     y = _y;
     if (maker.SCMODE && !center(noteStruct.kind)){
-            var _d;
+            var _d,_xs;
             _d = clamp(DNDIR_D_FULL - _y, 0, DNDIR_D_FULL);
+            _xs = maker.track_unit/25;
             if (noteStruct.dndir == "L")
-                x -= DNDIR_LR_SLOPE*_d;
+                x -= DNDIR_LR_SLOPE*_d*_xs;
             else if (noteStruct.dndir == "R")
-                x += DNDIR_LR_SLOPE*_d;
+                x += DNDIR_LR_SLOPE*_d*_xs;
             else if (noteStruct.dndir == "H"){
                 if (!center(noteStruct.kind)) y -= DNDIR_H_LIFT*_d;
                 image_yscale += DNDIR_H_STRETCH*_d;
